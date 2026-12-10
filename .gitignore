@@ -1,0 +1,83 @@
+# Fleet-shared required set (pipelines gitignore-convergence)
+dist/
+dist-*/
+sdist/
+build/
+target/
+target-*/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.pytest_tmp/
+node_modules/
+.kissconfig
+.kiss/
+reports/
+scratch/
+__pycache__/
+site/
+htmlcov/
+.coverage
+*maturin.lock
+
+# Spec kit: only the constitution and the vended templates are tracked
+/.specify/
+!/.specify/
+/.specify/*
+!/.specify/memory/
+/.specify/memory/*
+!/.specify/memory/constitution.md
+!/.specify/templates/
+specs/*/status.json
+
+# Expo
+.expo/
+web-build/
+expo-env.d.ts
+
+# Generated native projects and their outputs
+/android/
+/ios/
+.kotlin/
+*.apk
+*.aab
+*.ipa
+*.orig.*
+
+# Signing material and deployment trust: supplied at build time, never committed
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.crt
+*.cer
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# Test output
+coverage/
+
+# Logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# Editors and harnesses
+.DS_Store
+/.claude/
+.vscode/
+.idea/
+
+# Local environment
+.env
+.env*.local
+
+# TypeScript
+*.tsbuildinfo

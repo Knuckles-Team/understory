@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Understory",
+    "slug": "understory",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "understory",
+    "backgroundColor": "#121c17",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "io.github.knucklesteam.understory"
+    },
+    "android": {
+      "package": "io.github.knucklesteam.understory",
+      "adaptiveIcon": {
+        "backgroundColor": "#121c17",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-notifications"
+    ]
+  }
+}

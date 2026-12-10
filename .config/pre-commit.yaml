@@ -1,0 +1,55 @@
+# Commit runs the fast gates; push adds the trailer and secret-field gates.
+# Install with `pre-commit install --config .config/pre-commit.yaml`.
+# Hosted CI runs the same checks through the shared gates workflow.
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+exclude: ^package-lock\.json$
+repos:
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+  hooks:
+  - id: check-added-large-files
+    args: ["--maxkb=2000"]
+  - id: check-yaml
+  - id: check-json
+  - id: check-merge-conflict
+  - id: detect-private-key
+  - id: trailing-whitespace
+  - id: end-of-file-fixer
+- repo: https://github.com/Knuckles-Team/pipelines
+  rev: main # sanctioned first-party exception
+  hooks:
+  - id: spec-standard
+    stages: [pre-commit, pre-push]
+  - id: spec-templates
+    stages: [pre-commit, pre-push]
+  - id: spec-trailers
+    stages: [pre-push]
+  - id: ste-staged
+    stages: [pre-commit, pre-push]
+  - id: secrets
+    stages: [pre-commit, pre-push]
+  - id: secret-fields
+    stages: [pre-push]
+  - id: gitignore-convergence
+    stages: [pre-commit, pre-push]
+- repo: local
+  hooks:
+  - id: typecheck
+    name: typecheck (tsc --noEmit)
+    entry: npm run typecheck
+    language: system
+    pass_filenames: false
+    files: ^(src|tests)/|^(package\.json|tsconfig\.json)$
+  - id: lint
+    name: lint (eslint, zero warnings)
+    entry: npm run lint
+    language: system
+    pass_filenames: false
+    files: ^(src|tests|plugins)/|^(app\.config\.js|eslint\.config\.js|package\.json)$
+  - id: jest
+    name: tests (jest)
+    entry: npm test
+    language: system
+    pass_filenames: false
+    files: ^(src|tests|plugins)/|^(app\.config\.js|app\.json|package\.json)$

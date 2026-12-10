@@ -1,0 +1,70 @@
+name: CI
+
+# The fleet CI standard (pipelines reference/ci-standard.md) on the shared
+# reusable workflows. Nothing here publishes.
+#
+#   npm         -- the shared npm lane: install the locked tree, type check,
+#                  lint and test. `publish: false`; the app ships as a build,
+#                  not as a package.
+#   hooks       -- the shared gates workflow: this repository's
+#                  .config/pre-commit.yaml at the commit and pre-push stages
+#                  (spec standard, trailers, wording, secrets, ignore set).
+#   ci-required -- the one required check (`CI required`).
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) || format('main-{0}-{1}', github.workflow, github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    name: npm
+    permissions:
+      contents: read
+      id-token: write
+    uses: Knuckles-Team/pipelines/.github/workflows/npm_pipeline.yml@main
+    with:
+      node-version: '24'
+      package-manager: npm
+      typecheck: npm run typecheck
+      lint: npm run lint
+      test: npm test
+      publish: false
+
+  hooks:
+    name: hooks
+    permissions:
+      contents: read
+    uses: Knuckles-Team/pipelines/.github/workflows/gates_pipeline.yml@main
+    with:
+      config: .config/pre-commit.yaml
+      # The npm job owns the type check, the lint and the tests.
+      test-scope: ''
+      skip-hooks: typecheck,lint,jest
+      all-files: ${{ github.event_name != 'pull_request' }}
+      timeout-minutes: ${{ github.event_name == 'pull_request' && 15 || 60 }}
+
+  ci-required:
+    name: CI required
+    if: always()
+    needs: [npm, hooks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail on any failed or cancelled job (skipped is fine)
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "needed job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in failure|cancelled) echo "::error::a required job ended $r"; exit 1;; esac
+          done

@@ -1,0 +1,75 @@
+# UNDERSTORY-SURFACES — Implementation plan
+
+Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
+
+## Summary
+
+The screens live as expo-router routes under `src/app/`. Each reads and changes data through the wrappers in `src/lib/arbora/ops.ts`. Polling runs only in the foreground. Activity compares each pass with a stored baseline and posts local notifications.
+
+## Technical Context
+
+- **Language/Version**: TypeScript 6 (strict)
+- **Primary Dependencies**: Expo SDK 58, expo-router, expo-notifications, AsyncStorage, react-native-webview
+- **Storage**: device storage for the chat thread, the activity baseline and the surface URLs
+- **Testing**: jest with the jest-expo preset, React Native Testing Library and the expo-router test renderer
+- **Target Platform**: Android now, iOS later
+- **Project Type**: mobile app
+- **Performance Goals**: one read per screen per poll interval. Intervals: 4 s chat, 5 s task, 15 s runs, 20 s approvals, 30 s activity
+- **Constraints**: data only through the door; no decision in the app
+- **Scale/Scope**: 30 tasks per list; 100 activity items
+
+## Constitution Check
+
+- `R-I` The phone shows; arbora decides: pass. Every screen calls the wrappers in `ops.ts`.
+- `R-II` Honest states: pass. Activity no longer turns a refused read into an empty list.
+- `R-III` A deployment is build-time configuration: pass. Surface URLs are the person's own settings.
+- `R-IV` Generated native projects stay generated: pass. No native change.
+
+## Project Structure
+
+```
+src/app/(tabs)/_layout.tsx    existing
+src/app/(tabs)/runs.tsx       existing
+src/app/(tabs)/approvals.tsx  existing
+src/app/(tabs)/chat.tsx       existing
+src/app/(tabs)/activity.tsx   existing (refusals surface)
+src/app/(tabs)/city.tsx       existing
+src/app/task/[id].tsx         existing
+src/app/elevation/new.tsx     existing
+src/app/settings.tsx          existing
+tests/*.test.tsx              new, one file per screen
+```
+
+## Phase 0: Research
+
+Unknowns and their resolution are in [research.md](research.md).
+
+## Phase 1: Design
+
+1. **Owner.** understory owns the screens; arbora owns every operation they call.
+2. **Cohesion.** Each screen holds its own polling and confirmation; shared presentation lives in `src/components/ui.tsx`.
+3. **Dependency direction.** Screens import `src/lib`; `src/lib` imports no screen.
+4. **Interface depth.** none: each screen is a route component with no shared abstraction.
+5. **Special cases.** Every refusal goes to `ErrorBanner`; no screen catches a refusal into an empty value.
+6. **State.** Task and elevation statuses are the door's values; the app holds no lifecycle of its own.
+7. **Environment.** The door URL is build-time configuration; the surface URLs are the person's settings.
+
+## Phase 2: Task approach
+
+Navigation first, then each screen in tab order, then the planned origin check and approvals queue.
+
+## Complexity Tracking
+
+none
+
+## Build contract
+
+`npm run typecheck`, `npm run lint` (zero warnings) and `npm test`.
+
+## Production caller chain
+
+`TabsLayout` (`src/app/(tabs)/_layout.tsx:9`) -> `RunsScreen` (`src/app/(tabs)/runs.tsx:58`) -> `listTasks` (`src/lib/arbora/ops.ts:120`) -> `invoke` (`src/lib/arbora/client.ts:84`). The Activity catch that turned a refusal into an empty list is deleted.
+
+## Cross-repo seams
+
+- arbora ARBORA-OPS-R918.3: `approvals.decide`; see [contracts/approvals.md](contracts/approvals.md).

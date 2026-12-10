@@ -1,0 +1,204 @@
+import * as Crypto from 'expo-crypto';
+import { invoke } from './client';
+
+/**
+ * Typed wrappers for the served operations Understory uses, with defensive
+ * extraction: agents.run/tasks return AgentResult {value: <object>} shapes
+ * that the engine fills per catalog, so parsing stays tolerant and the raw
+ * value is always available to the screens.
+ */
+
+export interface ElevationScope {
+  graph: string;
+  action: 'read' | 'write';
+}
+
+export interface ElevationView {
+  elevation_id: string;
+  grantee: string;
+  status: string;
+  scopes: ElevationScope[];
+  span_ms: number;
+  justification: string;
+  request_digest: string;
+  requested_at_ms: number;
+  revision: number;
+  approved_at_ms?: number | null;
+  hard_expires_at_ms?: number | null;
+  ended_at_ms?: number | null;
+  remaining_ms?: number;
+  own?: boolean;
+}
+
+export interface ElevationReceipt {
+  audit_ref: string;
+  request_digest: string;
+}
+
+export interface TaskLike {
+  id: string;
+  status: string;
+  raw: Record<string, unknown>;
+}
+
+// ---------------------------------------------------------------- elevations
+
+export async function listElevations(): Promise<ElevationView[]> {
+  const page = await invoke<unknown>('access.elevation.list', {});
+  if (Array.isArray(page)) return page as ElevationView[];
+  if (page && typeof page === 'object' && Array.isArray((page as { elevations?: unknown }).elevations)) {
+    return (page as { elevations: ElevationView[] }).elevations;
+  }
+  return [];
+}
+
+export async function requestElevation(input: {
+  scopes: ElevationScope[];
+  spanMs: number;
+  justification: string;
+}): Promise<Record<string, unknown>> {
+  return invoke('access.elevation.request', {
+    scopes: input.scopes,
+    span_ms: input.spanMs,
+    justification: input.justification,
+  });
+}
+
+export async function approveElevation(
+  elevationId: string,
+  requestDigest: string,
+): Promise<unknown> {
+  return invoke(
+    'access.elevation.approve',
+    { elevation_id: elevationId, request_digest: requestDigest },
+    { idempotencyKey: Crypto.randomUUID() },
+  );
+}
+
+export async function revokeElevation(elevationId: string): Promise<unknown> {
+  return invoke(
+    'access.elevation.revoke',
+    { elevation_id: elevationId },
+    { idempotencyKey: Crypto.randomUUID() },
+  );
+}
+
+// ------------------------------------------------------------------- tasks
+
+function pickString(source: Record<string, unknown>, keys: string[]): string {
+  for (const key of keys) {
+    const value = source[key];
+    if (typeof value === 'string' && value.length > 0) return value;
+  }
+  return '';
+}
+
+function normalizeTask(value: unknown): TaskLike | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const raw = value as Record<string, unknown>;
+  const id = pickString(raw, ['task_id', 'taskId', 'id', 'run_id', 'uid']);
+  if (!id) return null;
+  const status = pickString(raw, ['status', 'state', 'task_status', 'phase']) || 'unknown';
+  return { id, status, raw };
+}
+
+function candidateArrays(value: unknown, depth = 0): unknown[] {
+  if (depth > 3 || value == null) return [];
+  if (Array.isArray(value)) return value;
+  if (typeof value !== 'object') return [];
+  const record = value as Record<string, unknown>;
+  for (const key of ['tasks', 'items', 'rows', 'results', 'records', 'snapshots']) {
+    if (Array.isArray(record[key])) return record[key] as unknown[];
+  }
+  for (const key of ['value', 'data', 'result', 'payload']) {
+    const inner = candidateArrays(record[key], depth + 1);
+    if (inner.length > 0) return inner;
+  }
+  return [];
+}
+
+export async function listTasks(limit = 30): Promise<TaskLike[]> {
+  const value = await invoke<unknown>('agents.tasks.list', { limit });
+  return candidateArrays(value)
+    .map(normalizeTask)
+    .filter((task): task is TaskLike => task !== null);
+}
+
+export async function getTask(taskId: string): Promise<unknown> {
+  return invoke('agents.tasks.get', { task_id: taskId });
+}
+
+export async function cancelTask(taskId: string): Promise<unknown> {
+  return invoke('agents.tasks.cancel', { task_id: taskId }, { idempotencyKey: Crypto.randomUUID() });
+}
+
+/** Build the A2A-style message object agents.run expects. */
+export function agentMessage(text: string): Record<string, unknown> {
+  return {
+    kind: 'message',
+    role: 'user',
+    messageId: `msg-${Crypto.randomUUID()}`,
+    parts: [{ kind: 'text', text }],
+  };
+}
+
+export async function runAgent(
+  message: Record<string, unknown>,
+  contextBudgetTokens?: number,
+): Promise<unknown> {
+  return invoke(
+    'agents.run',
+    contextBudgetTokens
+      ? { message, context_budget_tokens: contextBudgetTokens }
+      : { message },
+  );
+}
+
+/** Cheap connectivity probe used by Settings. */
+export async function pingArbora(): Promise<unknown> {
+  return invoke('agents.tasks.list', { limit: 1 });
+}
+
+// ------------------------------------------------------- output extraction
+
+/** Best-effort human text out of an opaque agent result. */
+export function extractOutput(value: unknown): string {
+  const seen = new Set<unknown>();
+  const walk = (v: unknown, depth: number): string | null => {
+    if (depth > 6 || v == null || seen.has(v)) return null;
+    if (typeof v === 'string') return v.trim().length > 0 ? v : null;
+    if (typeof v !== 'object') return null;
+    seen.add(v);
+    const record = v as Record<string, unknown>;
+    for (const key of ['output', 'result', 'text', 'answer', 'response', 'content']) {
+      const found = walk(record[key], depth + 1);
+      if (found) return found;
+    }
+    const parts = record['parts'];
+    if (Array.isArray(parts)) {
+      const texts = parts
+        .map((part) => {
+          if (part && typeof part === 'object') {
+            const p = part as Record<string, unknown>;
+            if (typeof p['text'] === 'string') return p['text'] as string;
+            const content = p['content'];
+            if (content && typeof content === 'object' && typeof (content as Record<string, unknown>)['text'] === 'string') {
+              return (content as Record<string, unknown>)['text'] as string;
+            }
+          }
+          return null;
+        })
+        .filter((text): text is string => text !== null);
+      if (texts.length > 0) return texts.join('\n');
+    }
+    return walk(record['value'], depth + 1);
+  };
+  return walk(value, 0) ?? JSON.stringify(value, null, 2);
+}
+
+/** Best-effort task id out of an agents.run response. */
+export function extractTaskId(value: unknown): string {
+  if (!value || typeof value !== 'object') return '';
+  const record = value as Record<string, unknown>;
+  return pickString(record, ['task_id', 'taskId', 'id', 'run_id']);
+}

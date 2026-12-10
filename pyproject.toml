@@ -1,0 +1,7 @@
+# Tool configuration only: this repository ships no Python package.
+[tool.pipelines_hooks.ste]
+paths = ["README.md", "AGENTS.md", "specs"]
+exempt = []
+
+[tool.pipelines_hooks.public_surface]
+repository = "understory"
