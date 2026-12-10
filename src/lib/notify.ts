@@ -1,10 +1,10 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { tokens } from '@/src/theme/tokens.generated';
 
 /**
- * Local notifications for runs and approvals. True server push (FCM) arrives
- * with the messaging fleet; until then Understory watches the door while it is
- * alive and posts local notifications on state changes.
+ * Local notifications for runs and approvals. Understory watches the door
+ * while it is open and posts a local notification on each state change.
  */
 
 const CHANNEL_ID = 'understory';
@@ -27,7 +27,7 @@ export function ensureNotificationConfig(): void {
       name: 'Understory',
       importance: 6 as Notifications.AndroidImportance, // AndroidImportance.HIGH; the enum's star re-export is invisible to the import resolver
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#04bd88',
+      lightColor: tokens.light.primary,
     }).catch(() => {
       // channel creation is best effort
     });

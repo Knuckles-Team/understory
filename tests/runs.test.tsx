@@ -59,4 +59,36 @@ describe('runs', () => {
     expect(await screen.findByText('INTERNAL')).toBeOnTheScreen();
     expect(screen.getByText(/request_id: r-1/)).toBeOnTheScreen();
   });
+
+  // spec: UNDERSTORY-DESIGN-R005
+  test('shows the refusal in place of the empty state', async () => {
+    listMock.mockRejectedValue(new ArboraError('INTERNAL', 500, true, {}, 'Request refused', 'r-2'));
+    await render(<RunsScreen />);
+    expect(await screen.findByText('Error.')).toBeOnTheScreen();
+    expect(screen.getByText(/request_id: r-2 · HTTP 500/)).toBeOnTheScreen();
+    expect(screen.queryByText('No runs yet.')).toBeNull();
+    expect(screen.queryByText('Nothing here yet.')).toBeNull();
+  });
+
+  // spec: UNDERSTORY-DESIGN-R005
+  test('keeps the last list under a later refusal and marks it stale', async () => {
+    listMock.mockResolvedValueOnce([{ id: 'task-beta', status: 'completed', raw: {} }]);
+    listMock.mockRejectedValue(new ArboraError('INTERNAL', 500, true, {}, 'Request refused', 'r-3'));
+    await render(<RunsScreen />);
+    expect(await screen.findByText(/task-beta/)).toBeOnTheScreen();
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(15_000);
+    });
+    expect(screen.getByText('Stale.')).toBeOnTheScreen();
+    expect(screen.getByText(/request_id: r-3/)).toBeOnTheScreen();
+    expect(screen.getByText(/task-beta/)).toBeOnTheScreen();
+  });
+
+  // spec: UNDERSTORY-SURFACES-R001
+  test('opens Settings from the header', async () => {
+    listMock.mockResolvedValue([]);
+    await render(<RunsScreen />);
+    await fireEvent.press(await screen.findByLabelText('Settings'));
+    expect(router.push).toHaveBeenCalledWith('/settings');
+  });
 });

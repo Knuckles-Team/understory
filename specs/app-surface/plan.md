@@ -68,7 +68,7 @@ none
 
 ## Production caller chain
 
-`TabsLayout` (`src/app/(tabs)/_layout.tsx:9`) -> `RunsScreen` (`src/app/(tabs)/runs.tsx:58`) -> `listTasks` (`src/lib/arbora/ops.ts:120`) -> `invoke` (`src/lib/arbora/client.ts:84`). The Activity catch that turned a refusal into an empty list is deleted.
+`TabsLayout` (`src/app/(tabs)/_layout.tsx:15`) -> `RunsScreen` (`src/app/(tabs)/runs.tsx:65`) -> `listTasks` (`src/lib/arbora/ops.ts:120`) -> `invoke` (`src/lib/arbora/client.ts:84`). The Activity catch that turned a refusal into an empty list is deleted.
 
 ## Cross-repo seams
 
