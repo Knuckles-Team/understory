@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  AppState,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, AppState, RefreshControl, SectionList, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import {
   approveElevation,
@@ -23,12 +14,18 @@ import {
   Card,
   EmptyState,
   ErrorBanner,
+  IconButton,
+  LoadingState,
   MonoText,
+  Row,
+  Screen,
   ScreenHeader,
   SectionTitle,
+  SettingsButton,
+  StatusMessage,
   StatusPill,
 } from '@/src/components/ui';
-import { colors } from '@/src/theme';
+import { useStyles, useTheme, type Theme } from '@/src/theme';
 
 type Bucket = 'needsYou' | 'mine' | 'active' | 'history';
 
@@ -58,42 +55,37 @@ function ElevationCard({
   busy: boolean;
 }) {
   const bucket = bucketOf(elevation);
+  const styles = useStyles(makeStyles);
   return (
     <Card>
-      <View style={styles.cardTop}>
+      <Row style={styles.cardTop}>
         <StatusPill status={elevation.status} compact />
-        {elevation.own ? (
-          <View style={styles.ownBadge}>
-            <Text style={styles.ownText}>yours</Text>
-          </View>
-        ) : null}
-      </View>
+        {elevation.own ? <StatusPill status="yours" compact /> : null}
+      </Row>
       <Text style={styles.grantee} numberOfLines={1}>
         {elevation.grantee}
       </Text>
       <Text style={styles.scopes}>{scopeLabel(elevation)}</Text>
       <Text style={styles.meta}>
         {duration(elevation.span_ms)} span · requested {relTime(elevation.requested_at_ms)}
-        {bucket === 'active' && elevation.remaining_ms
-          ? ` · ${duration(elevation.remaining_ms)} left`
-          : ''}
+        {bucket === 'active' && elevation.remaining_ms ? ` · ${duration(elevation.remaining_ms)} left` : ''}
       </Text>
       {elevation.justification ? (
         <Text style={styles.justification} numberOfLines={3}>
           {elevation.justification}
         </Text>
       ) : null}
-      <MonoText style={styles.idLine}>{shortId(elevation.elevation_id, 24)}</MonoText>
+      <MonoText>{shortId(elevation.elevation_id, 24)}</MonoText>
       {bucket === 'needsYou' ? (
-        <View style={styles.actions}>
-          <Button label="Approve" onPress={() => onApprove(elevation)} disabled={busy} />
-          <Button label="Decline" tone="ghost" onPress={() => onRevoke(elevation)} disabled={busy} />
-        </View>
+        <Row>
+          <Button label="Approve" icon="check" onPress={() => onApprove(elevation)} disabled={busy} />
+          <Button label="Decline" variant="neutral" onPress={() => onRevoke(elevation)} disabled={busy} />
+        </Row>
       ) : null}
       {bucket === 'mine' || bucket === 'active' ? (
-        <View style={styles.actions}>
-          <Button label="Revoke" tone="red" onPress={() => onRevoke(elevation)} disabled={busy} />
-        </View>
+        <Row>
+          <Button label="Revoke" variant="destructive" onPress={() => onRevoke(elevation)} disabled={busy} />
+        </Row>
       ) : null}
     </Card>
   );
@@ -103,6 +95,7 @@ export default function ApprovalsScreen() {
   const [elevations, setElevations] = useState<ElevationView[]>([]);
   const [error, setError] = useState<unknown>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const appState = useRef(AppState.currentState);
 
@@ -115,6 +108,7 @@ export default function ApprovalsScreen() {
       setError(err);
     } finally {
       setRefreshing(false);
+      setLoaded(true);
       void quiet;
     }
   }, []);
@@ -206,44 +200,54 @@ export default function ApprovalsScreen() {
   const active = elevations.filter((e) => bucketOf(e) === 'active');
   const history = elevations.filter((e) => bucketOf(e) === 'history');
 
-  const renderRow = ({ item }: { item: ElevationView }) => (
-    <ElevationCard
-      elevation={item}
-      onApprove={confirmApprove}
-      onRevoke={confirmRevoke}
-      busy={busyId === item.elevation_id}
-    />
-  );
+  const theme = useTheme();
+  const sections = [
+    { title: `Needs you (${needsYou.length})`, data: needsYou },
+    { title: 'Your requests', data: mine },
+    { title: 'Active', data: active },
+    { title: 'History', data: history },
+  ].filter((section) => section.data.length > 0);
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <ScreenHeader
         title="Approvals"
-        subtitle="time-boxed elevation, governed"
+        subtitle="Time-boxed elevation, governed"
         right={
-          <Pressable onPress={() => router.push('/elevation/new')} hitSlop={8}>
-            <Text style={styles.addBtn}>＋</Text>
-          </Pressable>
+          <>
+            <IconButton icon="plus" label="Request elevation" onPress={() => router.push('/elevation/new')} />
+            <SettingsButton />
+          </>
         }
       />
-      <FlatList
-        data={elevations}
+      <SectionList
+        sections={sections}
         keyExtractor={(item) => item.elevation_id}
-        renderItem={renderRow}
-        contentContainerStyle={styles.listContent}
+        renderItem={({ item }) => (
+          <ElevationCard elevation={item} onApprove={confirmApprove} onRevoke={confirmRevoke} busy={busyId === item.elevation_id} />
+        )}
+        renderSectionHeader={({ section }) => <SectionTitle>{section.title}</SectionTitle>}
+        stickySectionHeadersEnabled={false}
+        contentContainerStyle={{ paddingTop: theme.space[2], paddingBottom: theme.space[8] }}
         ListHeaderComponent={
-          <>
-            {needsYou.length > 0 ? <SectionTitle>Needs you ({needsYou.length})</SectionTitle> : null}
-            {mine.length > 0 ? <SectionTitle>Your requests</SectionTitle> : null}
-            {active.length > 0 ? <SectionTitle>Active</SectionTitle> : null}
-            {history.length > 0 ? <SectionTitle>History</SectionTitle> : null}
-            {elevations.length === 0 && !error ? (
-              <EmptyState
-                title="No elevation requests"
-                hint="Requests from you or agents awaiting approval appear here. Tap ＋ to request a time-boxed elevation."
-              />
-            ) : null}
-          </>
+          error && elevations.length > 0 ? (
+            <View>
+              <ErrorBanner error={error} onRetry={() => void load()} />
+              <StatusMessage status="stale" label="Stale." detail="Showing the last list the door returned." />
+            </View>
+          ) : undefined
+        }
+        ListEmptyComponent={
+          !loaded ? (
+            <LoadingState label="Loading approvals…" />
+          ) : error ? (
+            <ErrorBanner error={error} onRetry={() => void load()} />
+          ) : (
+            <EmptyState
+              title="No elevation requests."
+              hint="Requests from you or agents that await approval appear here. Use + to request a time-boxed elevation."
+            />
+          )
         }
         refreshControl={
           <RefreshControl
@@ -252,34 +256,22 @@ export default function ApprovalsScreen() {
               setRefreshing(true);
               void load(true);
             }}
-            tintColor={colors.accent}
-            colors={[colors.accent]}
+            tintColor={theme.color.primary}
+            colors={[theme.color.primary]}
+            progressBackgroundColor={theme.color.card}
           />
         }
       />
-      <ErrorBanner error={error} onRetry={() => void load()} />
-    </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  addBtn: { color: colors.accent, fontSize: 22, fontWeight: '600', lineHeight: 24 },
-  listContent: { paddingBottom: 32 },
-  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  ownBadge: {
-    backgroundColor: 'rgba(4,189,136,0.12)',
-    borderColor: 'rgba(4,189,136,0.4)',
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  ownText: { color: colors.accent, fontSize: 10, fontWeight: '700' },
-  grantee: { color: colors.text, fontSize: 15, fontWeight: '600', marginTop: 8 },
-  scopes: { color: colors.accent, fontSize: 12, marginTop: 3 },
-  meta: { color: colors.textDim, fontSize: 11, marginTop: 5 },
-  justification: { color: colors.textDim, fontSize: 12, marginTop: 6, lineHeight: 17 },
-  idLine: { marginTop: 6 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 12 },
-});
+function makeStyles(t: Theme) {
+  return {
+    cardTop: { justifyContent: 'space-between' as const },
+    grantee: { ...t.type('title', 'semibold'), color: t.color.cardForeground },
+    scopes: { ...t.type('ui', 'medium'), color: t.color.cardForeground },
+    meta: { ...t.type('meta'), color: t.color.mutedForeground },
+    justification: { ...t.type('ui'), color: t.color.cardForeground },
+  };
+}

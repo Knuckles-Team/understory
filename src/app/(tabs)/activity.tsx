@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, FlatList, Pressable, Text } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import * as Crypto from 'expo-crypto';
@@ -7,8 +7,8 @@ import { listElevations, listTasks } from '@/src/lib/arbora/ops';
 import { isTerminalStatus } from '@/src/lib/config';
 import { relTime, shortId } from '@/src/lib/format';
 import { ensureNotificationPermissions, notify } from '@/src/lib/notify';
-import { Card, EmptyState, ErrorBanner, ScreenHeader } from '@/src/components/ui';
-import { colors } from '@/src/theme';
+import { Card, EmptyState, ErrorBanner, Hint, LoadingState, Screen, ScreenHeader, SettingsButton } from '@/src/components/ui';
+import { useStyles, type Theme } from '@/src/theme';
 
 const SEEN_KEY = 'understory.activity.seen.v1';
 const FEED_KEY = 'understory.activity.feed.v1';
@@ -168,49 +168,55 @@ export default function ActivityScreen() {
     else router.push('/approvals');
   }, []);
 
+  const styles = useStyles(makeStyles);
+
   return (
-    <View style={styles.screen}>
-      <ScreenHeader title="Activity" subtitle="runs and approvals watching the door" />
+    <Screen>
+      <ScreenHeader title="Activity" subtitle="Runs and approvals, watched while the app is open" right={<SettingsButton />} />
       <FlatList
         data={feed}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
-          <Card style={styles.noteCard}>
-            <Text style={styles.noteText}>
-              While Understory is alive it watches runs and elevation requests and posts local
-              notifications on changes. Server-side push (FCM) arrives with the messaging fleet.
-            </Text>
-          </Card>
+          <>
+            <Hint style={styles.note}>
+              While Understory is open it watches runs and elevation requests and posts a local notification on each change.
+            </Hint>
+            {error && feed.length > 0 ? <ErrorBanner error={error} onRetry={() => void poll()} /> : null}
+          </>
         }
         ListEmptyComponent={
-          loaded ? (
-            <EmptyState title="All quiet" hint="Task and elevation changes will collect here as they happen." />
+          !loaded ? (
+            <LoadingState label="Loading activity…" />
+          ) : error ? (
+            <ErrorBanner error={error} onRetry={() => void poll()} />
           ) : (
-            undefined
+            <EmptyState title="All quiet" hint="Task and elevation changes collect here as they happen." />
           )
         }
         renderItem={({ item }) => (
-          <Pressable onPress={() => openItem(item)}>
-            <Card>
-              <Text style={styles.itemTitle}>{item.title}</Text>
-              <Text style={styles.itemBody}>{item.body}</Text>
-              <Text style={styles.itemTime}>{relTime(item.ts)}</Text>
-            </Card>
+          <Pressable onPress={() => openItem(item)} accessibilityRole="button">
+            {({ pressed }) => (
+              <Card style={pressed ? styles.pressed : undefined}>
+                <Text style={styles.itemTitle}>{item.title}</Text>
+                <Text style={styles.itemBody}>{item.body}</Text>
+                <Text style={styles.itemTime}>{relTime(item.ts)}</Text>
+              </Card>
+            )}
           </Pressable>
         )}
       />
-      <ErrorBanner error={error} onRetry={() => void poll()} />
-    </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  listContent: { paddingBottom: 32 },
-  noteCard: { backgroundColor: 'rgba(168,211,232,0.07)', borderColor: 'rgba(168,211,232,0.25)' },
-  noteText: { color: colors.textDim, fontSize: 11, lineHeight: 16 },
-  itemTitle: { color: colors.text, fontSize: 13, fontWeight: '600' },
-  itemBody: { color: colors.textDim, fontSize: 12, marginTop: 3 },
-  itemTime: { color: colors.textDim, fontSize: 10, marginTop: 6 },
-});
+function makeStyles(t: Theme) {
+  return {
+    listContent: { paddingTop: t.space[2], paddingBottom: t.space[8] },
+    note: { marginHorizontal: t.space[4] + t.space[1], marginVertical: t.space[2] },
+    pressed: { backgroundColor: t.color.accent },
+    itemTitle: { ...t.type('ui', 'semibold'), color: t.color.cardForeground },
+    itemBody: { ...t.type('ui'), color: t.color.cardForeground },
+    itemTime: { ...t.type('meta'), color: t.color.mutedForeground },
+  };
+}

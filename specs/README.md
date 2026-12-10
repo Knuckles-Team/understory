@@ -14,6 +14,7 @@ States are `SPECIFIED`, `LANDED` and `VERIFIED`. The generator computes them; no
 | `ARBORA` | [arbora](https://github.com/Knuckles-Team/arbora/tree/main/specs) | The door: admission, auth, served operations |
 | `SCION` | [scion-sdk](https://github.com/Knuckles-Team/scion-sdk/tree/main/specs) | Connector contracts and transports |
 | `CITY` | [arbora-city](https://github.com/Knuckles-Team/arbora-city/tree/main/specs) | The city engine and its data-source contract |
+| `OVERSTORY` | [overstory](https://github.com/Knuckles-Team/overstory/tree/main/specs) | The browser app and its design tokens |
 | `UNDERSTORY` | this repository | What a person sees and does on a phone |
 
 ## Local specifications
@@ -21,3 +22,4 @@ States are `SPECIFIED`, `LANDED` and `VERIFIED`. The generator computes them; no
 - [`UNDERSTORY-ACCESS`](identity-access/spec.md) — build-time deployment configuration, sign-in with PKCE, the token lifecycle and the session gate.
 - [`UNDERSTORY-DOOR`](arbora-door/spec.md) — the served-operation client, its typed refusals and the error state every screen shows.
 - [`UNDERSTORY-SURFACES`](app-surface/spec.md) — navigation and the runs, task, approvals, elevation, chat, activity, hosted-surface and settings screens.
+- [`UNDERSTORY-DESIGN`](design-language/spec.md) — the design language shared with the browser app: generated tokens, light and dark themes, the primitives and the worded states.

@@ -1,19 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  AppState,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, AppState, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { cancelTask, extractOutput, getTask } from '@/src/lib/arbora/ops';
 import { isTerminalStatus } from '@/src/lib/config';
 import { prettyJson, relTime, shortId } from '@/src/lib/format';
-import { Button, Card, ErrorBanner, MonoText, ScreenHeader, StatusPill } from '@/src/components/ui';
-import { colors } from '@/src/theme';
+import { Button, Card, ErrorBanner, Icon, IconButton, MonoText, Screen, ScreenHeader, StatusPill } from '@/src/components/ui';
+import { mono, useStyles, type Theme } from '@/src/theme';
 
 export default function TaskDetail() {
   const params = useLocalSearchParams<{ id: string | string[] }>();
@@ -103,19 +95,18 @@ export default function TaskDetail() {
     }
   }
 
+  const styles = useStyles(makeStyles);
+
   return (
-    <View style={styles.screen}>
+    <Screen>
       <ScreenHeader
         title="Task"
         subtitle={shortId(taskId, 28)}
         onBack={() => router.back()}
-        right={
-          <Pressable onPress={() => void load()} hitSlop={8}>
-            <Text style={styles.refresh}>⟳</Text>
-          </Pressable>
-        }
+        right={<IconButton icon="refresh-cw" label="Refresh task" onPress={() => void load()} />}
       />
       <ScrollView contentContainerStyle={styles.content}>
+        <ErrorBanner error={error} onRetry={() => void load()} />
         <Card>
           <View style={styles.rowBetween}>
             <StatusPill status={status} />
@@ -144,16 +135,15 @@ export default function TaskDetail() {
         ) : null}
 
         {!isTerminalStatus(status) ? (
-          <Button label="Cancel task" tone="red" onPress={confirmCancel} busy={cancelling} style={styles.cancelBtn} />
+          <Button label="Cancel task" icon="x-circle" variant="destructive" onPress={confirmCancel} busy={cancelling} style={styles.cancelBtn} />
         ) : null}
 
-        <ErrorBanner error={error} onRetry={() => void load()} />
-
-        <Pressable onPress={() => setShowRaw((s) => !s)}>
-          <Text style={styles.rawToggle}>{showRaw ? '▾ Hide' : '▸ Show'} raw engine response</Text>
+        <Pressable onPress={() => setShowRaw((s) => !s)} accessibilityRole="button" accessibilityState={{ expanded: showRaw }} style={styles.rawToggle}>
+          <Icon name={showRaw ? 'chevron-down' : 'chevron-right'} size={16} />
+          <Text style={styles.rawToggleText}>{showRaw ? 'Hide' : 'Show'} raw engine response</Text>
         </Pressable>
         {showRaw ? (
-          <Card style={styles.rawCard}>
+          <Card>
             <ScrollView style={styles.rawScroll} nestedScrollEnabled>
               <Text style={styles.rawText} selectable>
                 {prettyJson(data)}
@@ -162,30 +152,31 @@ export default function TaskDetail() {
           </Card>
         ) : null}
       </ScrollView>
-    </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  content: { paddingBottom: 40 },
-  refresh: { color: colors.accent, fontSize: 20, fontWeight: '700' },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  monoId: { flexShrink: 1, textAlign: 'right' },
-  timeGrid: { marginTop: 10, gap: 2 },
-  timeLine: { color: colors.textDim, fontSize: 11 },
-  sectionLabel: {
-    color: colors.textDim,
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    marginBottom: 6,
-  },
-  output: { color: colors.text, fontSize: 13, lineHeight: 19 },
-  cancelBtn: { marginHorizontal: 16, marginTop: 10 },
-  rawToggle: { color: colors.accent, fontSize: 12, marginHorizontal: 20, marginTop: 14, marginBottom: 4 },
-  rawCard: { padding: 10 },
-  rawScroll: { maxHeight: 320 },
-  rawText: { color: colors.textDim, fontSize: 11 },
-});
+function makeStyles(t: Theme) {
+  const c = t.color;
+  return {
+    content: { paddingTop: t.space[2], paddingBottom: t.space[8] },
+    rowBetween: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: t.space[2] },
+    monoId: { flexShrink: 1, textAlign: 'right' as const },
+    timeGrid: { gap: 2 },
+    timeLine: { ...t.type('meta'), color: c.mutedForeground },
+    sectionLabel: { ...t.type('ui', 'semibold'), color: c.mutedForeground },
+    output: { ...t.type('body'), color: c.cardForeground },
+    cancelBtn: { marginHorizontal: t.space[4], marginTop: t.space[2] },
+    rawToggle: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: t.space[1],
+      minHeight: t.target.comfortable,
+      marginHorizontal: t.space[4],
+      marginTop: t.space[2],
+    },
+    rawToggleText: { ...t.type('ui', 'medium'), color: c.foreground },
+    rawScroll: { maxHeight: 320 },
+    rawText: { ...t.type('meta'), fontFamily: mono, color: c.mutedForeground },
+  };
+}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getDeployment } from '@/src/lib/config';
@@ -7,8 +7,8 @@ import { createPkcePair, type PkcePair } from '@/src/lib/auth/pkce';
 import { getEndpoints, type OidcEndpoints } from '@/src/lib/auth/discovery';
 import { buildAuthorizationUrl, classifyNavigation, validateCallback } from '@/src/lib/auth/authorize';
 import { useAuth } from '@/src/lib/auth/store';
-import { Button, Card } from '@/src/components/ui';
-import { colors } from '@/src/theme';
+import { Button, Card, Hint, StatusMessage } from '@/src/components/ui';
+import { useStyles, type Theme } from '@/src/theme';
 
 type Phase = 'preparing' | 'loading' | 'signingIn' | 'error';
 
@@ -93,6 +93,8 @@ export default function SignIn() {
 
   const overlay = phase !== 'loading';
 
+  const styles = useStyles(makeStyles);
+
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.safe}>
       <View style={styles.header}>
@@ -130,7 +132,7 @@ export default function SignIn() {
             startInLoadingState
             renderLoading={() => (
               <View style={styles.center}>
-                <ActivityIndicator color={colors.accent} />
+                <StatusMessage status="loading" label="Loading…" />
               </View>
             )}
             style={styles.webview}
@@ -139,23 +141,23 @@ export default function SignIn() {
 
         {phase === 'preparing' ? (
           <View style={styles.center}>
-            <ActivityIndicator color={colors.accent} />
-            <Text style={styles.centerText}>Preparing secure sign-in…</Text>
+            <StatusMessage status="loading" label="Preparing secure sign-in…" />
           </View>
         ) : null}
 
         {phase === 'signingIn' ? (
           <View style={styles.center}>
-            <ActivityIndicator color={colors.accent} />
-            <Text style={styles.centerText}>Completing sign-in…</Text>
+            <StatusMessage status="loading" label="Completing sign-in…" />
           </View>
         ) : null}
 
         {phase === 'error' ? (
           <View style={styles.center}>
             <Card style={styles.errorCard}>
-              <Text style={styles.errorTitle}>Sign-in failed</Text>
-              <Text style={styles.errorText}>{errorMsg}</Text>
+              <View accessibilityRole="alert">
+                <Text style={styles.errorTitle}>Error. Sign-in failed</Text>
+                <Text style={styles.errorText}>{errorMsg}</Text>
+              </View>
               <Button
                 label="Try again"
                 onPress={() => {
@@ -169,51 +171,55 @@ export default function SignIn() {
 
         {phase === 'loading' && !authUrl ? (
           <View style={styles.center}>
-            <ActivityIndicator color={colors.accent} />
+            <StatusMessage status="loading" label="Loading…" />
           </View>
         ) : null}
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.footerText}>
-          Your credentials stay with your identity provider. Understory receives a short-lived token it stores
-          in secure storage and presents to Arbora.
-        </Text>
+        <Hint style={styles.footerText}>
+          Your credentials stay with your identity provider. Understory receives a short-lived token, keeps it in secure
+          storage and presents it to Arbora.
+        </Hint>
       </View>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  header: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, gap: 4 },
-  title: { color: colors.text, fontSize: 22, fontWeight: '800' },
-  subtitle: { color: colors.textDim, fontSize: 12 },
-  progressTrack: {
-    height: 3,
-    backgroundColor: colors.cardStrong,
-    borderRadius: 2,
-    marginTop: 6,
-    overflow: 'hidden',
-  },
-  progressFill: { height: 3, backgroundColor: colors.accent },
-  body: { flex: 1 },
-  webview: { flex: 1, backgroundColor: colors.bg },
-  center: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    padding: 24,
-  },
-  centerText: { color: colors.textDim, fontSize: 13 },
-  errorCard: { marginHorizontal: 24, gap: 10, backgroundColor: colors.bgAlt },
-  errorTitle: { color: colors.red, fontSize: 15, fontWeight: '700' },
-  errorText: { color: colors.text, fontSize: 13, lineHeight: 19 },
-  footer: { padding: 16 },
-  footerText: { color: colors.textDim, fontSize: 11, lineHeight: 16, textAlign: 'center' },
-});
+function makeStyles(t: Theme) {
+  const c = t.color;
+  return {
+    safe: { flex: 1, backgroundColor: c.background },
+    header: {
+      paddingHorizontal: t.space[6] - t.space[1],
+      paddingTop: t.space[3],
+      paddingBottom: t.space[2],
+      gap: t.space[1],
+      backgroundColor: c.glassChrome,
+      borderBottomColor: c.border,
+      borderBottomWidth: 1,
+    },
+    title: { ...t.type('heading', 'semibold'), color: c.foreground },
+    subtitle: { ...t.type('ui'), color: c.mutedForeground },
+    progressTrack: { height: 3, backgroundColor: c.muted, borderRadius: 2, marginTop: t.space[1], overflow: 'hidden' as const },
+    progressFill: { height: 3, backgroundColor: c.primary },
+    body: { flex: 1 },
+    webview: { flex: 1, backgroundColor: c.background },
+    center: {
+      position: 'absolute' as const,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      padding: t.space[6],
+      backgroundColor: c.background,
+    },
+    errorCard: { alignSelf: 'stretch' as const },
+    errorTitle: { ...t.type('title', 'semibold'), color: c.destructive },
+    errorText: { ...t.type('body'), color: c.cardForeground },
+    footer: { padding: t.space[4] },
+    footerText: { textAlign: 'center' as const },
+  };
+}
