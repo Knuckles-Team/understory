@@ -77,7 +77,7 @@ none
 
 ## Production caller chain
 
-`RootLayout` (`src/app/_layout.tsx:72`) -> `Gate` (`src/app/_layout.tsx:41`) -> `deploymentProblem` (`src/app/_layout.tsx:20`) -> `getDeployment` (`src/lib/config.ts:86`). `SignIn` (`src/app/sign-in.tsx:22`) -> `createPkcePair` (`src/lib/auth/pkce.ts:65`) and `getEndpoints` (`src/lib/auth/discovery.ts:65`) -> `buildAuthorizationUrl` (`src/lib/auth/authorize.ts:10`) -> `validateCallback` (`src/lib/auth/authorize.ts:44`) -> `exchangeCode` (`src/lib/auth/tokens.ts:116`). The provider-specific endpoint paths and the committed certificate are deleted.
+`RootLayout` (`src/app/_layout.tsx:83`) -> `Gate` (`src/app/_layout.tsx:45`) -> `deploymentProblem` (`src/app/_layout.tsx:23`) -> `getDeployment` (`src/lib/config.ts:86`). `SignIn` (`src/app/sign-in.tsx:22`) -> `createPkcePair` (`src/lib/auth/pkce.ts:65`) and `getEndpoints` (`src/lib/auth/discovery.ts:65`) -> `buildAuthorizationUrl` (`src/lib/auth/authorize.ts:10`) -> `validateCallback` (`src/lib/auth/authorize.ts:44`) -> `exchangeCode` (`src/lib/auth/tokens.ts:116`). The provider-specific endpoint paths and the committed certificate are deleted.
 
 ## Cross-repo seams
 

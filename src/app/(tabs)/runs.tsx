@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  AppState,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { AppState, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import {
   agentMessage,
@@ -18,8 +9,24 @@ import {
   type TaskLike,
 } from '@/src/lib/arbora/ops';
 import { relTime, shortId } from '@/src/lib/format';
-import { Button, Card, EmptyState, ErrorBanner, MonoText, ScreenHeader, StatusPill } from '@/src/components/ui';
-import { colors } from '@/src/theme';
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorBanner,
+  Hint,
+  IconButton,
+  LoadingState,
+  MonoText,
+  Screen,
+  ScreenHeader,
+  SectionTitle,
+  SettingsButton,
+  StatusMessage,
+  StatusPill,
+  TextField,
+} from '@/src/components/ui';
+import { useStyles, useTheme, type Theme } from '@/src/theme';
 
 const TIME_KEYS = ['created_at_ms', 'updated_at_ms', 'createdAt', 'updatedAt', 'created_at', 'updated_at', 'timestamp_ms', 'started_at_ms'];
 
@@ -64,6 +71,7 @@ export default function RunsScreen() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<unknown>(null);
   const appState = useRef(AppState.currentState);
+  const theme = useTheme();
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
@@ -122,47 +130,59 @@ export default function RunsScreen() {
     }
   }, [composer, sending, load]);
 
+  const styles = useStyles(makeStyles);
+  const refused = error !== null;
+
   return (
-    <View style={styles.screen}>
+    <Screen>
       <ScreenHeader
         title="Runs"
-        subtitle="owned agent tasks through the one door"
+        subtitle="Owned agent tasks through the one door"
         right={
-          <Pressable onPress={() => void load()} hitSlop={8}>
-            <Text style={styles.refresh}>⟳</Text>
-          </Pressable>
+          <>
+            <IconButton icon="refresh-cw" label="Refresh runs" onPress={() => void load()} />
+            <SettingsButton />
+          </>
         }
       />
-
-      <Card style={styles.composer}>
-        <TextInput
-          style={styles.input}
-          placeholder="Run an agent task…"
-          placeholderTextColor={colors.textDim}
-          value={composer}
-          onChangeText={setComposer}
-          multiline
-          maxLength={4000}
-        />
-        <View style={styles.composerRow}>
-          <Text style={styles.hint}>Submitted through agents.run</Text>
-          <Button label="Send" onPress={() => void send()} disabled={composer.trim().length === 0} busy={sending} />
-        </View>
-      </Card>
-      <ErrorBanner error={sendError} />
 
       <FlatList
         data={tasks}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <View>
+            <Card>
+              <TextField
+                placeholder="Run an agent task…"
+                accessibilityLabel="Agent task prompt"
+                value={composer}
+                onChangeText={setComposer}
+                multiline
+                maxLength={4000}
+              />
+              <View style={styles.composerRow}>
+                <Hint style={styles.composerHint}>Submitted through agents.run</Hint>
+                <Button label="Send" icon="send" onPress={() => void send()} disabled={composer.trim().length === 0} busy={sending} />
+              </View>
+            </Card>
+            <ErrorBanner error={sendError} />
+            {refused && tasks.length > 0 ? (
+              <>
+                <ErrorBanner error={error} onRetry={() => void load()} />
+                <StatusMessage status="stale" label="Stale." detail="Showing the last list the door returned." />
+              </>
+            ) : null}
+            {tasks.length > 0 ? <SectionTitle>Recent runs</SectionTitle> : null}
+          </View>
+        }
         ListEmptyComponent={
           loading ? (
-            <EmptyState title="Loading tasks…" />
+            <LoadingState label="Loading runs…" />
+          ) : refused ? (
+            <ErrorBanner error={error} onRetry={() => void load()} />
           ) : (
-            <EmptyState
-              title="No tasks yet"
-              hint="Runs you or your agents start will appear here. Pull to refresh."
-            />
+            <EmptyState title="No runs yet." hint="Runs you or your agents start appear here. Pull to refresh." />
           )
         }
         refreshControl={
@@ -172,53 +192,53 @@ export default function RunsScreen() {
               setRefreshing(true);
               void load(true);
             }}
-            tintColor={colors.accent}
-            colors={[colors.accent]}
+            tintColor={theme.color.primary}
+            colors={[theme.color.primary]}
+            progressBackgroundColor={theme.color.card}
           />
         }
         renderItem={({ item }) => {
           const time = timeOf(item.raw);
           const preview = previewOf(item.raw);
           return (
-            <Pressable onPress={() => router.push(`/task/${item.id}`)}>
-              <Card>
-                <View style={styles.itemTop}>
-                  <MonoText style={styles.itemId}>{shortId(item.id, 18)}</MonoText>
-                  <StatusPill status={item.status} compact />
-                </View>
-                {preview ? (
-                  <Text style={styles.preview} numberOfLines={2}>
-                    {preview}
-                  </Text>
-                ) : null}
-                {time ? <Text style={styles.time}>{relTime(time)}</Text> : null}
-              </Card>
+            <Pressable onPress={() => router.push(`/task/${item.id}`)} accessibilityRole="button" accessibilityLabel={`Run ${item.id}, ${item.status}`}>
+              {({ pressed }) => (
+                <Card style={pressed ? styles.pressed : undefined}>
+                  <View style={styles.itemTop}>
+                    <MonoText style={styles.itemId}>{shortId(item.id, 18)}</MonoText>
+                    <StatusPill status={item.status} compact />
+                  </View>
+                  {preview ? (
+                    <Text style={styles.preview} numberOfLines={2}>
+                      {preview}
+                    </Text>
+                  ) : null}
+                  {time ? <Text style={styles.time}>{relTime(time)}</Text> : null}
+                </Card>
+              )}
             </Pressable>
           );
         }}
       />
-      <ErrorBanner error={error} onRetry={() => void load()} />
-    </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  refresh: { color: colors.accent, fontSize: 20, fontWeight: '700' },
-  composer: { marginTop: 4 },
-  input: {
-    color: colors.text,
-    fontSize: 14,
-    minHeight: 44,
-    maxHeight: 120,
-    textAlignVertical: 'top',
-    paddingVertical: 4,
-  },
-  composerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
-  hint: { color: colors.textDim, fontSize: 11 },
-  listContent: { paddingBottom: 32 },
-  itemTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  itemId: { flexShrink: 1 },
-  preview: { color: colors.text, fontSize: 13, marginTop: 6, lineHeight: 18 },
-  time: { color: colors.textDim, fontSize: 11, marginTop: 6 },
-});
+function makeStyles(t: Theme) {
+  return {
+    composerRow: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+      gap: t.space[2],
+      flexWrap: 'wrap' as const,
+    },
+    composerHint: { flexShrink: 1 },
+    listContent: { paddingTop: t.space[2], paddingBottom: t.space[8] },
+    pressed: { backgroundColor: t.color.accent },
+    itemTop: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: t.space[2] },
+    itemId: { flexShrink: 1 },
+    preview: { ...t.type('body'), color: t.color.cardForeground },
+    time: { ...t.type('meta'), color: t.color.mutedForeground },
+  };
+}

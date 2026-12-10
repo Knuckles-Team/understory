@@ -64,7 +64,7 @@ none
 
 ## Production caller chain
 
-`RunsScreen` (`src/app/(tabs)/runs.tsx:58`) -> `listTasks` (`src/lib/arbora/ops.ts:120`) -> `invoke` (`src/lib/arbora/client.ts:84`) -> `post` (`src/lib/arbora/client.ts:60`) -> `fetch`. The wrappers `getRun`, `runEvents` and `accessCheck` had no caller and are deleted.
+`RunsScreen` (`src/app/(tabs)/runs.tsx:65`) -> `listTasks` (`src/lib/arbora/ops.ts:120`) -> `invoke` (`src/lib/arbora/client.ts:84`) -> `post` (`src/lib/arbora/client.ts:60`) -> `fetch`. The wrappers `getRun`, `runEvents` and `accessCheck` had no caller and are deleted.
 
 ## Cross-repo seams
 

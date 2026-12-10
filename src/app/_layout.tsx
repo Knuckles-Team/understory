@@ -1,17 +1,20 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Redirect, Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusMessage } from '@/src/components/ui';
 import { AuthProvider, useAuth } from '@/src/lib/auth/store';
 import { ConfigError, getDeployment } from '@/src/lib/config';
-import { colors } from '@/src/theme';
+import { ThemeProvider, useStyles, useTheme, type Theme } from '@/src/theme';
 
 function Splash() {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.splash}>
       <Text style={styles.splashTitle}>Understory</Text>
-      <Text style={styles.splashSub}>the mobile surface for the Arbora ecosystem</Text>
-      <ActivityIndicator color={colors.accent} style={styles.splashSpinner} />
+      <StatusMessage status="loading" label="Loading…" detail="The phone surface of the Arbora ecosystem" />
     </View>
   );
 }
@@ -28,11 +31,12 @@ function deploymentProblem(): ConfigError | null {
 }
 
 function ConfigProblem({ problem }: { problem: ConfigError }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.splash}>
       <Text style={styles.splashTitle}>Understory</Text>
       <Text style={styles.problemCode}>{problem.code}</Text>
-      <Text style={styles.problemText}>{problem.message}</Text>
+      <StatusMessage status="error" label="This build has no usable deployment." detail={problem.message} />
       <Text style={styles.splashSub}>Rebuild the app with the deployment settings in the README.</Text>
     </View>
   );
@@ -40,6 +44,7 @@ function ConfigProblem({ problem }: { problem: ConfigError }) {
 
 function Gate() {
   const { status } = useAuth();
+  const theme = useTheme();
   const segments = useSegments();
   const inSignIn = segments[0] === 'sign-in';
   const problem = deploymentProblem();
@@ -53,7 +58,7 @@ function Gate() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.bg },
+        contentStyle: { backgroundColor: theme.color.background },
       }}
     >
       <Stack.Screen name="(tabs)" />
@@ -61,36 +66,45 @@ function Gate() {
       <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
       <Stack.Screen name="settings" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="task/[id]" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen
-        name="elevation/new"
-        options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-      />
+      <Stack.Screen name="elevation/new" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
     </Stack>
   );
+}
+
+function ThemedStatusBar() {
+  const theme = useTheme();
+  const background = theme.color.background;
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(background);
+  }, [background]);
+  return <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />;
 }
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <StatusBar style="light" />
-        <Gate />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <ThemedStatusBar />
+          <Gate />
+        </AuthProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  splash: {
-    flex: 1,
-    backgroundColor: colors.bg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  splashTitle: { color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: 0.5 },
-  splashSub: { color: colors.textDim, fontSize: 13 },
-  splashSpinner: { marginTop: 24 },
-  problemCode: { color: colors.red, fontSize: 15, fontWeight: '700', marginTop: 16 },
-  problemText: { color: colors.text, fontSize: 13, textAlign: 'center', paddingHorizontal: 32 },
-});
+function makeStyles(t: Theme) {
+  return {
+    splash: {
+      flex: 1,
+      backgroundColor: t.color.background,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      gap: t.space[2],
+      padding: t.space[6],
+    },
+    splashTitle: { ...t.type('display', 'bold'), color: t.color.foreground },
+    splashSub: { ...t.type('ui'), color: t.color.mutedForeground, textAlign: 'center' as const },
+    problemCode: { ...t.type('title', 'semibold'), color: t.color.destructive, marginTop: t.space[4] },
+  };
+}

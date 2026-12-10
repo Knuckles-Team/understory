@@ -2,11 +2,11 @@
 
 ## Grounding
 
-- Entry point: `src/app/(tabs)/_layout.tsx:9` declares the tabs.
-- Caller: `src/app/(tabs)/runs.tsx:68` lists tasks.
+- Entry point: `src/app/(tabs)/_layout.tsx:13` declares the tabs.
+- Caller: `src/app/(tabs)/runs.tsx:76` lists tasks.
 - Caller: `src/app/(tabs)/activity.tsx:40` polls tasks and elevations.
-- Caller: `src/app/(tabs)/approvals.tsx:140` approves with the digest.
-- Data store: device storage, for example the chat thread key at `src/app/(tabs)/chat.tsx:27` and the activity baseline key at `src/app/(tabs)/activity.tsx:13`.
+- Caller: `src/app/(tabs)/approvals.tsx:134` approves with the digest.
+- Data store: device storage, for example the chat thread key at `src/app/(tabs)/chat.tsx:17` and the activity baseline key at `src/app/(tabs)/activity.tsx:13`.
 - Contract: `contracts/approvals.md:1`.
 - Existing row: UNDERSTORY-DOOR-R001 is the call path for every screen.
 - Cross-repo row: ARBORA-OPS-R918.3 serves `approvals.decide`.

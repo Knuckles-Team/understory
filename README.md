@@ -114,6 +114,15 @@ with a typed code (`TLS_CA_MISSING`, `TLS_DOMAINS_MISSING`, `TLS_DOMAIN_INVALID`
 `TLS_CA_UNREADABLE`, `TLS_CA_NOT_PEM`, `TLS_CA_HOLDS_KEY`) when the settings are
 incomplete or unsafe.
 
+## Design language
+
+The app shares the browser app's design language. `npm run tokens` reads
+overstory's stylesheet and writes `src/theme/tokens.generated.ts`. The file holds
+the light and dark colour roles and the type, spacing, radius, target, motion and
+elevation scales. `npm run tokens -- --check` fails with `TOKENS_DRIFT` on a mismatch.
+CI runs the check. The app follows the phone's light or dark setting
+unless a person picks one in Settings.
+
 ## Quick start
 
 ```bash
