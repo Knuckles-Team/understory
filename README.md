@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>The Arbora mobile app: runs, approvals, chat and activity on a phone.</strong><br>
+  <strong>The Arbora mobile app: runs, approvals, chat and activity.</strong><br>
   <sub>Android now. iOS next. Every read and effect goes through the one door.</sub>
 </p>
 
@@ -21,8 +21,8 @@
 
 ## Overview
 
-Understory is the phone surface of the Arbora ecosystem, beside the browser
-workspace (Overstory), the terminal (Tuig) and the desktop (Axil). A person
+Understory is the phone surface of the Arbora ecosystem. It sits beside the
+browser workspace (Overstory), the terminal (Tuig) and the desktop (Axil). A person
 signs in with their organization's identity provider and works through the
 operations that Arbora serves.
 

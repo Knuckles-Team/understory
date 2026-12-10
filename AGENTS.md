@@ -27,11 +27,11 @@ npx expo-doctor      # dependency and config health
 npx expo install <package>   # add a dependency at the SDK-compatible version
 ```
 
-Run the type check, the lint and the tests before you call a change done.
+Run the type check, the lint and the tests before calling a change done.
 
 ## Expo changes between SDKs
 
-Expo ships breaking changes in every SDK release. Before you touch an Expo or
+Expo ships breaking changes in every SDK release. Before touching an Expo or
 React Native API, read the major version of `expo` in `package.json` and the
 matching versioned docs at `https://docs.expo.dev/versions/v<major>.0.0/`.
 The index at https://docs.expo.dev/llms.txt lists the current pages.

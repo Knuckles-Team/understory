@@ -48,6 +48,14 @@ jobs:
     with:
       config: .config/pre-commit.yaml
       # The npm job owns the type check, the lint and the tests.
+      # The operator-owned identity catalog for the shared secrets hook arrives
+      # through a repository variable the shared workflow hands to this step.
+      setup-command: |
+        set -euo pipefail
+        if [ -n "${PROHIBITED_IDENTITY_CATALOG:-}" ]; then
+          mkdir -p "$HOME/.config/arbora/governance"
+          printf '%s' "$PROHIBITED_IDENTITY_CATALOG" > "$HOME/.config/arbora/governance/prohibited-identities.json"
+        fi
       test-scope: ''
       skip-hooks: typecheck,lint,jest
       all-files: ${{ github.event_name != 'pull_request' }}
