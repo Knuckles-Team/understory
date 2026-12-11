@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { loadSettings, saveSettings, type Settings } from '@/src/lib/settings';
+import { originOf } from '@/src/lib/auth/discovery';
+import { checkSurfaceUrl, getArboraBase, loadSettings, saveSettings, type Settings } from '@/src/lib/settings';
 import { Button, Card, ErrorBanner, Hint, IconButton, Screen, ScreenHeader, SettingsButton, TextField, Tile } from '@/src/components/ui';
 import { useStyles, type Theme } from '@/src/theme';
 
@@ -19,12 +20,14 @@ export default function CityScreen() {
   const [draftUrl, setDraftUrl] = useState('');
   const [error, setError] = useState<unknown>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [doorOrigin, setDoorOrigin] = useState('');
 
   useEffect(() => {
     void (async () => {
       const loaded = await loadSettings();
       setSettings(loaded);
       setDraftUrl(loaded.cityUrl);
+      setDoorOrigin(originOf(await getArboraBase()));
     })();
   }, []);
 
@@ -39,10 +42,16 @@ export default function CityScreen() {
 
   const persistUrl = useCallback(async () => {
     if (!settings) return;
-    const next = await saveSettings({ [slot]: draftUrl.trim() });
-    setSettings(next);
-    setReloadKey((k) => k + 1);
-    setError(null);
+    try {
+      // A surface outside the door's origin is refused and never loaded.
+      const checked = await checkSurfaceUrl(draftUrl);
+      const next = await saveSettings({ [slot]: checked });
+      setSettings(next);
+      setReloadKey((k) => k + 1);
+      setError(null);
+    } catch (err) {
+      setError(err);
+    }
   }, [settings, slot, draftUrl]);
 
   const activeUrl = settings ? settings[slot] : '';
@@ -93,6 +102,7 @@ export default function CityScreen() {
             javaScriptEnabled
             domStorageEnabled
             allowsInlineMediaPlayback
+            originWhitelist={doorOrigin ? [doorOrigin] : undefined}
           />
         </View>
       ) : (
