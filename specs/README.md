@@ -21,3 +21,4 @@ States are `SPECIFIED`, `LANDED` and `VERIFIED`. The generator computes them; no
 - [`UNDERSTORY-ACCESS`](identity-access/spec.md) — build-time deployment configuration, sign-in with PKCE, the token lifecycle and the session gate.
 - [`UNDERSTORY-DOOR`](arbora-door/spec.md) — the served-operation client, its typed refusals and the error state every screen shows.
 - [`UNDERSTORY-SURFACES`](app-surface/spec.md) — navigation and the runs, task, approvals, elevation, chat, activity, hosted-surface and settings screens.
+- [`UNDERSTORY-DESIGN`](mobile-design-system/spec.md) — the mobile design language, generated from the ecosystem design-token package with a drift check.

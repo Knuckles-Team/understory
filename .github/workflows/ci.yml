@@ -6,6 +6,8 @@ name: CI
 #   npm         -- the shared npm lane: install the locked tree, type check,
 #                  lint and test. `publish: false`; the app ships as a build,
 #                  not as a package.
+#   design-tokens -- the drift check: the generated theme must match the
+#                  design-token package payload (UNDERSTORY-DESIGN-R001.2).
 #   hooks       -- the shared gates workflow: this repository's
 #                  .config/pre-commit.yaml at the commit and pre-push stages
 #                  (spec standard, trailers, wording, secrets, ignore set).
@@ -40,6 +42,22 @@ jobs:
       test: npm test
       publish: false
 
+  design-tokens:
+    name: design tokens
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+      - name: The generated theme matches the design-token package
+        run: node scripts/tokens.js check
+
   hooks:
     name: hooks
     permissions:
@@ -64,7 +82,7 @@ jobs:
   ci-required:
     name: CI required
     if: always()
-    needs: [npm, hooks]
+    needs: [npm, design-tokens, hooks]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

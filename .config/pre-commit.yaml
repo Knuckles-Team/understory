@@ -53,3 +53,9 @@ repos:
     language: system
     pass_filenames: false
     files: ^(src|tests|plugins)/|^(app\.config\.js|app\.json|package\.json)$
+  - id: design-tokens-drift
+    name: design tokens — generated theme matches the package
+    entry: node scripts/tokens.js check
+    language: system
+    pass_filenames: false
+    files: ^(src/theme/|scripts/tokens\.js|vendor/design-tokens/)|^package\.json$
