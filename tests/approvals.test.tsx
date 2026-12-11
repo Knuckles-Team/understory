@@ -1,20 +1,53 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import ApprovalsScreen from '@/src/app/(tabs)/approvals';
-import { approveElevation, listElevations, revokeElevation, type ElevationView } from '@/src/lib/arbora/ops';
+import { invoke } from '@/src/lib/arbora/client';
+import {
+  approveElevation,
+  listApprovals,
+  listElevations,
+  revokeElevation,
+  type ApprovalItem,
+  type ElevationView,
+} from '@/src/lib/arbora/ops';
 import { captureAlerts } from './helpers/alert';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 jest.mock('@/src/lib/notify', () => ({ notify: jest.fn(async () => undefined) }));
+// The decide call is observed at the transport: the real decideApproval
+// validates the reason and carries the idempotency key to invoke.
+jest.mock('@/src/lib/arbora/client', () => ({
+  ...jest.requireActual('@/src/lib/arbora/client'),
+  invoke: jest.fn(),
+}));
 jest.mock('@/src/lib/arbora/ops', () => ({
   ...jest.requireActual('@/src/lib/arbora/ops'),
   listElevations: jest.fn(),
   approveElevation: jest.fn(),
   revokeElevation: jest.fn(),
+  listApprovals: jest.fn(),
 }));
 
 const listMock = listElevations as jest.MockedFunction<typeof listElevations>;
 const approveMock = approveElevation as jest.MockedFunction<typeof approveElevation>;
 const revokeMock = revokeElevation as jest.MockedFunction<typeof revokeElevation>;
+const listApprovalsMock = listApprovals as jest.MockedFunction<typeof listApprovals>;
+const invokeMock = invoke as jest.MockedFunction<typeof invoke>;
+
+const DIGEST = '3f5a9c7e2b8d1406a7c4e9f0b2d8135c6a4e7f90b2c5d8e1f3a6b9c2d5e8f1a4';
+
+function approval(overrides: Partial<ApprovalItem>): ApprovalItem {
+  return {
+    approval_id: 'action_approval:a1b2c3d4',
+    state: 'pending',
+    op: 'orders.write',
+    plan_digest: DIGEST,
+    proposer: 'agent-b',
+    gate_class: 'high',
+    approver_roles: ['approver'],
+    expires_at_ms: 0,
+    ...overrides,
+  };
+}
 
 function elevation(overrides: Partial<ElevationView>): ElevationView {
   return {
@@ -37,6 +70,10 @@ beforeEach(() => {
   listMock.mockReset();
   approveMock.mockReset();
   revokeMock.mockReset();
+  listApprovalsMock.mockReset();
+  invokeMock.mockReset();
+  listMock.mockResolvedValue([]);
+  listApprovalsMock.mockResolvedValue({ items: [], next_cursor: null });
 });
 
 afterEach(() => {
@@ -78,5 +115,41 @@ describe('approvals', () => {
       await jest.advanceTimersByTimeAsync(20_000);
     });
     expect(listMock.mock.calls.length).toBe(before + 1);
+  });
+
+  // spec: UNDERSTORY-SURFACES-R011
+  test('decides a pending approval with the shown plan digest', async () => {
+    listApprovalsMock.mockResolvedValue({ items: [approval({})], next_cursor: null });
+    invokeMock.mockResolvedValue({ item: approval({ state: 'approved' }), changed: true });
+    await render(<ApprovalsScreen />);
+    expect(await screen.findByText(DIGEST)).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText('Reason for orders.write'), 'reviewed the plan');
+    await fireEvent.press(screen.getByText('Approve'));
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(0);
+    });
+    expect(invokeMock).toHaveBeenCalledWith(
+      'approvals.decide',
+      {
+        approval_id: 'action_approval:a1b2c3d4',
+        decision: 'approved',
+        plan_digest: DIGEST,
+        reason: 'reviewed the plan',
+      },
+      { idempotencyKey: expect.any(String) },
+    );
+  });
+
+  // spec: UNDERSTORY-SURFACES-R011
+  test('refuses a decision without the person\'s reason', async () => {
+    listApprovalsMock.mockResolvedValue({ items: [approval({})], next_cursor: null });
+    await render(<ApprovalsScreen />);
+    await fireEvent.press(await screen.findByText('Approve'));
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(0);
+    });
+    expect(await screen.findByText('REASON_MISSING')).toBeOnTheScreen();
+    // The refusal happens before the door: nothing was sent.
+    expect(invokeMock).not.toHaveBeenCalled();
   });
 });

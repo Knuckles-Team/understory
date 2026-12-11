@@ -3,8 +3,11 @@ import { Alert, AppState, RefreshControl, SectionList, Text, View } from 'react-
 import { router } from 'expo-router';
 import {
   approveElevation,
+  decideApproval,
+  listApprovals,
   listElevations,
   revokeElevation,
+  type ApprovalItem,
   type ElevationView,
 } from '@/src/lib/arbora/ops';
 import { duration, relTime, shortId } from '@/src/lib/format';
@@ -24,6 +27,7 @@ import {
   SettingsButton,
   StatusMessage,
   StatusPill,
+  TextField,
 } from '@/src/components/ui';
 import { useStyles, useTheme, type Theme } from '@/src/theme';
 
@@ -91,8 +95,50 @@ function ElevationCard({
   );
 }
 
+function ApprovalCard({
+  item,
+  reason,
+  onReason,
+  onDecide,
+  busy,
+}: {
+  item: ApprovalItem;
+  reason: string;
+  onReason: (approvalId: string, text: string) => void;
+  onDecide: (item: ApprovalItem, decision: 'approved' | 'denied') => void;
+  busy: boolean;
+}) {
+  const styles = useStyles(makeStyles);
+  return (
+    <Card>
+      <Row style={styles.cardTop}>
+        <StatusPill status="pending" compact />
+        <StatusPill status={item.gate_class} compact />
+      </Row>
+      <Text style={styles.grantee} numberOfLines={1}>
+        {item.op}
+      </Text>
+      <Text style={styles.meta}>proposed by {item.proposer}</Text>
+      <Text style={styles.meta}>plan digest</Text>
+      <MonoText selectable>{item.plan_digest}</MonoText>
+      <TextField
+        placeholder="Your reason for the decision"
+        accessibilityLabel={`Reason for ${item.op}`}
+        value={reason}
+        onChangeText={(text) => onReason(item.approval_id, text)}
+      />
+      <Row>
+        <Button label="Approve" icon="check" onPress={() => onDecide(item, 'approved')} disabled={busy} />
+        <Button label="Deny" variant="neutral" onPress={() => onDecide(item, 'denied')} disabled={busy} />
+      </Row>
+    </Card>
+  );
+}
+
 export default function ApprovalsScreen() {
   const [elevations, setElevations] = useState<ElevationView[]>([]);
+  const [approvals, setApprovals] = useState<ApprovalItem[]>([]);
+  const [reasons, setReasons] = useState<Record<string, string>>({});
   const [error, setError] = useState<unknown>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -101,8 +147,9 @@ export default function ApprovalsScreen() {
 
   const load = useCallback(async (quiet = false) => {
     try {
-      const next = await listElevations();
-      setElevations(next);
+      const [nextElevations, page] = await Promise.all([listElevations(), listApprovals()]);
+      setElevations(nextElevations);
+      setApprovals(page.items);
       setError(null);
     } catch (err) {
       setError(err);
@@ -195,18 +242,54 @@ export default function ApprovalsScreen() {
     [load],
   );
 
+  const setReason = useCallback((approvalId: string, text: string) => {
+    setReasons((current) => ({ ...current, [approvalId]: text }));
+  }, []);
+
+  const decide = useCallback(
+    (item: ApprovalItem, decision: 'approved' | 'denied') => {
+      setBusyId(item.approval_id);
+      void (async () => {
+        try {
+          // The decide call carries the plan digest shown, the person's
+          // reason and an idempotency key; a missing reason refuses first.
+          await decideApproval({
+            approvalId: item.approval_id,
+            decision,
+            planDigest: item.plan_digest,
+            reason: reasons[item.approval_id] ?? '',
+          });
+          setReasons((current) => {
+            const next = { ...current };
+            delete next[item.approval_id];
+            return next;
+          });
+          await load(true);
+        } catch (err) {
+          setError(err);
+        } finally {
+          setBusyId(null);
+        }
+      })();
+    },
+    [reasons, load],
+  );
+
   const needsYou = elevations.filter((e) => bucketOf(e) === 'needsYou');
   const mine = elevations.filter((e) => bucketOf(e) === 'mine');
   const active = elevations.filter((e) => bucketOf(e) === 'active');
   const history = elevations.filter((e) => bucketOf(e) === 'history');
+  const pending = approvals.filter((a) => a.state === 'pending');
 
   const theme = useTheme();
-  const sections = [
+  const rows: { title: string; data: (ElevationView | ApprovalItem)[] }[] = [
+    ...(pending.length > 0 ? [{ title: `Approval inbox (${pending.length})`, data: pending }] : []),
     { title: `Needs you (${needsYou.length})`, data: needsYou },
     { title: 'Your requests', data: mine },
     { title: 'Active', data: active },
     { title: 'History', data: history },
-  ].filter((section) => section.data.length > 0);
+  ];
+  const sections = rows.filter((section) => section.data.length > 0);
 
   return (
     <Screen>
@@ -222,15 +305,25 @@ export default function ApprovalsScreen() {
       />
       <SectionList
         sections={sections}
-        keyExtractor={(item) => item.elevation_id}
-        renderItem={({ item }) => (
-          <ElevationCard elevation={item} onApprove={confirmApprove} onRevoke={confirmRevoke} busy={busyId === item.elevation_id} />
-        )}
+        keyExtractor={(item) => ('approval_id' in item ? item.approval_id : item.elevation_id)}
+        renderItem={({ item }) =>
+          'approval_id' in item ? (
+            <ApprovalCard
+              item={item}
+              reason={reasons[item.approval_id] ?? ''}
+              onReason={setReason}
+              onDecide={decide}
+              busy={busyId === item.approval_id}
+            />
+          ) : (
+            <ElevationCard elevation={item} onApprove={confirmApprove} onRevoke={confirmRevoke} busy={busyId === item.elevation_id} />
+          )
+        }
         renderSectionHeader={({ section }) => <SectionTitle>{section.title}</SectionTitle>}
         stickySectionHeadersEnabled={false}
         contentContainerStyle={{ paddingTop: theme.space[2], paddingBottom: theme.space[8] }}
         ListHeaderComponent={
-          error && elevations.length > 0 ? (
+          error && (elevations.length > 0 || pending.length > 0) ? (
             <View>
               <ErrorBanner error={error} onRetry={() => void load()} />
               <StatusMessage status="stale" label="Stale." detail="Showing the last list the door returned." />
@@ -244,8 +337,8 @@ export default function ApprovalsScreen() {
             <ErrorBanner error={error} onRetry={() => void load()} />
           ) : (
             <EmptyState
-              title="No elevation requests."
-              hint="Requests from you or agents that await approval appear here. Use + to request a time-boxed elevation."
+              title="Nothing to decide."
+              hint="Approval items and elevation requests from you or agents appear here as they arrive. Use + to request a time-boxed elevation."
             />
           )
         }
