@@ -2,14 +2,15 @@
  * The design language, shared with the browser frontend.
  *
  * Every colour, size, radius, motion value and elevation comes from
- * `tokens.generated.ts`, which `scripts/tokens.js` derives from overstory's
- * stylesheet. Screens read the current theme with `useTheme` or build their
- * styles with `useStyles`; no screen holds a colour literal.
+ * `tokens.package.ts`, which reads the published token package
+ * `@knuckles-team/arbora-design-tokens`. Screens read the current theme with
+ * `useTheme` or build their styles with `useStyles`; no screen holds a colour
+ * literal.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
-import { tokens } from './tokens.generated';
+import { tokens } from './tokens.package';
 
 export type Scheme = 'light' | 'dark';
 export type Appearance = 'system' | Scheme;
@@ -32,6 +33,7 @@ export interface Theme {
   radius: typeof tokens.radius;
   target: typeof tokens.target;
   motion: typeof tokens.motion;
+  ease: typeof tokens.ease;
   font: typeof font;
   /** Elevation 0 (content rests flat) to 3 (dialogs), as a style. */
   elevation: (level: 0 | 1 | 2 | 3) => ViewStyle;
@@ -50,6 +52,7 @@ export function makeTheme(scheme: Scheme): Theme {
     radius: tokens.radius,
     target: tokens.target,
     motion: tokens.motion,
+    ease: tokens.ease,
     font,
     elevation: (level) => (level === 0 ? {} : { boxShadow: tokens.elevation[level] }),
     type: (role, weight = 'regular') => ({

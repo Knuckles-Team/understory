@@ -9,8 +9,6 @@ name: CI
 #   hooks       -- the shared gates workflow: this repository's
 #                  .config/pre-commit.yaml at the commit and pre-push stages
 #                  (spec standard, trailers, wording, secrets, ignore set).
-#   tokens      -- the theme still matches overstory's design tokens
-#                  (`npm run tokens -- --check`, TOKENS_DRIFT on a mismatch).
 #   ci-required -- the one required check (`CI required`).
 
 on:
@@ -63,24 +61,10 @@ jobs:
       all-files: ${{ github.event_name != 'pull_request' }}
       timeout-minutes: ${{ github.event_name == 'pull_request' && 15 || 60 }}
 
-  tokens:
-    name: tokens
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
-      - name: Check the generated theme against overstory's stylesheet
-        run: node scripts/tokens.js --check
-
   ci-required:
     name: CI required
     if: always()
-    needs: [npm, hooks, tokens]
+    needs: [npm, hooks]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
