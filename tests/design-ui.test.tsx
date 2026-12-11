@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react-native';
 import { View } from 'react-native';
-import { ErrorBanner, StatusMessage, type StatusKind } from '@/src/components/ui';
+import { ErrorBanner, StatusMessage, TabLabel, type StatusKind } from '@/src/components/ui';
 import { ArboraError } from '@/src/lib/arbora/client';
 
 const WORDS: Record<StatusKind, string> = {
@@ -47,5 +47,13 @@ describe('design primitives', () => {
     await render(<ErrorBanner error={new ArboraError('INTERNAL', 500, true, {}, 'Request refused', 'r-5')} />);
     expect(screen.getByText('Error.')).toBeOnTheScreen();
     expect(screen.getByRole('alert')).toBeOnTheScreen();
+  });
+
+  // spec: UNDERSTORY-DESIGN-R007
+  test('keeps a tab label whole at the system text size', async () => {
+    await render(<TabLabel title="Approvals" focused={false} />);
+    const label = screen.getByText('Approvals');
+    expect(label.props.numberOfLines).toBe(1);
+    expect(label.props.adjustsFontSizeToFit).toBe(true);
   });
 });
