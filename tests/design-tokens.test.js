@@ -1,33 +1,49 @@
+const { spawnSync } = require('node:child_process');
 const { readdirSync, readFileSync, statSync } = require('node:fs');
 const path = require('node:path');
 const tokensScript = require('../scripts/tokens');
 
 const ROOT = path.resolve(__dirname, '..');
 
-/** A stylesheet that declares every token the generator reads, with `overrides` replacing values. */
-function fixtureCss({ omit = [], dark = {} } = {}) {
-  const light = {};
-  for (const name of Object.values(tokensScript.ROLES)) light[name] = '#102030';
-  light['--primary'] = '#04bd88';
-  light['--glass-chrome'] = 'rgb(247 248 242 / 82%)';
-  for (const name of [...tokensScript.SCALARS.text, ...tokensScript.SCALARS.leading]) light[name] = '1rem';
-  light['--text-meta'] = '0.75rem';
-  for (const name of [...tokensScript.SCALARS.space, ...tokensScript.SCALARS.radius, ...tokensScript.SCALARS.target]) light[name] = '0.5rem';
-  for (const name of tokensScript.SCALARS.motion) light[name] = '150ms';
-  for (const name of tokensScript.SCALARS.ease) light[name] = 'cubic-bezier(0.2, 0, 0, 1)';
-  for (const name of tokensScript.SCALARS.elevation) light[name] = '0 1px 2px rgb(20 32 26 / 8%)';
-  light['--elevation-0'] = 'none';
-  for (const name of omit) delete light[name];
-  const decls = (set) => Object.entries(set).map(([k, v]) => `  ${k}: ${v};`).join('\n');
-  return `/* fixture */\n:root {\n${decls(light)}\n}\n.dark {\n${decls(dark)}\n}\n`;
+/** A package payload that declares every token the generator reads, with `overrides` replacing values. */
+function fixturePayload({ omit = [], dark = {} } = {}) {
+  const payload = {};
+  const put = (name, token) => {
+    const [group, key] = name.split('.');
+    (payload[group] ??= {})[key] = token;
+  };
+  const color = (value) => ({ $type: 'color', $value: value });
+  for (const name of Object.values(tokensScript.ROLES)) put(name, color('#102030'));
+  put('color.primary', color('#04bd88'));
+  put('material.glass-chrome', color('rgb(247 248 242 / 82%)'));
+  for (const name of [...tokensScript.SCALARS.text, ...tokensScript.SCALARS.leading]) put(name, { $type: 'dimension', $value: '1rem' });
+  put('typography.text-meta', { $type: 'dimension', $value: '0.75rem' });
+  for (const name of [...tokensScript.SCALARS.space, ...tokensScript.SCALARS.radius, ...tokensScript.SCALARS.target]) {
+    put(name, { $type: 'dimension', $value: '0.5rem' });
+  }
+  for (const name of tokensScript.SCALARS.motion) put(name, { $type: 'dimension', $value: '150ms' });
+  for (const name of tokensScript.SCALARS.ease) put(name, { $type: 'cubicBezier', $value: [0.2, 0, 0, 1] });
+  for (const name of tokensScript.SCALARS.elevation) {
+    put(name, { $type: 'shadow', $value: [{ color: 'rgb(20 32 26 / 8%)', offsetX: '0', offsetY: '1px', blur: '2px' }] });
+  }
+  put('shadow.elevation-0', { $type: 'shadow', $value: [] });
+  for (const [name, value] of Object.entries(dark)) {
+    const [group, key] = name.split('.');
+    put(name, { ...payload[group][key], $extensions: { dark: value } });
+  }
+  for (const name of omit) {
+    const [group, key] = name.split('.');
+    delete payload[group][key];
+  }
+  return payload;
 }
 
-function memoryIo(css, current) {
+function memoryIo(payload, current) {
   const writes = [];
   return {
     writes,
     io: {
-      readSource: async () => css,
+      readPayload: async () => payload,
       readFile: async () => current,
       writeFile: async (file, text) => writes.push([file, text]),
       log: () => undefined,
@@ -37,8 +53,8 @@ function memoryIo(css, current) {
 
 describe('design tokens', () => {
   // spec: UNDERSTORY-DESIGN-R001
-  test('derives both colour schemes and the scales from a stylesheet', () => {
-    const tokens = tokensScript.deriveTokens(fixtureCss({ dark: { '--primary': '#36d69f' } }));
+  test('derives both colour schemes and the scales from the package payload', () => {
+    const tokens = tokensScript.deriveTokens(fixturePayload({ dark: { 'color.primary': '#36d69f' } }));
     expect(tokens.light.primary).toBe('#04bd88');
     expect(tokens.dark.primary).toBe('#36d69f');
     expect(tokens.dark.card).toBe('#102030');
@@ -54,24 +70,36 @@ describe('design tokens', () => {
   });
 
   // spec: UNDERSTORY-DESIGN-R001.1
-  test('refuses a stylesheet without a required token', async () => {
-    expect(() => tokensScript.deriveTokens(fixtureCss({ omit: ['--primary'] }))).toThrow(/TOKENS_MISSING/);
-    expect(() => tokensScript.deriveTokens(fixtureCss({ dark: { '--card': 'oklch(0.5 0.1 120)' } }))).toThrow(/TOKENS_UNSUPPORTED/);
-    const { io, writes } = memoryIo(fixtureCss({ omit: ['--ring'] }), '');
-    await expect(tokensScript.main(['--source', 'fixture.css'], io)).rejects.toMatchObject({ code: 'TOKENS_MISSING' });
+  test('refuses a payload without a required token', async () => {
+    expect(() => tokensScript.deriveTokens(fixturePayload({ omit: ['color.primary'] }))).toThrow(/TOKENS_MISSING/);
+    expect(() => tokensScript.deriveTokens(fixturePayload({ dark: { 'color.card': 'oklch(0.5 0.1 120)' } }))).toThrow(/TOKENS_UNSUPPORTED/);
+    const { io, writes } = memoryIo({ raw: '', tokens: fixturePayload({ omit: ['color.ring'] }) }, '');
+    await expect(tokensScript.main([], io)).rejects.toMatchObject({ code: 'TOKENS_MISSING' });
     expect(writes).toHaveLength(0);
-    await expect(tokensScript.readSource(path.join(ROOT, 'tests', 'no-such-stylesheet.css'))).rejects.toMatchObject({
+    await expect(tokensScript.readPayloadFile(path.join(ROOT, 'tests', 'no-such-tokens.json'))).rejects.toMatchObject({
       code: 'TOKENS_SOURCE_UNREADABLE',
     });
   });
 
   // spec: UNDERSTORY-DESIGN-R001.2
   test('refuses a generated file that differs from the source', async () => {
-    const css = fixtureCss();
-    const fresh = tokensScript.render(css);
-    await expect(tokensScript.main(['--check'], memoryIo(css, fresh).io)).resolves.toBeUndefined();
+    const tokens = fixturePayload();
+    const payload = { raw: JSON.stringify(tokens), tokens };
+    const fresh = tokensScript.render(payload);
+    await expect(tokensScript.main(['--check'], memoryIo(payload, fresh).io)).resolves.toBeUndefined();
     const stale = fresh.replace('#04bd88', '#04bd89');
-    await expect(tokensScript.main(['--check'], memoryIo(css, stale).io)).rejects.toMatchObject({ code: 'TOKENS_DRIFT' });
+    await expect(tokensScript.main(['--check'], memoryIo(payload, stale).io)).rejects.toMatchObject({ code: 'TOKENS_DRIFT' });
+  });
+
+  // spec: UNDERSTORY-DESIGN-R008
+  test('consumes the published token package at an exact pin', () => {
+    const manifest = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    expect(manifest.devDependencies[tokensScript.PACKAGE]).toBe('0.1.0');
+    const script = readFileSync(path.join(ROOT, 'scripts', 'tokens.js'), 'utf8');
+    expect(script).not.toMatch(/index\.css|stylesheet|--source/);
+    const check = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'tokens.js'), '--check'], { encoding: 'utf8' });
+    expect(check.status).toBe(0);
+    expect(check.stdout).toMatch(/tokens: OK/);
   });
 
   // spec: UNDERSTORY-DESIGN-R006

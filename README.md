@@ -116,8 +116,9 @@ incomplete or unsafe.
 
 ## Design language
 
-The app shares the browser app's design language. `npm run tokens` reads
-overstory's stylesheet and writes `src/theme/tokens.generated.ts`. The file holds
+The app shares the browser app's design language. `npm run tokens` reads the
+installed `@knuckles-team/arbora-design-tokens` package and writes
+`src/theme/tokens.generated.ts`. The file holds
 the light and dark colour roles and the type, spacing, radius, target, motion and
 elevation scales. `npm run tokens -- --check` fails with `TOKENS_DRIFT` on a mismatch.
 CI runs the check. The app follows the phone's light or dark setting

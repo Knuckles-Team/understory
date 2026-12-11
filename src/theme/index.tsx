@@ -2,9 +2,9 @@
  * The design language, shared with the browser frontend.
  *
  * Every colour, size, radius, motion value and elevation comes from
- * `tokens.generated.ts`, which `scripts/tokens.js` derives from overstory's
- * stylesheet. Screens read the current theme with `useTheme` or build their
- * styles with `useStyles`; no screen holds a colour literal.
+ * `tokens.generated.ts`, which `scripts/tokens.js` derives from the
+ * published token package. Screens read the current theme with `useTheme`
+ * or build their styles with `useStyles`; no screen holds a colour literal.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';

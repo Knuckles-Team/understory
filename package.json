@@ -24,6 +24,7 @@
     "react-native-webview": "14.0.1"
   },
   "devDependencies": {
+    "@knuckles-team/arbora-design-tokens": "0.1.0",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
