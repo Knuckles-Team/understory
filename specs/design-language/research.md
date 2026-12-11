@@ -6,19 +6,20 @@
 - Caller: `src/app/(tabs)/runs.tsx:65` renders a refusal through `ErrorBanner`.
 - Caller: `src/app/settings.tsx:31` sets the appearance.
 - Data store: device storage key `understory.appearance.v1` at `src/theme/index.tsx:63`.
-- Contract: overstory `src/index.css` custom properties, read by `scripts/tokens.js:140`.
+- Contract: the `@knuckles-team/arbora-design-tokens` package payload, read by `scripts/tokens.js:212`.
 - Existing row: UNDERSTORY-DOOR-R002 defines the refusal the banner shows.
 - Cross-repo row: OVERSTORY-DESIGN-R002 documents the tokens and their contrast targets.
+- Cross-repo row: OVERSTORY-DESIGN-R015.3 publishes the token package UNDERSTORY-DESIGN-R008 consumes.
 
 ## Source of the design language
 
-overstory's `src/index.css` declares the tokens as custom properties on `:root` (light) and `.dark`. They cover colour roles, glass materials, and button and status colours. The type scale has six steps, from 12/16 to 28/36. Spacing runs from 4 to 32, radii are 8, 12 and 16, and elevations run from 0 to 3. Motion lasts 150 to 220 ms with one standard easing. Touch targets are 24 and 44.
+The `@knuckles-team/arbora-design-tokens` package carries the tokens in DTCG format: light values sit on `$value` and dark overrides sit on `$extensions.dark`. They cover colour roles, glass materials, and button and status colours. The type scale has six steps, from 12/16 to 28/36. Spacing runs from 4 to 32, radii are 8, 12 and 16, and elevations run from 0 to 3. Motion lasts 150 to 220 ms with one standard easing. Touch targets are 24 and 44.
 
 The browser cards are bordered with a 12 radius. Buttons are 36 high with an 8 radius and medium 14 text. The status message has seven states, and its words always carry the state. The refusal card has a semibold title, a muted body and one action. The pipelines architecture explorer uses the same typeface, glass materials and text-first delivery states.
 
 ## Assumptions
 
-- A-1: overstory publishes no machine-readable token package. Status: decided D-1. Decision: the tokens live only in a stylesheet that React Native cannot read. overstory publishes only the app itself. A shared package needs an overstory change and a release. Until it exists, `scripts/tokens.js` generates one file and `--check` fails on drift. An overstory row is requested to publish the tokens; UNDERSTORY-DESIGN-R008 consumes it.
+- A-1: overstory publishes no machine-readable token package. Status: resolved-by-fact OVERSTORY-DESIGN-R015.3. Decision: the package publishes the tokens; the generator reads the installed payload. See D-1.
 - A-2: The browser app bundles one open-licence typeface in four weights. Status: resolved-by-fact OVERSTORY-DESIGN-R008. Decision: the app embeds the same four weights through the font config plugin.
 - A-3: Glass blur is part of the browser look. Status: decided D-3. Decision: the phone uses the opaque glass colours without blur. Blur behind scrolling content costs frames on mid-range phones. It adds nothing to legibility.
 - A-4: The browser buttons are 36 high. Status: decided D-4. Decision: phone actions use the 44 dp comfortable target, which overstory also defines.
@@ -51,7 +52,7 @@ The browser cards are bordered with a 12 radius. Buttons are 36 high with an 8 r
 
 ## Decisions
 
-- D-1: Generate one file from overstory's stylesheet and fail CI on drift until a package exists.
+- D-1: Generate one file from overstory's stylesheet and fail CI on drift until a package exists. Superseded by UNDERSTORY-DESIGN-R008: the generator reads the installed package payload.
 - D-3: Opaque glass colours, no blur.
 - D-4: Phone actions use the 44 dp comfortable target.
 

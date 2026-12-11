@@ -4,12 +4,12 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-`scripts/tokens.js` reads overstory's `src/index.css` and writes `src/theme/tokens.generated.ts`. `src/theme/index.tsx` turns the tokens into a light and a dark theme. It picks one from the system setting or the person's choice. `src/components/ui.tsx` holds the primitives, and every route builds its styles from the theme with `useStyles`.
+`scripts/tokens.js` reads the installed `@knuckles-team/arbora-design-tokens` package payload and writes `src/theme/tokens.generated.ts`. `src/theme/index.tsx` turns the tokens into a light and a dark theme. It picks one from the system setting or the person's choice. `src/components/ui.tsx` holds the primitives, and every route builds its styles from the theme with `useStyles`.
 
 ## Technical Context
 
 - **Language/Version**: TypeScript 6 (strict); the generator is plain Node CommonJS
-- **Primary Dependencies**: Expo SDK 58, the font config plugin, the bundled typeface and line-icon packages
+- **Primary Dependencies**: Expo SDK 58, the design-token package at an exact pin, the font config plugin, the bundled typeface and line-icon packages
 - **Storage**: device storage key `understory.appearance.v1`
 - **Testing**: jest with the jest-expo preset and React Native Testing Library
 - **Target Platform**: Android now, iOS later
@@ -22,7 +22,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 - `R-I` The phone shows; arbora decides: pass. The change adds no data call.
 - `R-II` Honest states: pass. A refused read now replaces the empty state instead of sitting under it.
-- `R-III` A deployment is build-time configuration: pass. The token source is a public stylesheet; no deployment fact is added.
+- `R-III` A deployment is build-time configuration: pass. The token source is the public token package; no deployment fact is added.
 - `R-IV` Generated native projects stay generated: pass. Fonts are embedded through the font config plugin in `app.json`.
 
 ## Project Structure
@@ -49,7 +49,7 @@ Unknowns and their resolution are in [research.md](research.md).
 4. **Interface depth.** `useStyles(factory)` hides the theme context and memoisation behind one call.
 5. **Special cases.** None: a refusal always goes through `ErrorBanner`, and every state through `StatusMessage`.
 6. **State.** Appearance is `system`, `light` or `dark`; an unknown stored value reads as `system`.
-7. **Environment.** The check reads overstory's `main` over HTTPS; a local path works the same way.
+7. **Environment.** The check reads the installed package; CI installs the locked tree with `npm ci`.
 
 ## Phase 2: Task approach
 
@@ -57,7 +57,7 @@ Build the generator and check first, then the theme and the primitives. Then mov
 
 ## Complexity Tracking
 
-The generated file is committed. A shared package does not exist yet, and React Native cannot read the stylesheet at run time. The drift check keeps the copy honest until UNDERSTORY-DESIGN-R008 replaces it.
+The generated file is committed. React Native cannot read the package payload at run time. The drift check keeps the copy honest against the pinned package.
 
 ## Build contract
 
@@ -69,4 +69,4 @@ The generated file is committed. A shared package does not exist yet, and React 
 
 ## Cross-repo seams
 
-- overstory OVERSTORY-DESIGN-R002: the documented tokens. A new overstory row is requested to publish them as a versioned, machine-readable package; UNDERSTORY-DESIGN-R008 consumes it.
+- overstory OVERSTORY-DESIGN-R002 and OVERSTORY-DESIGN-R015.3: the documented tokens and the published package that carries them. UNDERSTORY-DESIGN-R001 and UNDERSTORY-DESIGN-R008 consume the seam; `contracts/design-tokens.md` holds the contract.

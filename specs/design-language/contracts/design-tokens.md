@@ -1,24 +1,31 @@
 # Design tokens seam
 
 Provider: overstory OVERSTORY-DESIGN-R002
+
+Provider: overstory OVERSTORY-DESIGN-R015.3
+
 Consumer: understory UNDERSTORY-DESIGN-R001
+
+Consumer: understory UNDERSTORY-DESIGN-R008
 
 ## Wire shape
 
-The provider declares CSS custom properties in `src/index.css`: light values on `:root` and dark overrides on `.dark`. The consumer reads 38 colour properties (for example `--background`, `--primary`, `--button-neutral`, `--status-info-surface`) and the scales `--text-*`, `--text-*-leading`, `--space-*`, `--radius-*`, `--target-*`, `--control-height`, `--record-height`, `--panel-padding`, `--motion-*` and `--elevation-0` to `--elevation-3`. The full list is `ROLES` and `SCALARS` in `scripts/tokens.js`.
+The provider publishes `@knuckles-team/arbora-design-tokens`. Its `./json` export carries the DTCG token payload. The groups are `color`, `material`, `shadow`, `typography`, `spacing`, `radius` and `motion`. Each token holds `$type`, `$value` and the dark override under `$extensions.dark`.
 
-Accepted value forms: six-digit hex colours, `rgb(r g b / a%)`, `rem` lengths, `ms` durations, `cubic-bezier(...)` easings and box-shadow lists.
+The consumer reads 38 colour tokens, for example `color.background` and `material.button-neutral`. The full list is `ROLES` and `SCALARS` in `scripts/tokens.js`. The consumer pins the package at an exact version in `package.json`.
+
+The accepted value forms are six-digit hex colours and `rgb(r g b / a%)` alphas. The consumer reads `rem` lengths and `ms` durations. It reads cubic-bezier easing arrays and shadow layer lists. An empty list reads as `none`.
 
 ## Refusal codes
 
-- `TOKENS_MISSING`: a required property or block is absent.
+- `TOKENS_MISSING`: a required token or group is absent.
 - `TOKENS_UNSUPPORTED`: a value uses a form the consumer does not convert.
-- `TOKENS_SOURCE_UNREADABLE`: the stylesheet cannot be read.
+- `TOKENS_SOURCE_UNREADABLE`: the generator cannot resolve or read the installed package.
 - `TOKENS_DRIFT`: the committed generated file differs from the generator's output.
 
 ## Authoritative types
 
-- Provider: `src/index.css` of the overstory repository.
+- Provider: `packages/design-tokens/tokens.json` of the overstory repository.
 - Consumer: `tokens` in `src/theme/tokens.generated.ts`, read through `makeTheme` in `src/theme/index.tsx`.
 
 ## Test vectors

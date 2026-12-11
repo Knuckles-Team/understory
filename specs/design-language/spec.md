@@ -1,6 +1,6 @@
 # UNDERSTORY-DESIGN — The shared design language on the phone
 
-Owner: understory. Cross-repo IDs: OVERSTORY-DESIGN-R002, OVERSTORY-DESIGN-R006, OVERSTORY-DESIGN-R013.
+Owner: understory. Cross-repo IDs: OVERSTORY-DESIGN-R002, OVERSTORY-DESIGN-R006, OVERSTORY-DESIGN-R013, OVERSTORY-DESIGN-R015.3.
 Public provenance: this repository's history; every required detail is below.
 
 ## Delivery mapping
@@ -19,8 +19,8 @@ A person uses the browser app and the phone app. Both show the same colours, typ
 
 **Acceptance Scenarios**:
 
-1. **Given** overstory's stylesheet, **When** the generator runs, **Then** the phone theme holds the same colour roles and scales.
-2. **Given** a changed stylesheet, **When** the check runs, **Then** it fails with `TOKENS_DRIFT` until the generated file is regenerated.
+1. **Given** the published token package, **When** the generator runs, **Then** the phone theme holds the same colour roles and scales.
+2. **Given** a changed package payload, **When** the check runs, **Then** it fails with `TOKENS_DRIFT` until the generated file is regenerated.
 
 ### User Story 2 - Readable in every setting (Priority: P1)
 
@@ -43,31 +43,31 @@ A person tells loading, empty, stale, denied, error, succeeded and pending apart
 
 ### Edge Cases
 
-- The stylesheet lacks a required token: the generator refuses with `TOKENS_MISSING` and writes nothing.
-- The stylesheet uses a colour form the generator does not convert: it refuses with `TOKENS_UNSUPPORTED`.
-- The source cannot be read: the generator refuses with `TOKENS_SOURCE_UNREADABLE`.
+- The package payload lacks a required token: the generator refuses with `TOKENS_MISSING` and writes nothing.
+- A token uses a colour form the generator does not convert: it refuses with `TOKENS_UNSUPPORTED`.
+- The installed package cannot be read: the generator refuses with `TOKENS_SOURCE_UNREADABLE`.
 - A list read fails after an earlier success: the last list stays, marked Stale., under the refusal.
 - Stored appearance is unreadable or unknown: the app follows the system.
 
 ## Requirements
 
-- **FR-001**: The theme must be generated from overstory's stylesheet and checked against it. Rows: `UNDERSTORY-DESIGN-R001`, `UNDERSTORY-DESIGN-R001.1`, `UNDERSTORY-DESIGN-R001.2`.
+- **FR-001**: The theme must be generated from the published token package and checked against it. Rows: `UNDERSTORY-DESIGN-R001`, `UNDERSTORY-DESIGN-R001.1`, `UNDERSTORY-DESIGN-R001.2`.
 - **FR-002**: Both themes must meet the contrast targets. Rows: `UNDERSTORY-DESIGN-R002`.
 - **FR-003**: Appearance must follow the system unless the person picks one. Rows: `UNDERSTORY-DESIGN-R003`.
 - **FR-004**: Screens must be built from one set of primitives with seven worded states. Rows: `UNDERSTORY-DESIGN-R004`, `UNDERSTORY-DESIGN-R005`.
 - **FR-005**: No screen may hold its own colour, and the tab bar must use line icons with labels. Rows: `UNDERSTORY-DESIGN-R006`.
 - **FR-006**: The typeface must ship inside the app, and the app must follow rotation and the system text size. Rows: `UNDERSTORY-DESIGN-R007`.
-- **FR-007**: The app must consume overstory's published token package once it exists. Rows: `UNDERSTORY-DESIGN-R008`.
+- **FR-007**: The app must consume the published token package. Rows: `UNDERSTORY-DESIGN-R008`.
 
 ## Success Criteria
 
-- **SC-001**: The generated theme equals the output of the generator on overstory's current stylesheet. Rows: `UNDERSTORY-DESIGN-R001.2`.
+- **SC-001**: The generated theme equals the output of the generator on the installed token package. Rows: `UNDERSTORY-DESIGN-R001.2`.
 - **SC-002**: 100% of the measured text pairs reach 4.5:1 and 100% of the measured boundary pairs reach 3:1 in both themes. Rows: `UNDERSTORY-DESIGN-R002`.
 - **SC-003**: No file under `src/` outside `src/theme/` holds a colour literal. Rows: `UNDERSTORY-DESIGN-R006`.
 
 ## Assumptions
 
-- A-1: overstory publishes no machine-readable token package. Status: decided D-1. Decision: generate one file from the stylesheet and check it; see research.md.
+- A-1: overstory publishes no machine-readable token package. Status: resolved-by-fact OVERSTORY-DESIGN-R015.3. Decision: the package publishes the tokens; UNDERSTORY-DESIGN-R008 consumes the installed payload.
 - A-2: The browser app bundles one open-licence typeface in four weights. Status: resolved-by-fact OVERSTORY-DESIGN-R008. Decision: the app embeds the same four weights at build time.
 
 ## Why a new spec
@@ -76,7 +76,7 @@ UNDERSTORY-SURFACES owns what each screen does. No spec owned how the screens lo
 
 ## Scope and interfaces
 
-Owned: `scripts/tokens.js`, `src/theme/`, `src/components/ui.tsx` and the look of every route. Consumed: overstory's `src/index.css` custom properties. Non-goals: the 3D city scene, wallpaper effects and the browser app's glass blur, which a phone surface does not need.
+Owned: `scripts/tokens.js`, `src/theme/`, `src/components/ui.tsx` and the look of every route. Consumed: the `@knuckles-team/arbora-design-tokens` package payload. Non-goals: the 3D city scene, wallpaper effects and the browser app's glass blur, which a phone surface does not need.
 
 ## Traceability
 

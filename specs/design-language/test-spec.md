@@ -4,8 +4,8 @@ Governing spec: [spec.md](spec.md).
 
 | Test ID | Requirement | Level | Setup and input | Expected observation | Evidence |
 |---|---|---|---|---|---|
-| T-001 | UNDERSTORY-DESIGN-R001 | Unit | a fixture stylesheet with `:root` and `.dark`. | light and dark roles, dp scales, converted colours. | `tests/design-tokens.test.js` |
-| T-002 | UNDERSTORY-DESIGN-R001.1 | Unit | a stylesheet without `--primary`; an unreadable path. | `TOKENS_MISSING`; `TOKENS_SOURCE_UNREADABLE`; no write. | `tests/design-tokens.test.js` |
+| T-001 | UNDERSTORY-DESIGN-R001 | Unit | a fixture token payload with light values and dark overrides. | light and dark roles, dp scales, converted colours. | `tests/design-tokens.test.js` |
+| T-002 | UNDERSTORY-DESIGN-R001.1 | Unit | a payload without a required token; an unreadable payload file. | `TOKENS_MISSING`; `TOKENS_SOURCE_UNREADABLE`; no write. | `tests/design-tokens.test.js` |
 | T-003 | UNDERSTORY-DESIGN-R001.2 | Unit | a committed file that differs from the output. | `TOKENS_DRIFT`. | `tests/design-tokens.test.js` |
 | T-004 | UNDERSTORY-DESIGN-R002 | Unit | the light and dark themes. | every listed pair at or above its target. | `tests/design-theme.test.tsx` |
 | T-005 | UNDERSTORY-DESIGN-R003 | Component | a light system scheme; a stored pick. | light under System; the pick kept and applied. | `tests/design-theme.test.tsx` |
@@ -13,7 +13,7 @@ Governing spec: [spec.md](spec.md).
 | T-007 | UNDERSTORY-DESIGN-R005 | Screen | a refused first read; a later refusal; a 403 scope refusal. | no empty state; Error. or Denied. with code and request id. | `tests/runs.test.tsx`, `tests/design-ui.test.tsx` |
 | T-008 | UNDERSTORY-DESIGN-R006 | Source scan | every file under `src/`. | no colour literal outside `src/theme/`. | `tests/design-tokens.test.js` |
 | T-009 | UNDERSTORY-DESIGN-R007 | Config | `app.json`. | the font plugin with four weights and the icon font; default orientation; automatic appearance. | `tests/design-tokens.test.js` |
-| T-010 | UNDERSTORY-DESIGN-R008 | Unit | the published package. | the theme reads it. | planned in `tests/design-theme.test.tsx` |
+| T-010 | UNDERSTORY-DESIGN-R008 | Unit | the installed package at an exact pin; the committed generated file. | the pin is exact; no stylesheet path; the check passes. | `tests/design-tokens.test.js` |
 | T-011 | UNDERSTORY-DESIGN-R007 | Component | the tab label at large system text. | one line; it shrinks to fit instead of truncating. | `tests/design-ui.test.tsx` |
 
 ## Negative and boundary cases
