@@ -1,7 +1,7 @@
 import { View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Tabs } from 'expo-router';
-import { Icon, type IconName } from '@/src/components/ui';
+import { Icon, TabLabel, type IconName } from '@/src/components/ui';
 import { useStyles, useTheme, type Theme } from '@/src/theme';
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
@@ -26,7 +26,6 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: c.foreground,
         tabBarInactiveTintColor: c.mutedForeground,
-        tabBarLabelStyle: { fontFamily: theme.font.medium, fontSize: theme.text.meta },
         tabBarStyle: { backgroundColor: c.glassChrome, borderTopColor: c.border, height: barHeight, paddingTop: theme.space[1] },
       }}
     >
@@ -36,6 +35,8 @@ export default function TabsLayout() {
           name={tab.name}
           options={{
             title: tab.title,
+            // The label shrinks to fit at large text instead of truncating.
+            tabBarLabel: ({ focused }) => <TabLabel title={tab.title} focused={focused} />,
             tabBarIcon: ({ focused }) => (
               <View style={[styles.indicator, focused && { backgroundColor: c.accent }]}>
                 <Icon name={tab.icon} size={20} color={focused ? c.foreground : c.mutedForeground} />

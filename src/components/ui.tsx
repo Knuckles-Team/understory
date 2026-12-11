@@ -188,6 +188,24 @@ export function SettingsButton() {
   return <IconButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />;
 }
 
+/**
+ * The tab bar label: one line that shrinks to fit instead of truncating, so
+ * every tab keeps its whole word at the system text size.
+ */
+export function TabLabel({ title, focused }: { title: string; focused: boolean }) {
+  const theme = useTheme();
+  const styles = useStyles(makeStyles);
+  return (
+    <Text
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      style={[styles.tabLabel, { color: focused ? theme.color.foreground : theme.color.mutedForeground }]}
+    >
+      {title}
+    </Text>
+  );
+}
+
 export function SectionTitle({ children }: { children: ReactNode }) {
   const styles = useStyles(makeStyles);
   return (
@@ -465,6 +483,7 @@ function makeStyles(t: Theme) {
     fieldLabel: { ...t.type('ui', 'medium'), color: c.foreground, marginBottom: t.space[1] },
     mono: { ...t.type('meta'), fontFamily: mono, color: c.mutedForeground },
     hint: { ...t.type('ui'), color: c.mutedForeground },
+    tabLabel: { ...t.type('meta', 'medium'), textAlign: 'center' as const },
     tile: {
       backgroundColor: c.card,
       borderColor: c.border,

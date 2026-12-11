@@ -87,5 +87,5 @@ Owned: `scripts/tokens.js`, `src/theme/`, `src/components/ui.tsx` and the look o
 | FR-003 | `UNDERSTORY-DESIGN-R003` | plan.md Phase 1. | T-005 | |
 | FR-004 | `UNDERSTORY-DESIGN-R004`, `UNDERSTORY-DESIGN-R005` | plan.md Production caller chain. | T-006, T-007 | |
 | FR-005 | `UNDERSTORY-DESIGN-R006` | plan.md Project Structure. | T-008 | |
-| FR-006 | `UNDERSTORY-DESIGN-R007` | plan.md Phase 1. | T-009 | |
+| FR-006 | `UNDERSTORY-DESIGN-R007` | plan.md Phase 1. | T-009, T-011 | |
 | FR-007 | `UNDERSTORY-DESIGN-R008` | plan.md Cross-repo seams. | T-010 | |

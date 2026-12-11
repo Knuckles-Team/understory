@@ -14,6 +14,7 @@ Governing spec: [spec.md](spec.md).
 | T-008 | UNDERSTORY-DESIGN-R006 | Source scan | every file under `src/`. | no colour literal outside `src/theme/`. | `tests/design-tokens.test.js` |
 | T-009 | UNDERSTORY-DESIGN-R007 | Config | `app.json`. | the font plugin with four weights and the icon font; default orientation; automatic appearance. | `tests/design-tokens.test.js` |
 | T-010 | UNDERSTORY-DESIGN-R008 | Unit | the published package. | the theme reads it. | planned in `tests/design-theme.test.tsx` |
+| T-011 | UNDERSTORY-DESIGN-R007 | Component | the tab label at large system text. | one line; it shrinks to fit instead of truncating. | `tests/design-ui.test.tsx` |
 
 ## Negative and boundary cases
 
