@@ -3,15 +3,13 @@
 Provider: overstory OVERSTORY-DESIGN-R015
 Consumer: understory UNDERSTORY-DESIGN-R001.1, UNDERSTORY-DESIGN-R001.2
 
-The `@arbora/design-tokens` package is the ecosystem's canonical design source.
-Until the package is published, this repository consumes its payload as a
-vendored copy (`vendor/design-tokens/`, pinned to the owner repository's main
-tree at adoption time) through a `file:` dependency; after publication the pin
-flips to the published version.
+The `@knuckles-team/arbora-design-tokens` package is the ecosystem's canonical design source.
+This repository consumes the published package pinned at an exact version in
+`package.json`; the lock file holds the payload byte-stable.
 
 ## Wire shape
 
-- `@arbora/design-tokens/json` (`tokens.json`): the canonical token groups the mobile theme consumes — color, material, typography, spacing, radius. Each token is a DTCG entry: `$type`, `$value` (a literal, a `{group.name}` reference, or a modern colour string) and, for colours, `$extensions.dark` (the dark-theme override). The generator resolves references recursively and reads each colour's dark override from `$extensions.dark`.
+- `@knuckles-team/arbora-design-tokens/json` (`tokens.json`): the canonical token groups the mobile theme consumes — color, material, typography, spacing, radius. Each token is a DTCG entry: `$type`, `$value` (a literal, a `{group.name}` reference, or a modern colour string) and, for colours, `$extensions.dark` (the dark-theme override). The generator resolves references recursively and reads each colour's dark override from `$extensions.dark`.
 - The package's exports map is the only consumer surface; no file inside the package is imported directly by app code.
 
 ## Refusal codes
@@ -22,7 +20,7 @@ flips to the published version.
 
 ## Authoritative sources
 
-- Provider: `packages/design-tokens/` in the overstory repository (canonical `tokens.json`, generated `tokens.ts`, the compile step shipping `dist/`).
+- Provider: `packages/design-tokens/` in the overstory repository (canonical `tokens.json`, generated `tokens.ts`, the pack-time compile step emitting `dist/`).
 - Consumer: `scripts/tokens.js`, `src/theme/tokens.generated.ts`, `src/theme.ts` in this repository.
 
 ## Test vectors

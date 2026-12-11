@@ -1,6 +1,6 @@
 /**
  * @file tokens.generated.ts
- * @description Mobile design tokens, generated from the @arbora/design-tokens package.
+ * @description Mobile design tokens, generated from the @knuckles-team/arbora-design-tokens package.
  * Do not edit by hand; run `node scripts/tokens.js generate`.
  * Subset: color, material, typography, spacing, radius — the package
  * (colour tokens carry the light and dark

@@ -7,12 +7,12 @@
 
 ## Assumptions
 
-- A-1: The design-token package is not published yet. Status: decided D-1. Decision: consume the pinned vendored payload from the owner repository's main tree and flip the dependency pin to the published version after publication.
+- A-1: The design-token package publishes through the owner repository's npm release lane. Status: decided D-1. Decision: consume the published package pinned at an exact version; the lock file holds the payload byte-stable.
 - A-2: The app ships the dark theme level. Status: decided D-2. Decision: the generated module carries both themes; `src/theme.ts` reads the dark values, matching the app's existing language.
 
 ## Decisions
 
-- D-1: Vendor the package payload under `vendor/design-tokens/` and depend on it with a `file:` dependency. Reason: the package ships from the owner repository's tree until publication, and a vendored payload keeps `npm ci` hermetic; the rejected alternative was a git dependency, which installs the owner repository's root package, not the token package.
+- D-1: Consume the published `@knuckles-team/arbora-design-tokens` package pinned at an exact version in `package.json`, with the lock file holding the payload. Reason: the package ships from the owner repository's tree through the shared npm lane. An exact pin keeps `npm ci` hermetic and the drift check byte-stable. This decision rejects two alternatives. A vendored `file:` payload is a committed copy that can drift from the published package. A caret range floats the pin: it can move the payload under a green build.
 - D-2: Generate a dedicated theme module instead of importing the package's typed module directly in the screens. Reason: the mobile subset (rem-to-px conversion, colour normalization, dark-level selection) is app-side presentation policy; the rejected alternative was consuming the typed module verbatim in `src/theme.ts`, which would spread conversion logic across every screen.
 
 ## Gap sweep
@@ -22,7 +22,7 @@
 - config: UNDERSTORY-DESIGN-R001.2 — the CI drift job is the configuration surface.
 - docs: UNDERSTORY-DESIGN-R001.1 — the generated module header documents the generation command and the subset.
 - observability: n/a: a build-time generator has no runtime surface to observe.
-- security-privacy: n/a: the payload is committed design data; no secret is read.
+- security-privacy: n/a: the payload is published design data; no secret is read.
 - performance: n/a: generation runs in well under a second; the app reads constants.
 - deploy: UNDERSTORY-DESIGN-R001.2 — the drift check fails CI on divergence, so a stale theme cannot ship.
 - non-goals: UNDERSTORY-DESIGN-R001 — motion stays app-side (outside the mobile subset); the light theme level is carried but not rendered.

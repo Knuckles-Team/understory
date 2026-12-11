@@ -4,13 +4,13 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-The app's theme becomes a generated artifact of the `@arbora/design-tokens` package (the groups the mobile theme consumes: color, material, typography, spacing, radius). `scripts/tokens.js` reads the installed package payload and writes `src/theme/tokens.generated.ts`; `src/theme.ts` keeps its export surface and derives every value from that module. A `check` mode plus a bound test and a CI job keep the generated module in step with the payload.
+The app's theme becomes a generated artifact of the `@knuckles-team/arbora-design-tokens` package (the groups the mobile theme consumes: color, material, typography, spacing, radius). `scripts/tokens.js` reads the installed package payload and writes `src/theme/tokens.generated.ts`; `src/theme.ts` keeps its export surface and derives every value from that module. A `check` mode plus a bound test and a CI job keep the generated module in step with the payload.
 
 ## Technical Context
 
 - **Language/Version**: TypeScript strict (Expo SDK line declared in `package.json`); the generator is plain Node CommonJS.
-- **Primary Dependencies**: `@arbora/design-tokens` (vendored payload under `vendor/design-tokens/` until the package is published).
-- **Storage**: none; the payload is committed under `vendor/`.
+- **Primary Dependencies**: `@knuckles-team/arbora-design-tokens` (the published package, pinned at an exact version).
+- **Storage**: none; the lock file pins the published payload.
 - **Testing**: jest (jest-expo preset); the bound tests live in `tests/design-tokens.test.ts`.
 - **Target Platform**: the Expo/React Native phone app.
 - **Project Type**: mobile frontend.
@@ -24,13 +24,14 @@ The unknowns and their resolutions are in [research.md](research.md).
 
 - `R-I` The phone shows; arbora decides: pass. The theme renders token values; no decision moves into the app.
 - `R-II` Honest states: pass. The drift check fails the build instead of shipping a stale theme.
-- `R-III` A deployment is build-time configuration: pass. The payload is committed design data; no deployment value is read.
+- `R-III` A deployment is build-time configuration: pass. The payload is published design data; no deployment value is read.
 - `R-IV` Generated native projects stay generated: pass. No native project changes.
 
 ## Project Structure
 
 ```
-vendor/design-tokens/            new, the pinned package payload
+package.json                     existing, the exact-version pin on the package
+package-lock.json                existing, the locked published payload
 scripts/tokens.js                new, generate + check
 src/theme/tokens.generated.ts    new, the generated theme module
 src/theme.ts                     existing, rewired to the generated module
@@ -51,7 +52,7 @@ Unknowns and their resolution are in [research.md](research.md).
 - **Interface depth.** The screens keep the existing `theme`, `palette`, `type`, `space`, `radius`, `motion` and `target` exports; only their provenance changes.
 - **Special cases.** Colours without a dark override keep their light value; references resolve recursively; a non-rem dimension is outside the mobile subset.
 - **State.** None; generation is a pure read-render-write of committed files.
-- **Environment.** The vendored payload is the pin until publication; the dependency pin flips to the published version afterwards.
+- **Environment.** The published package at the exact pin is the payload; the lock file holds it byte-stable.
 
 ## Phase 2: Task approach
 
@@ -67,8 +68,8 @@ The change must pass: `npm run typecheck`, `npm run lint` (zero warnings), `npm 
 
 ## Production caller chain
 
-`src/theme.ts` (the theme every screen imports) reads `src/theme/tokens.generated.ts`, which `scripts/tokens.js` writes from the installed package payload (`vendor/design-tokens/tokens.json` through the package exports). The effect boundary is the screen-facing exports of `src/theme.ts`, whose values are unchanged by this change.
+`src/theme.ts` (the theme every screen imports) reads `src/theme/tokens.generated.ts`, which `scripts/tokens.js` writes from the installed package payload (`@knuckles-team/arbora-design-tokens/json` through the package exports). The effect boundary is the screen-facing exports of `src/theme.ts`, whose values are unchanged by this change.
 
 ## Cross-repo seams
 
-- overstory OVERSTORY-DESIGN-R015: the `@arbora/design-tokens` payload this app consumes; see [contracts/design-tokens.md](contracts/design-tokens.md).
+- overstory OVERSTORY-DESIGN-R015: the `@knuckles-team/arbora-design-tokens` payload this app consumes; see [contracts/design-tokens.md](contracts/design-tokens.md).

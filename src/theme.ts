@@ -1,6 +1,6 @@
 /**
  * Understory theme — the ecosystem's glass design language, generated from
- * the `@arbora/design-tokens` package.
+ * the `@knuckles-team/arbora-design-tokens` package.
  *
  * Every colour, type size, space and radius value below is read from
  * `src/theme/tokens.generated.ts` (regenerate with `node scripts/tokens.js

@@ -3,8 +3,8 @@
  * @file tokens.js
  * @description Generate the mobile theme module from the design-token package.
  *
- * The canonical source is the `@arbora/design-tokens` package (vendored under
- * `vendor/design-tokens/` until the package is published; see specs/
+ * The canonical source is the published `@knuckles-team/arbora-design-tokens`
+ * package, pinned at an exact version in package.json (see specs/
  * mobile-design-system). This script reads the package's canonical token JSON,
  * takes the groups the mobile theme consumes (color, material, typography,
  * spacing, radius — the package's mobile subset plus the glass chrome
@@ -37,15 +37,10 @@ const REM_PX = 16;
 /** Resolve the canonical token JSON through the package's exports map. */
 function packageJsonPath() {
   try {
-    return require.resolve('@arbora/design-tokens/json');
+    return require.resolve('@knuckles-team/arbora-design-tokens/json');
   } catch {
-    // Before `npm ci` has run (or in a bare CI checkout) the installed
-    // package is absent; the payload the dependency points at is committed
-    // under vendor/design-tokens/, so read it directly.
-    const vendored = join(ROOT, 'vendor', 'design-tokens', 'tokens.json');
-    if (existsSync(vendored)) return vendored;
     throw new Error(
-      'the design-token package is not installed: run `npm ci` (the payload is vendored under vendor/design-tokens/)',
+      'the design-token package is not installed: run `npm ci` to install the pinned published package',
     );
   }
 }
@@ -109,7 +104,7 @@ function renderModule(model) {
   const lines = [];
   lines.push('/**');
   lines.push(' * @file tokens.generated.ts');
-  lines.push(' * @description Mobile design tokens, generated from the @arbora/design-tokens package.');
+  lines.push(' * @description Mobile design tokens, generated from the @knuckles-team/arbora-design-tokens package.');
   lines.push(' * Do not edit by hand; run `node scripts/tokens.js generate`.');
   lines.push(' * Subset: color, material, typography, spacing, radius — the package');
   lines.push(' * (colour tokens carry the light and dark');

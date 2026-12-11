@@ -38,6 +38,6 @@ As a person using the Arbora mobile app, I see the ecosystem's design language o
 
 ## Assumptions
 
-- The design-token package is consumed as a pinned vendored payload (`vendor/design-tokens/`) until the package is published; the dependency pin flips to the published version after publication.
+- The app consumes the published `@knuckles-team/arbora-design-tokens` package at an exact version pin. The lock file holds the payload byte-stable.
 - The app ships the dark theme level: the generated module carries both themes and the screens read the dark values.
 - Motion is state feedback owned by the app; it is outside the mobile subset and stays app-side.

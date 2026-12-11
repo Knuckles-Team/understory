@@ -1,7 +1,7 @@
 /**
  * @file design-tokens.test.ts
  * @description Audit tests for UNDERSTORY-DESIGN (specs/mobile-design-system).
- * The theme is generated from the @arbora/design-tokens package; these tests
+ * The theme is generated from the @knuckles-team/arbora-design-tokens package; these tests
  * keep the generated module, the theme module and the package payload in
  * step, and prove the drift check fails on divergence.
  */
@@ -16,7 +16,7 @@ import { tokens } from '@/src/theme/tokens.generated';
 const ROOT = join(__dirname, '..');
 const GENERATED = join(ROOT, 'src', 'theme', 'tokens.generated.ts');
 const GENERATOR = join(ROOT, 'scripts', 'tokens.js');
-const PAYLOAD = require.resolve('@arbora/design-tokens/json');
+const PAYLOAD = require.resolve('@knuckles-team/arbora-design-tokens/json');
 
 function runCheck(...args: string[]) {
   return spawnSync(process.execPath, [GENERATOR, 'check', ...args], {

@@ -58,4 +58,4 @@ repos:
     entry: node scripts/tokens.js check
     language: system
     pass_filenames: false
-    files: ^(src/theme/|scripts/tokens\.js|vendor/design-tokens/)|^package\.json$
+    files: ^(src/theme/|scripts/tokens\.js)|^package(-lock)?\.json$
