@@ -9,7 +9,7 @@ Component: Design language
 Part: understory.design — Tokens, theme and primitives
 
 Depends-on: [overstory design tokens](https://github.com/Knuckles-Team/overstory/blob/main/specs/browser-design-system/requirements.md)
-Code: ../../scripts/tokens.js ../../src/theme ../../src/components/ui.tsx ../../src/app ../../app.json
+Code: ../../src/theme ../../src/components/ui.tsx ../../src/app ../../app.json
 
 ## User Scenarios & Testing
 
@@ -51,23 +51,23 @@ A person tells loading, empty, stale, denied, error, succeeded and pending apart
 
 ## Requirements
 
-- **FR-001**: The theme must be generated from overstory's stylesheet and checked against it. Rows: `UNDERSTORY-DESIGN-R001`, `UNDERSTORY-DESIGN-R001.1`, `UNDERSTORY-DESIGN-R001.2`.
+- **FR-001**: Superseded by FR-007: the theme consumes the published token package instead of a generated stylesheet copy. Rows: `UNDERSTORY-DESIGN-R001`, `UNDERSTORY-DESIGN-R001.1`, `UNDERSTORY-DESIGN-R001.2` (retired).
 - **FR-002**: Both themes must meet the contrast targets. Rows: `UNDERSTORY-DESIGN-R002`.
 - **FR-003**: Appearance must follow the system unless the person picks one. Rows: `UNDERSTORY-DESIGN-R003`.
 - **FR-004**: Screens must be built from one set of primitives with seven worded states. Rows: `UNDERSTORY-DESIGN-R004`, `UNDERSTORY-DESIGN-R005`.
 - **FR-005**: No screen may hold its own colour, and the tab bar must use line icons with labels. Rows: `UNDERSTORY-DESIGN-R006`.
 - **FR-006**: The typeface must ship inside the app, and the app must follow rotation and the system text size. Rows: `UNDERSTORY-DESIGN-R007`.
-- **FR-007**: The app must consume overstory's published token package once it exists. Rows: `UNDERSTORY-DESIGN-R008`.
+- **FR-007**: The app consumes overstory's published token package. Rows: `UNDERSTORY-DESIGN-R008`.
 
 ## Success Criteria
 
-- **SC-001**: The generated theme equals the output of the generator on overstory's current stylesheet. Rows: `UNDERSTORY-DESIGN-R001.2`.
+- **SC-001**: The theme equals the values of the published token package in both schemes. Rows: `UNDERSTORY-DESIGN-R008`.
 - **SC-002**: 100% of the measured text pairs reach 4.5:1 and 100% of the measured boundary pairs reach 3:1 in both themes. Rows: `UNDERSTORY-DESIGN-R002`.
 - **SC-003**: No file under `src/` outside `src/theme/` holds a colour literal. Rows: `UNDERSTORY-DESIGN-R006`.
 
 ## Assumptions
 
-- A-1: overstory publishes no machine-readable token package. Status: decided D-1. Decision: generate one file from the stylesheet and check it; see research.md.
+- A-1: overstory publishes no machine-readable token package. Status: resolved-by-fact UNDERSTORY-DESIGN-R008. Decision: the package exists (`@knuckles-team/arbora-design-tokens` 0.1.0) and the app consumes it. The change deletes the generator and its check. See research.md D-5.
 - A-2: The browser app bundles one open-licence typeface in four weights. Status: resolved-by-fact OVERSTORY-DESIGN-R008. Decision: the app embeds the same four weights at build time.
 
 ## Why a new spec
@@ -76,7 +76,7 @@ UNDERSTORY-SURFACES owns what each screen does. No spec owned how the screens lo
 
 ## Scope and interfaces
 
-Owned: `scripts/tokens.js`, `src/theme/`, `src/components/ui.tsx` and the look of every route. Consumed: overstory's `src/index.css` custom properties. Non-goals: the 3D city scene, wallpaper effects and the browser app's glass blur, which a phone surface does not need.
+Owned: `src/theme/`, `src/components/ui.tsx` and the look of every route. Consumed: the published token package `@knuckles-team/arbora-design-tokens`. Non-goals: the 3D city scene, wallpaper effects and the browser app's glass blur, which a phone surface does not need.
 
 ## Traceability
 

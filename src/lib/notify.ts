@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { tokens } from '@/src/theme/tokens.generated';
+import { tokens } from '@/src/theme/tokens.package';
 
 /**
  * Local notifications for runs and approvals. Understory watches the door

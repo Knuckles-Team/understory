@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-import { invoke } from './client';
+import { ArboraError, invoke } from './client';
 
 /**
  * Typed wrappers for the served operations Understory uses, with defensive
@@ -79,6 +79,76 @@ export async function revokeElevation(elevationId: string): Promise<unknown> {
   return invoke(
     'access.elevation.revoke',
     { elevation_id: elevationId },
+    { idempotencyKey: Crypto.randomUUID() },
+  );
+}
+
+// ---------------------------------------------------------------- approvals
+
+export interface ApprovalItem {
+  approval_id: string;
+  state: string;
+  op: string;
+  plan_digest: string;
+  proposer: string;
+  gate_class: string;
+  approver_roles: string[];
+  expires_at_ms: number | null;
+}
+
+export interface ApprovalPage {
+  items: ApprovalItem[];
+  next_cursor: string | null;
+}
+
+/** One page of the approval inbox, paged with `limit` 50 (UNDERSTORY-SURFACES-R011). */
+export async function listApprovals(cursor?: string): Promise<ApprovalPage> {
+  const page = await invoke<unknown>('approvals.list', {
+    limit: 50,
+    ...(cursor ? { cursor } : {}),
+  });
+  if (page && typeof page === 'object' && !Array.isArray(page)) {
+    const record = page as { items?: unknown; next_cursor?: unknown };
+    if (Array.isArray(record.items)) {
+      return {
+        items: record.items as ApprovalItem[],
+        next_cursor: typeof record.next_cursor === 'string' ? record.next_cursor : null,
+      };
+    }
+  }
+  return { items: [], next_cursor: null };
+}
+
+/**
+ * Decide one pending approval with the plan digest the person reviewed.
+ * The reason is the person's own, 1 to 500 characters; without one the call
+ * is refused before it reaches the door. Every decide carries an idempotency
+ * key, so a retry replays the recorded outcome instead of deciding twice.
+ */
+export async function decideApproval(input: {
+  approvalId: string;
+  decision: 'approved' | 'denied';
+  planDigest: string;
+  reason: string;
+}): Promise<unknown> {
+  const reason = input.reason.trim();
+  if (reason.length < 1 || reason.length > 500) {
+    throw new ArboraError(
+      'REASON_MISSING',
+      0,
+      false,
+      {},
+      'A decision needs the person\'s reason, 1 to 500 characters.',
+    );
+  }
+  return invoke(
+    'approvals.decide',
+    {
+      approval_id: input.approvalId,
+      decision: input.decision,
+      plan_digest: input.planDigest,
+      reason,
+    },
     { idempotencyKey: Crypto.randomUUID() },
   );
 }

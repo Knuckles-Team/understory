@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { designTokens } from '@knuckles-team/arbora-design-tokens';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Pressable, Text, useColorScheme } from 'react-native';
 import { APPEARANCE_KEY, ThemeProvider, contrast, makeTheme, useThemeState, type Palette } from '@/src/theme';
@@ -44,6 +45,28 @@ beforeEach(async () => {
 });
 
 describe('design theme', () => {
+  // spec: UNDERSTORY-DESIGN-R008
+  test('reads the theme from the published token package', () => {
+    const light = makeTheme('light');
+    const dark = makeTheme('dark');
+    // The role values are the package's own values, per theme.
+    expect(light.color.primary).toBe(designTokens.color.primary.light);
+    expect(dark.color.primary).toBe(designTokens.color.primary.dark);
+    expect(light.color.background).toBe(designTokens.color.background.light);
+    expect(dark.color.background).toBe(designTokens.color.background.dark);
+    // The scales are the package's strings converted: rem to dp at 16 per
+    // rem, milliseconds to numbers, easings to arrays, shadow colours to
+    // React Native colours.
+    expect(light.text.body).toBe(16);
+    expect(light.leading.body).toBe(24);
+    expect(light.space[8]).toBe(32);
+    expect(light.radius.chrome).toBe(16);
+    expect(light.target.comfortable).toBe(44);
+    expect(light.motion.panel).toBe(220);
+    expect(light.ease.standard).toEqual([0.2, 0, 0, 1]);
+    expect(light.elevation(1)).toEqual({ boxShadow: '0 1px 2px rgba(20, 32, 26, 0.08)' });
+  });
+
   // spec: UNDERSTORY-DESIGN-R002
   test('meets text and boundary contrast in both schemes', () => {
     for (const scheme of ['light', 'dark'] as const) {

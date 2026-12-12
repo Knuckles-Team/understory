@@ -5,8 +5,8 @@
 - Entry point: `src/app/_layout.tsx:83` wraps the app in the theme provider.
 - Caller: `src/app/(tabs)/runs.tsx:65` renders a refusal through `ErrorBanner`.
 - Caller: `src/app/settings.tsx:31` sets the appearance.
-- Data store: device storage key `understory.appearance.v1` at `src/theme/index.tsx:63`.
-- Contract: overstory `src/index.css` custom properties, read by `scripts/tokens.js:140`.
+- Data store: device storage key `understory.appearance.v1` at `src/theme/index.tsx:66`.
+- Contract: overstory's published token package `@knuckles-team/arbora-design-tokens`, whose values come from overstory's `src/index.css` custom properties.
 - Existing row: UNDERSTORY-DOOR-R002 defines the refusal the banner shows.
 - Cross-repo row: OVERSTORY-DESIGN-R002 documents the tokens and their contrast targets.
 
@@ -18,7 +18,7 @@ The browser cards are bordered with a 12 radius. Buttons are 36 high with an 8 r
 
 ## Assumptions
 
-- A-1: overstory publishes no machine-readable token package. Status: decided D-1. Decision: the tokens live only in a stylesheet that React Native cannot read. overstory publishes only the app itself. A shared package needs an overstory change and a release. Until it exists, `scripts/tokens.js` generates one file and `--check` fails on drift. An overstory row is requested to publish the tokens; UNDERSTORY-DESIGN-R008 consumes it.
+- A-1: overstory publishes no machine-readable token package. Status: resolved-by-fact UNDERSTORY-DESIGN-R008. Decision: overstory published the tokens as `@knuckles-team/arbora-design-tokens` 0.1.0. The app consumes the package (`src/theme/tokens.package.ts`), and the change deletes the generator and its drift check. D-1 records the generator era.
 - A-2: The browser app bundles one open-licence typeface in four weights. Status: resolved-by-fact OVERSTORY-DESIGN-R008. Decision: the app embeds the same four weights through the font config plugin.
 - A-3: Glass blur is part of the browser look. Status: decided D-3. Decision: the phone uses the opaque glass colours without blur. Blur behind scrolling content costs frames on mid-range phones. It adds nothing to legibility.
 - A-4: The browser buttons are 36 high. Status: decided D-4. Decision: phone actions use the 44 dp comfortable target, which overstory also defines.
@@ -51,9 +51,10 @@ The browser cards are bordered with a 12 radius. Buttons are 36 high with an 8 r
 
 ## Decisions
 
-- D-1: Generate one file from overstory's stylesheet and fail CI on drift until a package exists.
+- D-1: Generate one file from overstory's stylesheet and fail CI on drift until a package exists. Superseded by D-5.
 - D-3: Opaque glass colours, no blur.
 - D-4: Phone actions use the 44 dp comfortable target.
+- D-5: Supersede the generator family with the published token package. The change retires the generator family: UNDERSTORY-DESIGN-R001, R001.1 and R001.2. `UNDERSTORY-DESIGN-R008` consumes `@knuckles-team/arbora-design-tokens` 0.1.0. The change deletes the generator (`scripts/tokens.js`) and its drift check. The theme reads the package's values through `src/theme/tokens.package.ts`. The version pin carries the drift guarantee D-1 bought.
 
 ## Review
 
