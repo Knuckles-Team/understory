@@ -99,3 +99,4 @@ Owned: the routes, the screens and the local notifications. Consumed: arbora's t
 | FR-004 | `UNDERSTORY-SURFACES-R006`, `UNDERSTORY-SURFACES-R007` | plan.md Phase 1. | T-006, T-007 | |
 | FR-005 | `UNDERSTORY-SURFACES-R008` to `UNDERSTORY-SURFACES-R010` | plan.md Phase 1. | T-008 to T-010. | |
 | FR-006 | `UNDERSTORY-SURFACES-R011` | contracts/approvals.md. | T-011 | |
+| FR-007 | `UNDERSTORY-SURFACES-R012` to `UNDERSTORY-SURFACES-R015` | research.md A-5 and A-6. | T-012 to T-015. | |

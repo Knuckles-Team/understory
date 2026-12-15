@@ -15,10 +15,14 @@ Governing spec: [spec.md](spec.md).
 | T-009 | UNDERSTORY-SURFACES-R009 | Screen | a session and a reachable door. | identity, digest, override and confirmed sign-out. | `tests/settings.test.tsx` |
 | T-010 | UNDERSTORY-SURFACES-R010 | Screen | a URL on another origin. | `SURFACE_ORIGIN_REFUSED`, no web view. | planned in `tests/city.test.tsx` |
 | T-011 | UNDERSTORY-SURFACES-R011 | Screen | a pending approval item and a reason. | `approvals.decide` with the shown digest and a key. | planned in `tests/approvals.test.tsx` |
+| T-012 | UNDERSTORY-SURFACES-R012 | Screen | a stubbed session surface, fake clock. | the status, mode, task and actions; the poll stops at a stopped session. | planned in `tests/session.test.tsx` |
+| T-013 | UNDERSTORY-SURFACES-R013 | Screen | a held control, a too-short hold, a stubbed door. | one send carrying the recording; `SPEECH_TOO_SHORT` with no call. | planned in `tests/push-to-talk.test.tsx` |
+| T-014 | UNDERSTORY-SURFACES-R014 | Screen | a flagged session step, a card and a reason. | `approvals.decide` with the shown digest; a decline does nothing. | planned in `tests/approvals.test.tsx` |
+| T-015 | UNDERSTORY-SURFACES-R015 | Route | the rendered session surfaces. | no self-drive control exists in the tree. | planned in `tests/session.test.tsx` |
 
 ## Negative and boundary cases
 
-The rows above cover a refused list, a refused Activity read and an invalid elevation form. They also cover an unconfirmed cancel, approval and sign-out, and a run without a task id.
+The rows above cover a refused list, a refused Activity read and an invalid elevation form. They also cover an unconfirmed cancel, approval and sign-out, and a run without a task id. The session rows add a too-short push-to-talk hold. They add a declined confirmation, an expired confirmation and the phase census.
 
 ## Failure modes
 
@@ -35,6 +39,10 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 | UNDERSTORY-SURFACES-R009 | n/a: the override is free text. | UNDERSTORY-SURFACES-R009 | n/a: one test at a time. | UNDERSTORY-SURFACES-R009 | UNDERSTORY-SURFACES-R009 | UNDERSTORY-SURFACES-R009 | UNDERSTORY-SURFACES-R009 | n/a: same storage key. |
 | UNDERSTORY-SURFACES-R010 | UNDERSTORY-SURFACES-R010 | n/a: compares two strings. | n/a: one save at a time. | n/a: no effect. | n/a: no effect. | n/a: no wait. | UNDERSTORY-SURFACES-R010 | UNDERSTORY-SURFACES-R010 |
 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | n/a: no stored state. |
+| UNDERSTORY-SURFACES-R012 | n/a: the id comes from the route. | UNDERSTORY-SURFACES-R012 | n/a: one poll at a time. | UNDERSTORY-SURFACES-R012 | UNDERSTORY-SURFACES-R012 | UNDERSTORY-SURFACES-R012 | n/a: the door owns the session scope. | n/a: no stored state. |
+| UNDERSTORY-SURFACES-R013 | UNDERSTORY-SURFACES-R013 | UNDERSTORY-SURFACES-R013 | n/a: one hold at a time. | UNDERSTORY-SURFACES-R013 | UNDERSTORY-SURFACES-R013 (the key bounds a repeat send). | n/a: the hold ends with the person. | n/a: the door owns the session scope. | n/a: no stored state. |
+| UNDERSTORY-SURFACES-R014 | UNDERSTORY-SURFACES-R014 | UNDERSTORY-SURFACES-R014 | UNDERSTORY-SURFACES-R014 (the door settles a repeat decide). | UNDERSTORY-SURFACES-R014 (a declined step never reaches the session). | UNDERSTORY-SURFACES-R014 (the key bounds a repeat decide). | UNDERSTORY-SURFACES-R014 (an expired confirmation shows an honest state). | n/a: the door owns the session scope. | n/a: no stored state. |
+| UNDERSTORY-SURFACES-R015 | n/a: no input. | n/a: the census is render-only. | n/a: render only. | n/a: render only. | n/a: render only. | n/a: no wait. | n/a: the door owns the session scope. | UNDERSTORY-SURFACES-R015 (the later phase lands as its own row). |
 
 ## Quality and release proof
 
