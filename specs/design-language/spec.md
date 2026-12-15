@@ -41,6 +41,16 @@ A person tells loading, empty, stale, denied, error, succeeded and pending apart
 1. **Given** a refused list read, **When** the screen renders, **Then** the refusal replaces the empty state. It shows its state word, code, message, request id and HTTP status.
 2. **Given** a refusal with HTTP 403 or a scope code, **When** it renders, **Then** it reads Denied.; any other refusal reads Error.
 
+### User Story 4 - The layout fits the window (Priority: P2)
+
+A person opens the app on a phone, a 4:3 tablet or a wide screen. The content stays readable on each.
+
+**Acceptance Scenarios**:
+
+1. **Given** a 360-wide phone, **When** a screen renders, **Then** the content fills the window.
+2. **Given** a 4:3 tablet or a 2560-wide screen, **When** a screen renders, **Then** the content is a centred column. Its width never exceeds 40rem.
+3. **Given** any window size, **When** a screen renders, **Then** its spacing reads the theme's space scale.
+
 ### Edge Cases
 
 - The stylesheet lacks a required token: the generator refuses with `TOKENS_MISSING` and writes nothing.
@@ -48,6 +58,7 @@ A person tells loading, empty, stale, denied, error, succeeded and pending apart
 - The source cannot be read: the generator refuses with `TOKENS_SOURCE_UNREADABLE`.
 - A list read fails after an earlier success: the last list stays, marked Stale., under the refusal.
 - Stored appearance is unreadable or unknown: the app follows the system.
+- The window is wider than 40rem: the content column keeps 40rem and centres.
 
 ## Requirements
 
@@ -58,12 +69,16 @@ A person tells loading, empty, stale, denied, error, succeeded and pending apart
 - **FR-005**: No screen may hold its own colour, and the tab bar must use line icons with labels. Rows: `UNDERSTORY-DESIGN-R006`.
 - **FR-006**: The typeface must ship inside the app, and the app must follow rotation and the system text size. Rows: `UNDERSTORY-DESIGN-R007`.
 - **FR-007**: The app consumes overstory's published token package. Rows: `UNDERSTORY-DESIGN-R008`.
+- **FR-008**: Spacing must come from the token scale. Rows: `UNDERSTORY-DESIGN-R009`.
+- **FR-009**: The layout must respond to the window's width. Rows: `UNDERSTORY-DESIGN-R010`.
 
 ## Success Criteria
 
 - **SC-001**: The theme equals the values of the published token package in both schemes. Rows: `UNDERSTORY-DESIGN-R008`.
 - **SC-002**: 100% of the measured text pairs reach 4.5:1 and 100% of the measured boundary pairs reach 3:1 in both themes. Rows: `UNDERSTORY-DESIGN-R002`.
 - **SC-003**: No file under `src/` outside `src/theme/` holds a colour literal. Rows: `UNDERSTORY-DESIGN-R006`.
+- **SC-004**: No file under `src/app/` or `src/components/` holds a raw padding, margin or gap value. Rows: `UNDERSTORY-DESIGN-R009`.
+- **SC-005**: Content fills the window below 40rem and forms a centred column of at most 40rem above it. Rows: `UNDERSTORY-DESIGN-R010`.
 
 ## Assumptions
 
@@ -89,3 +104,5 @@ Owned: `src/theme/`, `src/components/ui.tsx` and the look of every route. Consum
 | FR-005 | `UNDERSTORY-DESIGN-R006` | plan.md Project Structure. | T-008 | |
 | FR-006 | `UNDERSTORY-DESIGN-R007` | plan.md Phase 1. | T-009, T-011 | |
 | FR-007 | `UNDERSTORY-DESIGN-R008` | plan.md Cross-repo seams. | T-010 | |
+| FR-008 | `UNDERSTORY-DESIGN-R009` | plan.md Phase 1. | T-012 | |
+| FR-009 | `UNDERSTORY-DESIGN-R010` | plan.md Phase 1. | T-013 | |

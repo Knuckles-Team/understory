@@ -12,3 +12,5 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T008 [US1] UNDERSTORY-DESIGN-R006 Move every route onto the theme and give the tabs line icons.
 - [x] T009 [US2] UNDERSTORY-DESIGN-R007 Embed the typeface and follow rotation and appearance.
 - [x] T010 [US1] UNDERSTORY-DESIGN-R008 Import overstory's token package and delete the generator.
+- [x] T011 [US4] UNDERSTORY-DESIGN-R009 Keep spacing out of the screens and components.
+- [x] T012 [US4] UNDERSTORY-DESIGN-R010 Answer to the window width at phone, 4:3 and widescreen.
