@@ -167,4 +167,11 @@ export const tokens = {
     enter: curve(groups['motion']['motion-ease-enter'].light),
     exit: curve(groups['motion']['motion-ease-exit'].light),
   },
+  // UNDERSTORY-DESIGN-R010: the wide-window behaviour, in dp.
+  //
+  // The browser app treats 40rem as its phone breakpoint. The same 16-per-rem
+  // basis that converts every other length converts it here. At or above the
+  // breakpoint a screen's content becomes a centred column no wider than the
+  // breakpoint; below it the content fills the window.
+  layout: { wide: dp('40rem') },
 };

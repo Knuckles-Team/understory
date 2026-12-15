@@ -162,7 +162,7 @@ function makeStyles(t: Theme) {
     content: { paddingTop: t.space[2], paddingBottom: t.space[8] },
     rowBetween: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: t.space[2] },
     monoId: { flexShrink: 1, textAlign: 'right' as const },
-    timeGrid: { gap: 2 },
+    timeGrid: { gap: t.space[1] },
     timeLine: { ...t.type('meta'), color: c.mutedForeground },
     sectionLabel: { ...t.type('ui', 'semibold'), color: c.mutedForeground },
     output: { ...t.type('body'), color: c.cardForeground },

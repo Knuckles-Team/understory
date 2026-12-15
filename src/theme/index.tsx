@@ -34,6 +34,8 @@ export interface Theme {
   target: typeof tokens.target;
   motion: typeof tokens.motion;
   ease: typeof tokens.ease;
+  /** Wide-window behaviour in dp: the breakpoint and the column it centres. */
+  layout: typeof tokens.layout;
   font: typeof font;
   /** Elevation 0 (content rests flat) to 3 (dialogs), as a style. */
   elevation: (level: 0 | 1 | 2 | 3) => ViewStyle;
@@ -53,6 +55,7 @@ export function makeTheme(scheme: Scheme): Theme {
     target: tokens.target,
     motion: tokens.motion,
     ease: tokens.ease,
+    layout: tokens.layout,
     font,
     elevation: (level) => (level === 0 ? {} : { boxShadow: tokens.elevation[level] }),
     type: (role, weight = 'regular') => ({
