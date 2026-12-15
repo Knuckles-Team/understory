@@ -29,6 +29,25 @@ describe('design tokens', () => {
     expect(layout).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
   });
 
+  // spec: UNDERSTORY-DESIGN-R009
+  test('keeps spacing literals out of the screens and components', () => {
+    const offenders = [];
+    const walk = (dir) => {
+      for (const entry of readdirSync(dir)) {
+        const full = path.join(dir, entry);
+        if (statSync(full).isDirectory()) {
+          walk(full);
+        } else if (/\.(ts|tsx)$/.test(entry)) {
+          const text = readFileSync(full, 'utf8');
+          if (/(padding|margin|gap)[A-Za-z]*:\s*-?\d/.test(text)) offenders.push(path.relative(ROOT, full));
+        }
+      }
+    };
+    walk(path.join(ROOT, 'src', 'app'));
+    walk(path.join(ROOT, 'src', 'components'));
+    expect(offenders).toEqual([]);
+  });
+
   // spec: UNDERSTORY-DESIGN-R007
   test('embeds the typeface and follows orientation and appearance', () => {
     const { expo } = JSON.parse(readFileSync(path.join(ROOT, 'app.json'), 'utf8'));

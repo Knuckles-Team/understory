@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
   type TextInputProps,
   type TextStyle,
   type ViewStyle,
@@ -25,12 +26,19 @@ export function Icon({ name, size = 20, color }: { name: IconName; size?: number
   return <Feather name={name} size={size} color={color ?? theme.color.foreground} />;
 }
 
-/** A screen's page field, kept clear of side system bars in landscape. */
+/** A screen's page field, kept clear of side system bars in landscape.
+ *  Below the wide breakpoint the content fills the window. At or above it
+ *  the content is a centred column no wider than the breakpoint. */
 export function Screen({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   const styles = useStyles(makeStyles);
+  const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const wide = width >= theme.layout.wide;
   return (
     <SafeAreaView edges={['left', 'right']} style={[styles.screen, style]}>
-      {children}
+      <View style={wide ? styles.wideColumn : styles.phoneColumn}>
+        {children}
+      </View>
     </SafeAreaView>
   );
 }
@@ -372,6 +380,8 @@ function makeStyles(t: Theme) {
   const c = t.color;
   return {
     screen: { flex: 1, backgroundColor: c.background },
+    phoneColumn: { flex: 1 },
+    wideColumn: { flex: 1, width: '100%' as const, maxWidth: t.layout.wide, alignSelf: 'center' as const },
     card: {
       backgroundColor: c.card,
       borderColor: c.border,
@@ -389,9 +399,9 @@ function makeStyles(t: Theme) {
       alignSelf: 'flex-start' as const,
       borderRadius: t.radius.control,
       paddingHorizontal: t.space[2],
-      paddingVertical: 2,
+      paddingVertical: t.space[1],
     },
-    pillCompact: { paddingHorizontal: 6, paddingVertical: 1 },
+    pillCompact: { paddingHorizontal: t.space[1] },
     pillText: { ...t.type('meta', 'medium'), textTransform: 'capitalize' as const },
     status: { paddingVertical: t.space[8], paddingHorizontal: t.space[6], alignItems: 'center' as const, gap: t.space[2] },
     statusLabel: { ...t.type('title', 'semibold'), textAlign: 'center' as const },
