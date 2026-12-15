@@ -15,7 +15,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - **Target Platform**: Android now, iOS later
 - **Project Type**: mobile app
 - **Performance Goals**: styles are rebuilt only when the theme changes
-- **Constraints**: no colour literal outside `src/theme/`; contrast 4.5:1 for text and 3:1 for boundaries
+- **Constraints**: no colour literal outside `src/theme/`; no raw padding, margin or gap under `src/app/` and `src/components/`; contrast 4.5:1 for text and 3:1 for boundaries
 - **Scale/Scope**: 38 colour roles per scheme; 11 routes
 
 ## Constitution Check
@@ -49,6 +49,7 @@ Unknowns and their resolution are in [research.md](research.md).
 5. **Special cases.** None: a refusal always goes through `ErrorBanner`, and every state through `StatusMessage`.
 6. **State.** Appearance is `system`, `light` or `dark`; an unknown stored value reads as `system`.
 7. **Environment.** The token source is the published package; its version is pinned in the lockfile.
+8. **Width.** The browser app's phone breakpoint is 40rem. At the same 16-per-rem basis, the theme carries it as `layout.wide`. Below it the content fills the window; at or above it `Screen` centres a column no wider than it (UNDERSTORY-DESIGN-R010).
 
 ## Phase 2: Task approach
 
