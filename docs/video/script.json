@@ -1,0 +1,37 @@
+{
+  "topic": "Understory repository onboarding video",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Understory is the Arbora mobile app."
+    },
+    {
+      "beat": "what",
+      "source": "README.md",
+      "text": "Runs, approvals, chat and activity. Android now, iOS next."
+    },
+    {
+      "beat": "what",
+      "source": "README.md",
+      "text": "Every read and effect goes through the one door."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "The app shares the browser app's design language."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "Start with npm ci, then run the app with Expo."
+    },
+    {
+      "beat": "callback",
+      "source": "README.md",
+      "text": "One door. Every effect. On your phone."
+    }
+  ]
+}
