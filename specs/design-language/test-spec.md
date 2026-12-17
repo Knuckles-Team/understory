@@ -21,6 +21,8 @@ Governing spec: [spec.md](spec.md).
 ## Negative and boundary cases
 
 The rows above cover an unknown stored appearance, denied and errored refusals, and a refusal after an earlier success. The change deletes the generator's negative cases with it: a missing token, an unreadable source, a drifted file. See research.md D-5.
+| T-014 | UNDERSTORY-DESIGN-R011 | Unit | `app.json` and the six PNG headers. | the sizes 1024 and 48; the sources exist; the adaptive colour is the light tile. | `tests/app-icon.test.js` |
+| T-015 | UNDERSTORY-DESIGN-R012 | Config | `mkdocs.yml`, `docs/index.md` and the Pages workflow. | the inherit line, the project key and the shared-theme input. | `tests/app-icon.test.js` |
 
 ## Failure modes
 
@@ -42,3 +44,5 @@ The rows above cover an unknown stored appearance, denied and errored refusals, 
 ## Quality and release proof
 
 `npm run typecheck`, `npm run lint` and `npm test` on the change. The device proof is a screenshot of every route in light and dark, at 1.3 font scale and in landscape.
+| UNDERSTORY-DESIGN-R011 | n/a: fixed files. | n/a: files in the repository. | n/a: build time. | n/a: build time. | n/a: a rerun rewrites the same files. | n/a: no wait. | n/a: public files. | n/a: files only. |
+| UNDERSTORY-DESIGN-R012 | n/a: fixed files. | n/a: files in the repository. | n/a: build time. | n/a: build time. | n/a: a rerun rewrites the same files. | n/a: no wait. | n/a: public files. | n/a: files only. |

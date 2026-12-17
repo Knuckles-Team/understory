@@ -14,3 +14,5 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T010 [US1] UNDERSTORY-DESIGN-R008 Import overstory's token package and delete the generator.
 - [x] T011 [US4] UNDERSTORY-DESIGN-R009 Keep spacing out of the screens and components.
 - [x] T012 [US4] UNDERSTORY-DESIGN-R010 Answer to the window width at phone, 4:3 and widescreen.
+- [ ] T013 [US1] UNDERSTORY-DESIGN-R011 The app icon set carries its own mark.
+- [ ] T014 [US1] UNDERSTORY-DESIGN-R012 The app has a public documentation site.
