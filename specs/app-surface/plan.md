@@ -101,4 +101,3 @@ Remote push. A push notification needs an Arbora subscription that no row serves
 Page requests are decided. The package relays `arbora-ide:<event>` and sets `window.arboraIde` with `review.open`, `platform.update` and `connection.update` (`IDE-PACKAGE-R001.4`).
 
 New dependencies. `expo-sqlite`, `expo-local-authentication` and `expo-sharing` enter `package.json` with the owning change; each sits behind one adapter module.
-
