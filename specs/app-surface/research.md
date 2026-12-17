@@ -66,7 +66,7 @@
 - D-6: The editor bundle is a vendored build artifact with an integrity check, as the city kit is in the other interfaces.
 - D-7: The editor keeps the platform's selection and editing features on phones.
 - D-8: Local notifications from the page `review` event and the `workspace.changeset.list` poll stand in for push until Arbora serves a subscription.
-- D-9: Embed events leave the page as one window event `arbora-ide:event` with a type and a payload, and the app sends `arbora-ide:dispatch` back. The arbora-ide owner must add both names to `IDE-PACKAGE-R001.4`.
+- D-9: Superseded by the package. Events leave the page as `arbora-ide:<event>` and the app sends actions through `window.arboraIde.dispatch`.
 - Keep the editor as an npm dependency. Rejected: the boundaries table lets understory depend only on the Arbora HTTP contract.
 - Load the editor from a remote origin on each start. Rejected: the store rules forbid downloaded code that changes features, and an offline phone could not open it.
 - Store offline edits in web storage. Rejected: a phone web view may evict it.
@@ -91,3 +91,6 @@
 - R-11: R020.7 listed no refusal path for a device with no biometric or passcode, though the matrix cell named one. Closed by: UNDERSTORY-SURFACES-R020.7
 - R-12: The plan listed the boundaries table edit as open, but it is made. Closed by: decided D-6
 - R-13: `review`, `detach` and `dispatch` have no defined path out of or into the embed page. Closed by: decided D-9
+- R-14: The contract and R020.2 resolved plans in the app, but the package returns the `PlanPreview` and raises `confirm`. Closed by: UNDERSTORY-SURFACES-R020.2
+- R-15: Nothing sent `platform.update` or `connection.update`. Closed by: UNDERSTORY-SURFACES-R020.7 (`platform.update`), UNDERSTORY-SURFACES-R020.5 (`connection.update`)
+- R-16: R020.1 platform kind check against the package `phone` kind. Closed by: UNDERSTORY-SURFACES-R020.1

@@ -1,5 +1,6 @@
 # Native IDE embed contract
 
+Provider: arbora-ide IDE-PACKAGE-R001.2
 Provider: arbora-ide IDE-PACKAGE-R001.4
 Provider: arbora-ide IDE-PACKAGE-R001.6
 Provider: arbora ARBORA-OPS-R995.1
@@ -34,13 +35,13 @@ Consumer: understory UNDERSTORY-SURFACES-R020.10
 - The web view and the app exchange JSON messages through `window.ReactNativeWebView.postMessage`. A request holds `{ id, type, ... }` and the reply holds the same `id`.
 - `invoke(op, params)` replies with the Arbora result, or `{ code: "UNAVAILABLE" | "REFUSED" | "TIMEOUT", detail? }`. The detail holds the Arbora code. `dist/source/operations.json` lists every allowed operation.
 - `openChannel(kind, params)` opens one app-held socket per channel. Kinds are `watch`, `terminal`, `lsp`, `dap`, `task`, `collab` and `presence`. Frames relay as messages with their sequence numbers. `resume(fromSeq)` and `close` pass through.
-- The app resolves every `plan_ref` preview and approval before it resolves a write, so the page sees the final result or a refusal. The app resends with `plan_ref` and `execute: true` only after the person confirms. The page raises no confirm event.
+- A write that needs confirmation resolves with a `PlanPreview`. The page raises the `confirm` event. The app calls `preventDefault`, shows a native sheet and sends the action `confirm.result` with `{ id, approved }`. The page resends with `plan_ref` and `execute: true`. The app never sets `execute`.
 - `openChannel` makes the app call `workspace.channel.open`, then open a socket to `/api/v1/workspaces/{id}/channel/{kind}` with the one-use `channel_id` ticket.
 - `shell` holds `keyRow`, `durableStore`, `biometric`, `voice`, `share` and `clipboard`. `filePicker` is absent. A call to an absent capability replies `SHELL_CAPABILITY_ABSENT`, and the page uses its declared fallback.
 - `durableStore` follows the package `ShellBridge`: `get`, `put`, `delete`, `list` and `quota` over byte values. The app keeps them in a native database, never in web storage.
 - `biometric.prompt(reason)` replies with a boolean and nothing else. It falls back to the device passcode.
 - While the device reports no connection, the app rejects every call `UNAVAILABLE`, and the page sets its `connection` state to Offline.
-- The page raises the window event `arbora-ide:event` with `{ type, payload }` for the handle events, among them `review` with `{ workspace, draft, hunks }`. The app answers a review link with the window event `arbora-ide:dispatch` carrying `{ type: "review.open", draft, hunk }`. Both names are requests to `IDE-PACKAGE-R001.4`.
+- The page relays each handle event as a bubbling window event `arbora-ide:<event>` with the payload in `detail`, among them `review` with `{ workspace_id, draft_id, hunk_count }`. The page sets `window.arboraIde = { dispatch, getState }`. The app answers a review link with `dispatch({ type: "review.open", draft, hunk })`. It sends `platform.update` with `{ hardwareKeyboard }` and `connection.update` with `{ online }` the same way (`IDE-PACKAGE-R001.2`, `IDE-PACKAGE-R001.4`).
 - The app lists pending drafts with `workspace.changeset.list` (`ARBORA-OPS-R995.1`) for its local notifications.
 - The app and the page never exchange a token, a header or a cookie.
 

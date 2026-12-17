@@ -92,5 +92,5 @@ Stage S3 of the native IDE program. The Code tab hosts the editor in `react-nati
 Open decisions:
 
 - Remote push. A push notification needs an Arbora subscription that no row serves. Row `UNDERSTORY-SURFACES-R020.6` therefore posts local notifications while the app runs. They come from the page `review` event and from a poll of `workspace.changeset.list`. A push subscription is a request to Arbora.
-- Page requests. The window events `arbora-ide:event` (handle events `review` and the rest) and `arbora-ide:dispatch` (with `review.open`) are not yet in `IDE-PACKAGE-R001.4`. The arbora-ide owner adds them, or `UNDERSTORY-SURFACES-R020.6` changes.
+- Page requests are decided. The package relays `arbora-ide:<event>` and sets `window.arboraIde` with `review.open`, `platform.update` and `connection.update` (`IDE-PACKAGE-R001.4`).
 - New dependencies. `expo-sqlite`, `expo-local-authentication` and `expo-sharing` enter `package.json` with the owning change; each sits behind one adapter module.
