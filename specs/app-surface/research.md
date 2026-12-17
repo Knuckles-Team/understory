@@ -10,6 +10,11 @@
 - Contract: `contracts/approvals.md:1`.
 - Existing row: UNDERSTORY-DOOR-R001 is the call path for every screen.
 - Cross-repo row: ARBORA-OPS-R918.3 serves `approvals.decide`.
+- IDE entry: the tab list is `src/app/(tabs)/_layout.tsx:7`; the web view precedent is `src/app/(tabs)/city.tsx:16` and `checkSurfaceUrl` at `src/lib/settings.ts:71`.
+- IDE call path: the door client `invoke` at `src/lib/arbora/client.ts:84` and the token store at `src/lib/auth/tokens.ts:102` serve `UNDERSTORY-SURFACES-R020.2`.
+- IDE notifications: `notify` at `src/lib/notify.ts:49` serves `UNDERSTORY-SURFACES-R020.6`.
+- IDE contract: `contracts/ide-embed.md:1`, naming `IDE-PACKAGE-R001.4` and the other provider rows. `git grep -n 'UNDERSTORY-SURFACES-R020'` over all local and remote branches found no use before this change; R012 to R015 belong to another branch.
+- IDE state: the app keeps no editor state of its own; the offline lifecycle belongs to `IDE-EDITOR-R006`.
 
 ## Assumptions
 
@@ -17,6 +22,10 @@
 - A-2: Push delivery needs a served subscription. Status: decided D-2. Decision: the app posts local notifications only while it runs.
 - A-3: Operation results have no published client type. Status: decided D-3. Decision: the wrappers read results tolerantly and the raw value stays visible.
 - A-4: The elevation operations are typed in the arbora schema. Status: resolved-by-fact ARBORA-IDENTITY-R001.1. Decision: the app sends the documented params.
+- A-5: Web storage on a phone web view may be evicted. Status: decided D-4. Decision: the shell supplies a native database, and the page never relies on web storage for offline edits. To verify against the platform documentation before delivery.
+- A-6: The store rules forbid downloaded code that changes features and thin clients for cloud apps. Status: decided D-5. Decision: `UNDERSTORY-SURFACES-R020.8` bundles all code and requires on-device functions. To verify against the current guidelines before the first submission.
+- A-7: The ecosystem boundaries table allows only the Arbora HTTP contract for understory. Status: decided D-6. Decision: the editor is a vendored build artifact, not a dependency; the orchestrator amends the table text.
+- A-8: A phone web view can run the bundled editor with platform editing features. Status: decided D-7. Decision: the editor core uses native selection and editing on phones; the device journey of `UNDERSTORY-SURFACES-R020.10` proves it.
 
 ## Gap sweep
 
@@ -33,9 +42,13 @@
 ## Contradictions
 
 - same-repo: none found against the rows of this repository
-- cross-repo-index: none found against ARBORA-OPS-R918.3 and ARBORA-IDENTITY-R001.1
+- cross-repo-index: none found against ARBORA-OPS-R918.3 and ARBORA-IDENTITY-R001.1; the IDE rows are named in `contracts/ide-embed.md`
 - constitution: C-1 Activity turned a refused read into an empty list, against `R-II`. Resolution: resolved UNDERSTORY-SURFACES-R007
 - ecosystem-boundaries: C-2 hosted surfaces accept any origin, which lets a page load data outside the door. Resolution: resolved UNDERSTORY-SURFACES-R010
+- C-3: `UNDERSTORY-SURFACES-R001` said five tabs, and the Code tab makes six. Resolution: resolved UNDERSTORY-SURFACES-R001
+- C-4: `UNDERSTORY-SURFACES-R010` read as a rule for every web view, and the bundled editor loads local files. Resolution: resolved UNDERSTORY-SURFACES-R010
+- C-5: The boundaries table lists the Arbora HTTP contract as the only dependency, and the editor bundle is an artifact from another repository. Resolution: decided D-6.
+- C-6: A review push notification needs a subscription that no Arbora row serves, against D-2. Resolution: decided D-8.
 
 ## Alternatives
 
@@ -48,6 +61,16 @@
 - D-1: The arbora event-loop defect is an external blocker; the app fails closed.
 - D-2: Local notifications only until arbora serves a push subscription.
 - D-3: Tolerant result reading until arbora publishes typed results.
+- D-4: The durable store is a native database in the private directory, excluded from backup.
+- D-5: All editor code is bundled; the app enables no code update and runs no extension code.
+- D-6: The editor bundle is a vendored build artifact with an integrity check, as the city kit is in the other interfaces.
+- D-7: The editor keeps the platform's selection and editing features on phones.
+- D-8: Local notifications from the page `review` event stand in for push until Arbora serves a subscription.
+- Keep the editor as an npm dependency. Rejected: the boundaries table lets understory depend only on the Arbora HTTP contract.
+- Load the editor from a remote origin on each start. Rejected: the store rules forbid downloaded code that changes features, and an offline phone could not open it.
+- Store offline edits in web storage. Rejected: a phone web view may evict it.
+- Pass a token to the page so it opens its own sockets. Rejected: a page script could leak it; the app holds every credential.
+- Use a thin web view of a hosted workbench. Rejected: the store rules call a thin client for a cloud app inappropriate.
 
 ## Review
 
@@ -55,3 +78,4 @@
 - Reviewer: an independent review agent, 2026-12-10
 - R-1 Decline calls `access.elevation.revoke`; the row did not say so. Closed by: UNDERSTORY-SURFACES-R004
 - R-2 The approvals queue also needs `approvals.list`, served under another arbora row. Closed by: UNDERSTORY-SURFACES-R011
+- Rows R020 to R020.10: Author: spec-ide author agent (understory); the cross-review phase fills the reviewer.

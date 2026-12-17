@@ -1,6 +1,6 @@
 # UNDERSTORY-SURFACES — Navigation and screens
 
-Owner: understory. Cross-repo IDs: ARBORA-OPS-R918.1, ARBORA-OPS-R918.3.
+Owner: understory. Cross-repo IDs: ARBORA-OPS-R918.1, ARBORA-OPS-R918.3, IDE-PACKAGE-R001.4, IDE-EDITOR-R005.2, IDE-EDITOR-R006.1.
 Public provenance: this repository's history; every required detail is below.
 
 ## Delivery mapping
@@ -50,6 +50,16 @@ A person opens the city, decision evidence and markets pages, checks the connect
 1. **Given** a saved city URL, **When** the City tab opens, **Then** the web view loads it.
 2. **Given** a reachable door, **When** the person tests the connection, **Then** the registry digest shows.
 
+### User Story 5 - Edit and review code on the phone (Priority: P2)
+
+A person edits a file, goes offline, reconnects and merges. The person reviews an agent's draft changeset from a notification.
+
+**Acceptance Scenarios**:
+
+1. **Given** the Code tab, **When** it opens, **Then** the bundled editor loads and the page holds no token.
+2. **Given** queued offline edits, **When** the device reconnects, **Then** disjoint hunks merge and an overlap opens the conflict sheet.
+3. **Given** a review notification, **When** the person taps it, **Then** the named hunk opens in the review view.
+
 ### Edge Cases
 
 - The door refuses a graph-backed read: the screen shows the code and request id; Activity records no baseline.
@@ -59,18 +69,20 @@ A person opens the city, decision evidence and markets pages, checks the connect
 
 ## Requirements
 
-- **FR-001**: The app must offer five tabs and three stacked routes. Rows: `UNDERSTORY-SURFACES-R001`.
+- **FR-001**: The app must offer six tabs and three stacked routes. Rows: `UNDERSTORY-SURFACES-R001`.
 - **FR-002**: Runs and task detail must list, start, follow and cancel owned tasks. Rows: `UNDERSTORY-SURFACES-R002`, `UNDERSTORY-SURFACES-R003`.
 - **FR-003**: Approvals must decide elevations against the digest shown. Rows: `UNDERSTORY-SURFACES-R004`, `UNDERSTORY-SURFACES-R005`.
 - **FR-004**: Chat and Activity must reflect served task and elevation state only. Rows: `UNDERSTORY-SURFACES-R006`, `UNDERSTORY-SURFACES-R007`.
 - **FR-005**: Hosted surfaces and settings must work through the door. Rows: `UNDERSTORY-SURFACES-R008`, `UNDERSTORY-SURFACES-R009`, `UNDERSTORY-SURFACES-R010`.
 - **FR-006**: Approvals must also decide pending approval items. Rows: `UNDERSTORY-SURFACES-R011`.
+- **FR-007**: The Code tab must host the bundled editor, keep credentials out of the web view, work offline, and meet the store rules. Rows: `UNDERSTORY-SURFACES-R020`, `UNDERSTORY-SURFACES-R020.1` to `UNDERSTORY-SURFACES-R020.10`.
 
 ## Success Criteria
 
 - **SC-001**: An approval sends the same digest the confirmation showed in 100% of tested cases. Rows: `UNDERSTORY-SURFACES-R004`.
 - **SC-002**: A refused Activity read leaves the stored baseline unchanged. Rows: `UNDERSTORY-SURFACES-R007`.
 - **SC-003**: A surface URL off the door's origin never loads. Rows: `UNDERSTORY-SURFACES-R010`.
+- **SC-004**: The web view of the Code tab never holds a token and loads only bundled files. Rows: `UNDERSTORY-SURFACES-R020.1`, `UNDERSTORY-SURFACES-R020.2`, `UNDERSTORY-SURFACES-R020.8`.
 
 ## Assumptions
 
@@ -87,7 +99,7 @@ The repository had no `specs/` tree. The overstory `OVERSTORY-APPS` spec owns th
 
 ## Scope and interfaces
 
-Owned: the routes, the screens and the local notifications. Consumed: arbora's task, run, elevation and approval operations. Non-goals: push delivery, an activity stream and typed results, each requested as an arbora row; see research.md.
+Owned: the routes, the screens, the local notifications, the Code tab host and its native shell capabilities. Consumed: arbora's task, run, elevation, approval and workspace operations, and the bundled editor package. Non-goals: push delivery, an activity stream and typed results, each requested as an arbora row; see research.md.
 
 ## Traceability
 
@@ -99,3 +111,4 @@ Owned: the routes, the screens and the local notifications. Consumed: arbora's t
 | FR-004 | `UNDERSTORY-SURFACES-R006`, `UNDERSTORY-SURFACES-R007` | plan.md Phase 1. | T-006, T-007 | |
 | FR-005 | `UNDERSTORY-SURFACES-R008` to `UNDERSTORY-SURFACES-R010` | plan.md Phase 1. | T-008 to T-010. | |
 | FR-006 | `UNDERSTORY-SURFACES-R011` | contracts/approvals.md. | T-011 | |
+| FR-007 | `UNDERSTORY-SURFACES-R020` to `UNDERSTORY-SURFACES-R020.10` | contracts/ide-embed.md. | Row test entries in test-spec.md. | |
