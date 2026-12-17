@@ -17,12 +17,12 @@ Governing spec: [spec.md](spec.md).
 | T-011 | UNDERSTORY-DESIGN-R007 | Component | the tab label at large system text. | one line; it shrinks to fit instead of truncating. | `tests/design-ui.test.tsx` |
 | T-012 | UNDERSTORY-DESIGN-R009 | Source scan | every file under `src/app/` and `src/components/`. | no raw padding, margin or gap value. | `tests/design-tokens.test.js` |
 | T-013 | UNDERSTORY-DESIGN-R010 | Component | the window at 360x800, 1024x768 and 2560x1440. | the phone fills; the two wide sizes centre a column of 640. | `tests/design-layout.test.tsx` |
+| T-014 | UNDERSTORY-DESIGN-R011 | Unit | `app.json` and the six PNG headers. | the sizes 1024 and 48; the sources exist; the adaptive colour is the light tile. | `tests/app-icon.test.js` |
+| T-015 | UNDERSTORY-DESIGN-R012 | Config | `mkdocs.yml`, `docs/index.md` and the Pages workflow. | the inherit line, the project key and the shared-theme input. | `tests/app-icon.test.js` |
 
 ## Negative and boundary cases
 
 The rows above cover an unknown stored appearance, denied and errored refusals, and a refusal after an earlier success. The change deletes the generator's negative cases with it: a missing token, an unreadable source, a drifted file. See research.md D-5.
-| T-014 | UNDERSTORY-DESIGN-R011 | Unit | `app.json` and the six PNG headers. | the sizes 1024 and 48; the sources exist; the adaptive colour is the light tile. | `tests/app-icon.test.js` |
-| T-015 | UNDERSTORY-DESIGN-R012 | Config | `mkdocs.yml`, `docs/index.md` and the Pages workflow. | the inherit line, the project key and the shared-theme input. | `tests/app-icon.test.js` |
 
 ## Failure modes
 
@@ -40,9 +40,9 @@ The rows above cover an unknown stored appearance, denied and errored refusals, 
 | UNDERSTORY-DESIGN-R008 | UNDERSTORY-DESIGN-R008 | UNDERSTORY-DESIGN-R008 | n/a: build time. | n/a: build time. | n/a: build time. | n/a: no wait. | n/a: no access. | UNDERSTORY-DESIGN-R008 |
 | UNDERSTORY-DESIGN-R009 | n/a: source scan. | n/a: source scan. | n/a: source scan. | n/a: source scan. | n/a: source scan. | n/a: no wait. | n/a: no access. | n/a: no stored state. |
 | UNDERSTORY-DESIGN-R010 | n/a: fixed scales. | UNDERSTORY-DESIGN-R010 | n/a: render only. | n/a: render only. | n/a: render only. | n/a: no wait. | n/a: no access. | n/a: no stored state. |
+| UNDERSTORY-DESIGN-R011 | n/a: fixed files. | n/a: files in the repository. | n/a: build time. | n/a: build time. | n/a: a rerun rewrites the same files. | n/a: no wait. | n/a: public files. | n/a: files only. |
+| UNDERSTORY-DESIGN-R012 | n/a: fixed files. | n/a: files in the repository. | n/a: build time. | n/a: build time. | n/a: a rerun rewrites the same files. | n/a: no wait. | n/a: public files. | n/a: files only. |
 
 ## Quality and release proof
 
 `npm run typecheck`, `npm run lint` and `npm test` on the change. The device proof is a screenshot of every route in light and dark, at 1.3 font scale and in landscape.
-| UNDERSTORY-DESIGN-R011 | n/a: fixed files. | n/a: files in the repository. | n/a: build time. | n/a: build time. | n/a: a rerun rewrites the same files. | n/a: no wait. | n/a: public files. | n/a: files only. |
-| UNDERSTORY-DESIGN-R012 | n/a: fixed files. | n/a: files in the repository. | n/a: build time. | n/a: build time. | n/a: a rerun rewrites the same files. | n/a: no wait. | n/a: public files. | n/a: files only. |
