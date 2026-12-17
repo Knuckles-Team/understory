@@ -3,7 +3,7 @@
 Provider: arbora-ide IDE-PACKAGE-R001.2
 Provider: arbora-ide IDE-PACKAGE-R001.4
 Provider: arbora-ide IDE-PACKAGE-R001.6
-Provider: arbora ARBORA-OPS-R995.1
+Provider: arbora ARBORA-OPS-R996.1
 Provider: arbora-ide IDE-PACKAGE-R002.1
 Provider: arbora-ide IDE-PACKAGE-R002.2
 Provider: arbora-ide IDE-PACKAGE-R002.4
@@ -46,7 +46,7 @@ Consumer: understory UNDERSTORY-SURFACES-R020.10
 - `biometric.prompt(reason)` replies with a boolean and nothing else. It falls back to the device passcode.
 - While the device reports no connection, the app rejects every call `UNAVAILABLE`, and the page sets its `connection` state to Offline.
 - The page relays each handle event as a bubbling window event `arbora-ide:<event>` with the payload in `detail`, among them `review` with `{ workspace_id, draft_id, hunk_count }`. The page sets `window.arboraIde = { dispatch, getState }`. The app answers a review link with `dispatch({ type: "review.open", draft, hunk })`. It sends `platform.update` with `{ hardwareKeyboard }` and `connection.update` with `{ online }` the same way (`IDE-PACKAGE-R001.2`, `IDE-PACKAGE-R001.4`).
-- The app lists pending drafts with `workspace.changeset.list` (`ARBORA-OPS-R995.1`) for its local notifications.
+- The app lists pending drafts with `workspace.changeset.list` (`ARBORA-OPS-R996.1`) for its local notifications.
 - The app and the page never exchange a token, a header or a cookie.
 
 ## Refusal codes
