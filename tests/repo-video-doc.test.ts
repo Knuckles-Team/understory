@@ -90,10 +90,14 @@ describe('the onboarding video source', () => {
     expect(record.digest).toBe(canonicalDigest())
   })
 
-  test('the_readme_links_the_video_by_release_asset_url', () => {
+  test('the_readme_video_block_never_links_an_unpublished_video', () => {
     const text = read('README.md')
-    expect(text).toContain('github.com/Knuckles-Team/understory/releases/download/video-')
-    expect(text).toContain('final.mp4')
-    expect(text).toContain('poster.png')
+    expect(text).toContain('<!-- video:start -->')
+    expect(text).toContain('<!-- video:end -->')
+    const block = text.split('<!-- video:start -->')[1].split('<!-- video:end -->')[0]
+    const record = JSON.parse(read('docs/video/digest.json'))
+    if (block.trim()) {
+      expect(block).toContain(`releases/download/${record.release_tag}/final.mp4`)
+    }
   })
 })
