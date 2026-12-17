@@ -10,7 +10,7 @@ function pngSize(file) {
 }
 
 describe('app icon and documentation site', () => {
-  // spec: UNDERSTORY-DESIGN-R009
+  // spec: UNDERSTORY-DESIGN-R011
   test('the icon set has the sizes the stores need and the sources exist', () => {
     for (const file of [
       'assets/icon.png',
@@ -30,7 +30,7 @@ describe('app icon and documentation site', () => {
     expect(app.icon).toBe('./assets/icon.png');
   });
 
-  // spec: UNDERSTORY-DESIGN-R010
+  // spec: UNDERSTORY-DESIGN-R012
   test('the documentation site is configured for the shared shell', () => {
     const config = fs.readFileSync(path.join(root, 'mkdocs.yml'), 'utf8');
     expect(config).toContain('INHERIT: .pipeline-theme/templates/mkdocs-theme/base.mkdocs.yml');
