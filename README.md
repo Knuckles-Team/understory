@@ -1,7 +1,7 @@
 # Understory
 
 <p align="center">
-  <img src="assets/icon.png" alt="Understory icon" width="128" />
+  <img src="assets/source/understory-mark.svg" alt="Understory icon" width="128" />
 </p>
 
 <p align="center">
@@ -50,6 +50,7 @@ the activity baseline on the device. It computes no decision.
 
 ## Documentation
 
+- [Site](https://knuckles-team.github.io/understory/): what the app does, in plain words.
 - [Specifications](specs/README.md): the requirements, plans, tasks and bound tests of this repository.
 - [Constitution](.specify/memory/constitution.md): the rules this repository adds to the organization constitution.
 - [Ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md): which repository owns what.
