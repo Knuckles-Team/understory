@@ -14,6 +14,8 @@ Governing spec: [spec.md](spec.md).
 | T-008 | UNDERSTORY-DESIGN-R006 | Source scan | every file under `src/`. | no colour literal outside `src/theme/`. | `tests/design-tokens.test.js` |
 | T-009 | UNDERSTORY-DESIGN-R007 | Config | `app.json`. | the font plugin with four weights and the icon font; default orientation; automatic appearance. | `tests/design-tokens.test.js` |
 | T-010 | UNDERSTORY-DESIGN-R008 | Unit | the published package. | the theme reads it. | planned in `tests/design-theme.test.tsx` |
+| T-011 | UNDERSTORY-DESIGN-R009 | Unit | `app.json` and the six PNG headers. | the sizes 1024 and 48; the sources exist; the adaptive colour is the light tile. | `tests/app-icon.test.js` |
+| T-012 | UNDERSTORY-DESIGN-R010 | Config | `mkdocs.yml`, `docs/index.md` and the Pages workflow. | the inherit line, the project key and the shared-theme input. | `tests/app-icon.test.js` |
 
 ## Negative and boundary cases
 
@@ -33,6 +35,8 @@ The rows above cover a missing token, an unreadable source and a drifted file. T
 | UNDERSTORY-DESIGN-R006 | UNDERSTORY-DESIGN-R006 | n/a: source scan. | n/a: source scan. | n/a: source scan. | n/a: source scan. | n/a: no wait. | n/a: no access. | n/a: no stored state. |
 | UNDERSTORY-DESIGN-R007 | UNDERSTORY-DESIGN-R007 | UNDERSTORY-DESIGN-R007 | n/a: build time. | n/a: build time. | n/a: build time. | n/a: no wait. | n/a: no access. | UNDERSTORY-DESIGN-R007 |
 | UNDERSTORY-DESIGN-R008 | UNDERSTORY-DESIGN-R008 | UNDERSTORY-DESIGN-R008 | n/a: build time. | n/a: build time. | n/a: build time. | n/a: no wait. | n/a: no access. | UNDERSTORY-DESIGN-R008 |
+| UNDERSTORY-DESIGN-R009 | n/a: fixed files. | n/a: files in the repository. | n/a: build time. | n/a: build time. | n/a: a rerun rewrites the same files. | n/a: no wait. | n/a: public files. | n/a: files only. |
+| UNDERSTORY-DESIGN-R010 | n/a: fixed files. | n/a: files in the repository. | n/a: build time. | n/a: build time. | n/a: a rerun rewrites the same files. | n/a: no wait. | n/a: public files. | n/a: files only. |
 
 ## Quality and release proof
 

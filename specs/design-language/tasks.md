@@ -12,3 +12,5 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T008 [US1] UNDERSTORY-DESIGN-R006 Move every route onto the theme and give the tabs line icons.
 - [x] T009 [US2] UNDERSTORY-DESIGN-R007 Embed the typeface and follow rotation and appearance.
 - [ ] T010 [US1] UNDERSTORY-DESIGN-R008 Import overstory's token package and delete the generator.
+- [ ] T011 [US1] UNDERSTORY-DESIGN-R009 The app icon set carries its own mark.
+- [ ] T012 [US1] UNDERSTORY-DESIGN-R010 The app has a public documentation site.
