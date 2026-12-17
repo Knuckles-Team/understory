@@ -2,6 +2,7 @@
 
 Provider: arbora-ide IDE-PACKAGE-R001.4
 Provider: arbora-ide IDE-PACKAGE-R001.6
+Provider: arbora ARBORA-OPS-R995.1
 Provider: arbora-ide IDE-PACKAGE-R002.1
 Provider: arbora-ide IDE-PACKAGE-R002.2
 Provider: arbora-ide IDE-PACKAGE-R002.4
@@ -28,23 +29,27 @@ Consumer: understory UNDERSTORY-SURFACES-R020.10
 
 ## Wire shape
 
-- The build vendors the embed. `ide.lock.json` pins the package version and its integrity value. The script fetches the release tarball from the public package index and unpacks `dist/embed` into `assets/ide/`. The package is never an npm dependency of the app.
-- The page `dist/embed/index.html` reads `window.arboraIdeHost = { transport, shell, platform, bundleVersion }`. The app sets `platform` to `mobile`. The page waits 2000 ms for the `arbora-ide:host` event, then shows the labelled demo workspace.
+- The build vendors the embed. `ide.lock.json` pins the package version and its integrity value. The script fetches the release tarball from the public package index and checks its integrity value. It unpacks `dist/embed` and `dist/source/operations.json` into `assets/ide/` and runs `arbora-ide-embed --out assets/ide/embed`, which checks every file against the digest file. The package is never an npm dependency of the app.
+- The page `dist/embed/index.html` reads `window.arboraIdeHost = { transport, shell, platform, bundleVersion }`. The app sets `platform` to `{ kind: "phone", os, hardwareKeyboard, allowedOrigins }`. `allowedOrigins` holds the origin of the bundled files. The page waits 2000 ms for the `arbora-ide:host` event, then shows the labelled demo workspace.
 - The web view and the app exchange JSON messages through `window.ReactNativeWebView.postMessage`. A request holds `{ id, type, ... }` and the reply holds the same `id`.
 - `invoke(op, params)` replies with the Arbora result, or `{ code: "UNAVAILABLE" | "REFUSED" | "TIMEOUT", detail? }`. The detail holds the Arbora code. `dist/source/operations.json` lists every allowed operation.
 - `openChannel(kind, params)` opens one app-held socket per channel. Kinds are `watch`, `terminal`, `lsp`, `dap`, `task`, `collab` and `presence`. Frames relay as messages with their sequence numbers. `resume(fromSeq)` and `close` pass through.
-- A write returns `{ plan_ref, summary, expires_at }` first. The page raises `arbora-ide:confirm`, and the app resends with `plan_ref` and `execute: true` after the person confirms.
+- The app resolves every `plan_ref` preview and approval before it resolves a write, so the page sees the final result or a refusal. The app resends with `plan_ref` and `execute: true` only after the person confirms. The page raises no confirm event.
+- `openChannel` makes the app call `workspace.channel.open`, then open a socket to `/api/v1/workspaces/{id}/channel/{kind}` with the one-use `channel_id` ticket.
 - `shell` holds `keyRow`, `durableStore`, `biometric`, `voice`, `share` and `clipboard`. `filePicker` is absent. A call to an absent capability replies `SHELL_CAPABILITY_ABSENT`, and the page uses its declared fallback.
-- `durableStore.get`, `put` and `delete` take a key under a workspace id and return JSON. The app keeps the values in a native database, never in web storage.
-- `biometric.confirm(reason)` replies `{ confirmed: boolean }` and nothing else.
-- The page raises the `connection` state `online` or `offline` from the app's connectivity events. The page raises `review` with `{ workspace, draft, hunks }`. The app answers a review link with `dispatch({ type: "review.open", draft, hunk })`.
+- `durableStore` follows the package `ShellBridge`: `get`, `put`, `delete`, `list` and `quota` over byte values. The app keeps them in a native database, never in web storage.
+- `biometric.prompt(reason)` replies with a boolean and nothing else. It falls back to the device passcode.
+- While the device reports no connection, the app rejects every call `UNAVAILABLE`, and the page sets its `connection` state to Offline.
+- The page raises the window event `arbora-ide:event` with `{ type, payload }` for the handle events, among them `review` with `{ workspace, draft, hunks }`. The app answers a review link with the window event `arbora-ide:dispatch` carrying `{ type: "review.open", draft, hunk }`. Both names are requests to `IDE-PACKAGE-R001.4`.
+- The app lists pending drafts with `workspace.changeset.list` (`ARBORA-OPS-R995.1`) for its local notifications.
 - The app and the page never exchange a token, a header or a cookie.
 
 ## Refusal codes
 
 - `REFUSED`: the operation is not listed, or Arbora refused it. The detail holds the Arbora code.
 - `UNAVAILABLE`: the door is not reachable or the app has no session.
-- `TIMEOUT`: the door gave no answer in time.
+- `TIMEOUT`: the door gave no answer within 5 s.
+- `HOST_CONTRACT_UNSUPPORTED`: the major of `bundleVersion` differs from the package major. The page shows the worded state.
 - `SHELL_CAPABILITY_ABSENT`: the device lacks the capability, or the person denied its permission.
 - `HOST_ORIGIN_REFUSED`: a navigation left the bundle, or the page loaded from an origin the app did not declare.
 - `OFFLINE_CONFLICT`: queued edits overlap the new base. The app shows its conflict sheet.

@@ -82,7 +82,7 @@ none
 
 Stage S3 of the native IDE program. The Code tab hosts the editor in `react-native-webview`. The app is the shell: it holds the credentials, the durable store, the key row, the biometric check and the notifications. The page is a bundled build artifact.
 
-- Dependency rule. The ecosystem boundaries table lets understory depend only on the Arbora served-operation HTTP contract. The editor is therefore a vendored build artifact fetched at build with an integrity check, never an npm dependency in `package.json`.
+- Dependency rule. The ecosystem boundaries table lets understory depend only on the Arbora served-operation HTTP contract. The editor is therefore a vendored build artifact fetched at build with an integrity check and a digest check, never an npm dependency in `package.json`. The boundaries table states the same rule.
 - A phone is never a location. Every workspace runs at a workspace host, and the phone is only a client.
 - Web storage on a phone web view may be evicted. The shell supplies a durable native database, and the editor queues offline edits there.
 - Store rules. The app downloads and runs no code that changes features, and a thin client for a cloud app is not appropriate. Row `UNDERSTORY-SURFACES-R020.8` bundles all code and lists the on-device functions.
@@ -91,7 +91,6 @@ Stage S3 of the native IDE program. The Code tab hosts the editor in `react-nati
 
 Open decisions:
 
-- Boundaries table. The text of the ecosystem boundaries table must be amended to allow vendored embed artifacts for understory. The orchestrator edits that table. Until then the dependency column reads as the Arbora contract only, and this spec relies on the artifact not being a dependency.
-- Remote push. A push notification needs an Arbora subscription that no row serves. Row `UNDERSTORY-SURFACES-R020.6` therefore posts local notifications from the page `review` event while the app runs. A served list of pending drafts and a push subscription are requests to Arbora.
-- Page requests. `review.open` and the `review` event are not yet in the `IDE-EDITOR` rows. The arbora-ide owner adds them, or `UNDERSTORY-SURFACES-R020.6` changes.
+- Remote push. A push notification needs an Arbora subscription that no row serves. Row `UNDERSTORY-SURFACES-R020.6` therefore posts local notifications while the app runs. They come from the page `review` event and from a poll of `workspace.changeset.list`. A push subscription is a request to Arbora.
+- Page requests. The window events `arbora-ide:event` (handle events `review` and the rest) and `arbora-ide:dispatch` (with `review.open`) are not yet in `IDE-PACKAGE-R001.4`. The arbora-ide owner adds them, or `UNDERSTORY-SURFACES-R020.6` changes.
 - New dependencies. `expo-sqlite`, `expo-local-authentication` and `expo-sharing` enter `package.json` with the owning change; each sits behind one adapter module.

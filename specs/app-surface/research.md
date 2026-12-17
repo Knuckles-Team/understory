@@ -65,7 +65,8 @@
 - D-5: All editor code is bundled; the app enables no code update and runs no extension code.
 - D-6: The editor bundle is a vendored build artifact with an integrity check, as the city kit is in the other interfaces.
 - D-7: The editor keeps the platform's selection and editing features on phones.
-- D-8: Local notifications from the page `review` event stand in for push until Arbora serves a subscription.
+- D-8: Local notifications from the page `review` event and the `workspace.changeset.list` poll stand in for push until Arbora serves a subscription.
+- D-9: Embed events leave the page as one window event `arbora-ide:event` with a type and a payload, and the app sends `arbora-ide:dispatch` back. The arbora-ide owner must add both names to `IDE-PACKAGE-R001.4`.
 - Keep the editor as an npm dependency. Rejected: the boundaries table lets understory depend only on the Arbora HTTP contract.
 - Load the editor from a remote origin on each start. Rejected: the store rules forbid downloaded code that changes features, and an offline phone could not open it.
 - Store offline edits in web storage. Rejected: a phone web view may evict it.
@@ -78,4 +79,15 @@
 - Reviewer: an independent review agent, 2026-12-10
 - R-1 Decline calls `access.elevation.revoke`; the row did not say so. Closed by: UNDERSTORY-SURFACES-R004
 - R-2 The approvals queue also needs `approvals.list`, served under another arbora row. Closed by: UNDERSTORY-SURFACES-R011
-- Rows R020 to R020.10: Author: spec-ide author agent (understory); the cross-review phase fills the reviewer.
+- Rows R020 to R020.10: Author: spec-ide author agent (understory). Reviewer: reviewer-understory-ide.
+- R-3: R020.1 and the contract set `platform` to `mobile`, but the package type has `kind` `phone` and an object shape. Closed by: UNDERSTORY-SURFACES-R020.1
+- R-4: The contract made the page raise `arbora-ide:confirm`, but the package contract says the host resolves every plan before the page sees a result. Closed by: UNDERSTORY-SURFACES-R020.2
+- R-5: The contract described `durableStore` and `biometric.confirm` with other shapes than the package `ShellBridge`. Closed by: UNDERSTORY-SURFACES-R020.3
+- R-6: R020.2 skipped the `workspace.channel.open` ticket and the route `/api/v1/workspaces/{id}/channel/{kind}`, and named a 25 s limit against the 5 s transport limit. Closed by: UNDERSTORY-SURFACES-R020.2
+- R-7: R020.1 checked the tarball integrity only, but the boundaries rule needs a digest check, and the operation list was not unpacked. Closed by: UNDERSTORY-SURFACES-R020.1
+- R-8: R020.5 had the app push a `connection` state to the page, but `connection` is a page event and no host input exists. Closed by: UNDERSTORY-SURFACES-R020.5
+- R-9: R020.6 relied on a page event that fires only while the editor is open and ignored `workspace.changeset.list`. Closed by: UNDERSTORY-SURFACES-R020.6
+- R-10: R001 changed to six tabs, but task T001 stayed done and the existing test still says five tabs. Closed by: UNDERSTORY-SURFACES-R001
+- R-11: R020.7 listed no refusal path for a device with no biometric or passcode, though the matrix cell named one. Closed by: UNDERSTORY-SURFACES-R020.7
+- R-12: The plan listed the boundaries table edit as open, but it is made. Closed by: decided D-6
+- R-13: `review`, `detach` and `dispatch` have no defined path out of or into the embed page. Closed by: decided D-9
