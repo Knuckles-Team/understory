@@ -8,6 +8,7 @@ Provider: arbora-ide IDE-PACKAGE-R002.1
 Provider: arbora-ide IDE-PACKAGE-R002.2
 Provider: arbora-ide IDE-PACKAGE-R002.4
 Provider: arbora-ide IDE-PACKAGE-R003.3
+
 Provider: arbora-ide IDE-PACKAGE-R003.4
 Provider: arbora-ide IDE-EDITOR-R003.1
 Provider: arbora-ide IDE-EDITOR-R005.1
@@ -16,8 +17,10 @@ Provider: arbora-ide IDE-EDITOR-R005.3
 Provider: arbora-ide IDE-EDITOR-R005.5
 Provider: arbora-ide IDE-EDITOR-R006.1
 Provider: arbora-ide IDE-EDITOR-R006.2
+
 Provider: arbora-ide IDE-EDITOR-R007.1
 Provider: arbora-ide IDE-PROOF-R001.6
+
 Consumer: understory UNDERSTORY-SURFACES-R020.1
 Consumer: understory UNDERSTORY-SURFACES-R020.2
 Consumer: understory UNDERSTORY-SURFACES-R020.3
@@ -26,6 +29,7 @@ Consumer: understory UNDERSTORY-SURFACES-R020.5
 Consumer: understory UNDERSTORY-SURFACES-R020.6
 Consumer: understory UNDERSTORY-SURFACES-R020.7
 Consumer: understory UNDERSTORY-SURFACES-R020.9
+
 Consumer: understory UNDERSTORY-SURFACES-R020.10
 
 ## Wire shape

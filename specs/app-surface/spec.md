@@ -75,7 +75,7 @@ A person edits a file, goes offline, reconnects and merges. The person reviews a
 - **FR-004**: Chat and Activity must reflect served task and elevation state only. Rows: `UNDERSTORY-SURFACES-R006`, `UNDERSTORY-SURFACES-R007`.
 - **FR-005**: Hosted surfaces and settings must work through the door. Rows: `UNDERSTORY-SURFACES-R008`, `UNDERSTORY-SURFACES-R009`, `UNDERSTORY-SURFACES-R010`.
 - **FR-006**: Approvals must also decide pending approval items. Rows: `UNDERSTORY-SURFACES-R011`.
-- **FR-007**: The Code tab must host the bundled editor, keep credentials out of the web view, work offline, and meet the store rules. Rows: `UNDERSTORY-SURFACES-R020`, `UNDERSTORY-SURFACES-R020.1` to `UNDERSTORY-SURFACES-R020.10`.
+- **FR-007**: The Code tab must host the bundled editor and keep credentials out of the web view. It must work offline and meet the store rules. Rows: `UNDERSTORY-SURFACES-R020`, `UNDERSTORY-SURFACES-R020.1` to `UNDERSTORY-SURFACES-R020.10`.
 
 ## Success Criteria
 

@@ -22,8 +22,8 @@
 - A-2: Push delivery needs a served subscription. Status: decided D-2. Decision: the app posts local notifications only while it runs.
 - A-3: Operation results have no published client type. Status: decided D-3. Decision: the wrappers read results tolerantly and the raw value stays visible.
 - A-4: The elevation operations are typed in the arbora schema. Status: resolved-by-fact ARBORA-IDENTITY-R001.1. Decision: the app sends the documented params.
-- A-5: Web storage on a phone web view may be evicted. Status: decided D-4. Decision: the shell supplies a native database, and the page never relies on web storage for offline edits. To verify against the platform documentation before delivery.
-- A-6: The store rules forbid downloaded code that changes features and thin clients for cloud apps. Status: decided D-5. Decision: `UNDERSTORY-SURFACES-R020.8` bundles all code and requires on-device functions. To verify against the current guidelines before the first submission.
+- A-5: Web storage on a phone web view may be evicted. Status: decided D-4. Decision: the shell supplies a native database, and the page never relies on web storage for offline edits. To check against the platform documentation before delivery.
+- A-6: The store rules forbid downloaded code that changes features and thin clients for cloud apps. Status: decided D-5. Decision: `UNDERSTORY-SURFACES-R020.8` bundles all code and requires on-device functions. To check against the current guidelines before the first submission.
 - A-7: The ecosystem boundaries table allows only the Arbora HTTP contract for understory. Status: decided D-6. Decision: the editor is a vendored build artifact, not a dependency; the orchestrator amends the table text.
 - A-8: A phone web view can run the bundled editor with platform editing features. Status: decided D-7. Decision: the editor core uses native selection and editing on phones; the device journey of `UNDERSTORY-SURFACES-R020.10` proves it.
 
@@ -47,7 +47,7 @@
 - ecosystem-boundaries: C-2 hosted surfaces accept any origin, which lets a page load data outside the door. Resolution: resolved UNDERSTORY-SURFACES-R010
 - C-3: `UNDERSTORY-SURFACES-R001` said five tabs, and the Code tab makes six. Resolution: resolved UNDERSTORY-SURFACES-R001
 - C-4: `UNDERSTORY-SURFACES-R010` read as a rule for every web view, and the bundled editor loads local files. Resolution: resolved UNDERSTORY-SURFACES-R010
-- C-5: The boundaries table lists the Arbora HTTP contract as the only dependency, and the editor bundle is an artifact from another repository. Resolution: decided D-6.
+- C-5: The boundaries table lists the Arbora HTTP contract as the only dependency. The editor bundle is an artifact from another repository. Resolution: decided D-6.
 - C-6: A review push notification needs a subscription that no Arbora row serves, against D-2. Resolution: decided D-8.
 
 ## Alternatives
@@ -63,14 +63,14 @@
 - D-3: Tolerant result reading until arbora publishes typed results.
 - D-4: The durable store is a native database in the private directory, excluded from backup.
 - D-5: All editor code is bundled; the app enables no code update and runs no extension code.
-- D-6: The editor bundle is a vendored build artifact with an integrity check, as the city kit is in the other interfaces.
+- D-6: The editor bundle is a vendored build artifact with an integrity check. The city kit is the same in the other interfaces.
 - D-7: The editor keeps the platform's selection and editing features on phones.
 - D-8: Local notifications from the page `review` event and the `workspace.changeset.list` poll stand in for push until Arbora serves a subscription.
 - D-9: Superseded by the package. Events leave the page as `arbora-ide:<event>` and the app sends actions through `window.arboraIde.dispatch`.
 - Keep the editor as an npm dependency. Rejected: the boundaries table lets understory depend only on the Arbora HTTP contract.
-- Load the editor from a remote origin on each start. Rejected: the store rules forbid downloaded code that changes features, and an offline phone could not open it.
+- Load the editor from a remote origin on each start. Rejected: the store rules forbid downloaded code that changes features. An offline phone cannot open it.
 - Store offline edits in web storage. Rejected: a phone web view may evict it.
-- Pass a token to the page so it opens its own sockets. Rejected: a page script could leak it; the app holds every credential.
+- Pass a token to the page so it opens its own sockets. Rejected: a page script can leak it. The app holds every credential.
 - Use a thin web view of a hosted workbench. Rejected: the store rules call a thin client for a cloud app inappropriate.
 
 ## Review
@@ -81,10 +81,10 @@
 - R-2 The approvals queue also needs `approvals.list`, served under another arbora row. Closed by: UNDERSTORY-SURFACES-R011
 - Rows R020 to R020.10: Author: spec-ide author agent (understory). Reviewer: reviewer-understory-ide.
 - R-3: R020.1 and the contract set `platform` to `mobile`, but the package type has `kind` `phone` and an object shape. Closed by: UNDERSTORY-SURFACES-R020.1
-- R-4: The contract made the page raise `arbora-ide:confirm`, but the package contract says the host resolves every plan before the page sees a result. Closed by: UNDERSTORY-SURFACES-R020.2
+- R-4: The contract made the page raise `arbora-ide:confirm`. The package contract says the host resolves every plan before the page sees a result. Closed by: UNDERSTORY-SURFACES-R020.2
 - R-5: The contract described `durableStore` and `biometric.confirm` with other shapes than the package `ShellBridge`. Closed by: UNDERSTORY-SURFACES-R020.3
 - R-6: R020.2 skipped the `workspace.channel.open` ticket and the route `/api/v1/workspaces/{id}/channel/{kind}`, and named a 25 s limit against the 5 s transport limit. Closed by: UNDERSTORY-SURFACES-R020.2
-- R-7: R020.1 checked the tarball integrity only, but the boundaries rule needs a digest check, and the operation list was not unpacked. Closed by: UNDERSTORY-SURFACES-R020.1
+- R-7: R020.1 checked the tarball integrity only. The boundaries rule needs a digest check. The operation list was not unpacked. Closed by: UNDERSTORY-SURFACES-R020.1
 - R-8: R020.5 had the app push a `connection` state to the page, but `connection` is a page event and no host input exists. Closed by: UNDERSTORY-SURFACES-R020.5
 - R-9: R020.6 relied on a page event that fires only while the editor is open and ignored `workspace.changeset.list`. Closed by: UNDERSTORY-SURFACES-R020.6
 - R-10: R001 changed to six tabs, but task T001 stayed done and the existing test still says five tabs. Closed by: UNDERSTORY-SURFACES-R001
@@ -94,3 +94,4 @@
 - R-14: The contract and R020.2 resolved plans in the app, but the package returns the `PlanPreview` and raises `confirm`. Closed by: UNDERSTORY-SURFACES-R020.2
 - R-15: Nothing sent `platform.update` or `connection.update`. Closed by: UNDERSTORY-SURFACES-R020.7 (`platform.update`), UNDERSTORY-SURFACES-R020.5 (`connection.update`)
 - R-16: R020.1 platform kind check against the package `phone` kind. Closed by: UNDERSTORY-SURFACES-R020.1
+- R-17: wording pass: long sentences, one modal hedge and two term clusters rewritten. Meaning unchanged. Closed by: wording pass of UNDERSTORY-SURFACES-R020
