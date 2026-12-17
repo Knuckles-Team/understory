@@ -15,6 +15,7 @@ Governing spec: [spec.md](spec.md).
 | T-009 | UNDERSTORY-SURFACES-R009 | Screen | a session and a reachable door. | identity, digest, override and confirmed sign-out. | `tests/settings.test.tsx` |
 | T-010 | UNDERSTORY-SURFACES-R010 | Screen | a URL on another origin. | `SURFACE_ORIGIN_REFUSED`, no web view. | planned in `tests/city.test.tsx` |
 | T-011 | UNDERSTORY-SURFACES-R011 | Screen | a pending approval item and a reason. | `approvals.decide` with the shown digest and a key. | planned in `tests/approvals.test.tsx` |
+| T-012 | UNDERSTORY-SURFACES-R012 | Screen | a fake door answering the running-agents read; a selected agent. | one row per running or queued agent; each control posts its operation with a fresh key; a stop waits for confirmation. | planned in `tests/running-agents.test.tsx` |
 
 ## Negative and boundary cases
 
@@ -35,6 +36,7 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 | UNDERSTORY-SURFACES-R009 | n/a: the override is free text. | UNDERSTORY-SURFACES-R009 | n/a: one test at a time. | UNDERSTORY-SURFACES-R009 | UNDERSTORY-SURFACES-R009 | UNDERSTORY-SURFACES-R009 | UNDERSTORY-SURFACES-R009 | n/a: same storage key. |
 | UNDERSTORY-SURFACES-R010 | UNDERSTORY-SURFACES-R010 | n/a: compares two strings. | n/a: one save at a time. | n/a: no effect. | n/a: no effect. | n/a: no wait. | UNDERSTORY-SURFACES-R010 | UNDERSTORY-SURFACES-R010 |
 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | UNDERSTORY-SURFACES-R011 | n/a: no stored state. |
+| UNDERSTORY-SURFACES-R012 | n/a: the controls take the selected agent and no typed input. | UNDERSTORY-SURFACES-R012 | n/a: one call at a time per control. | UNDERSTORY-SURFACES-R012 | UNDERSTORY-SURFACES-R012 | n/a: the read is bounded by the registry size. | n/a: the door's credential gates every call; the app decides nothing. | n/a: no stored state; the answer type is arbora's and pinned per release. |
 
 ## Quality and release proof
 

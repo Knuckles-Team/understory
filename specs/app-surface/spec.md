@@ -65,6 +65,7 @@ A person opens the city, decision evidence and markets pages, checks the connect
 - **FR-004**: Chat and Activity must reflect served task and elevation state only. Rows: `UNDERSTORY-SURFACES-R006`, `UNDERSTORY-SURFACES-R007`.
 - **FR-005**: Hosted surfaces and settings must work through the door. Rows: `UNDERSTORY-SURFACES-R008`, `UNDERSTORY-SURFACES-R009`, `UNDERSTORY-SURFACES-R010`.
 - **FR-006**: Approvals must also decide pending approval items. Rows: `UNDERSTORY-SURFACES-R011`.
+- **FR-007**: The Runs tab must show the running agents from the one served read and manage them only through served operations. Rows: `UNDERSTORY-SURFACES-R012`.
 
 ## Success Criteria
 
@@ -99,3 +100,4 @@ Owned: the routes, the screens and the local notifications. Consumed: arbora's t
 | FR-004 | `UNDERSTORY-SURFACES-R006`, `UNDERSTORY-SURFACES-R007` | plan.md Phase 1. | T-006, T-007 | |
 | FR-005 | `UNDERSTORY-SURFACES-R008` to `UNDERSTORY-SURFACES-R010` | plan.md Phase 1. | T-008 to T-010. | |
 | FR-006 | `UNDERSTORY-SURFACES-R011` | contracts/approvals.md. | T-011 | |
+| FR-007 | `UNDERSTORY-SURFACES-R012` | contracts/running-agents.md. | T-012 | |
