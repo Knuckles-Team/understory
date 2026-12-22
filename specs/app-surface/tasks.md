@@ -62,3 +62,23 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T019 [US5] UNDERSTORY-SURFACES-R020.8 Add the store compliance check and the review notes, bound to `tests/store-compliance.test.ts::the web view loads bundled code only and no code update path exists`.
 - [ ] T020 [US5] UNDERSTORY-SURFACES-R020.9 Add the accessibility behaviour of the native parts, bound to `tests/ide-a11y.test.tsx::native IDE controls have names, roles, 44 point targets and scale to 200 percent text`.
 - [ ] T021 [US5] UNDERSTORY-SURFACES-R020.10 Add the device acceptance journey, bound to `e2e/ide-device.test.ts::the Code journey passes with every refusal shown on each device target`.
+- [ ] T042 [US1] UNDERSTORY-SURFACES-R021 Check the stand-ins.
+  - Files: new: `tests/answer-stand-ins.test.ts`.
+  - Outcome: The test must read every stand-in and fail on a planted wrong field.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/answer-stand-ins.test.ts::every stand-in fits its schema -q`.
+- [ ] T043 [US1] UNDERSTORY-SURFACES-R022 Show the running agents.
+  - Files: `src/lib/arbora/ops.ts`, new: `tests/running-agents.test.tsx`.
+  - Outcome: The test must show three agents, use each control once, and show an empty fleet, a refusal and a gateway that does not answer.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/running-agents.test.tsx::shows every agent once and controls it by one call -q`.
+- [ ] T044 [US1] UNDERSTORY-SURFACES-R023 Show the live sessions.
+  - Files: `src/lib/arbora/ops.ts`, new: `src/app/session/[id].tsx`, new: `tests/session.test.tsx`.
+  - Outcome: The test must show two sessions, end one, end all, and show a provider that does not answer.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/session.test.tsx::shows every live session and ends it -q`.
+- [ ] T045 [US1] UNDERSTORY-SURFACES-R024 Speak an instruction.
+  - Files: new: `src/components/push-to-talk.tsx`, new: `tests/push-to-talk.test.tsx`.
+  - Outcome: The test must hold long, hold short, hold without a microphone and without the right to it, and lose the connection at the release.
+  - Refusal triggers: SPEECH_TOO_SHORT, CAPTURE_DEVICE_MISSING, PERMISSION_MISSING.
+  - Accept: `pytest tests/push-to-talk.test.tsx::one hold sends one message -q`.
