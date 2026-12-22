@@ -1,6 +1,7 @@
 # UNDERSTORY-SURFACES — Navigation and screens
 
 Owner: understory. Cross-repo IDs: ARBORA-OPS-R918.1, ARBORA-OPS-R918.3, ARBORA-FLEET-R160.1, ARBORA-FLEET-R160.2, ARBORA-FLEET-R160.3, CITY-PACKAGE-R015, CITY-PLANET-R019.6, CITY-PLANET-R020.9.
+Owner: understory. Cross-repo IDs: ARBORA-OPS-R918.1, ARBORA-OPS-R918.3, IDE-PACKAGE-R001.4, IDE-EDITOR-R005.2, IDE-EDITOR-R006.1, ARBORA-OPS-R946.1.
 Public provenance: this repository's history; every required detail is below.
 
 ## Delivery mapping
@@ -60,6 +61,14 @@ A person plays in the browser, picks up the phone and opens the same planet at t
 2. **Given** no session, **When** the link opens the app, **Then** the person signs in and then sees the planet.
 3. **Given** no app, **When** the person presses the button, **Then** a public page explains how to install it.
 4. **Given** a dug pit, **When** the planet opens on the phone, **Then** the pit is there.
+### User Story 5 - Edit and review code on the phone (Priority: P2)
+
+A person edits a file, goes offline, reconnects and merges. The person reviews an agent's draft changeset from a notification.
+
+
+1. **Given** the Code tab, **When** it opens, **Then** the bundled editor loads and the page holds no token.
+2. **Given** queued offline edits, **When** the device reconnects, **Then** disjoint hunks merge and an overlap opens the conflict sheet.
+3. **Given** a review notification, **When** the person taps it, **Then** the named hunk opens in the review view.
 
 ### Edge Cases
 
@@ -74,13 +83,14 @@ A person plays in the browser, picks up the phone and opens the same planet at t
 
 ## Requirements
 
-- **FR-001**: The app must offer five tabs and three stacked routes. Rows: `UNDERSTORY-SURFACES-R001`.
+- **FR-001**: The app must offer six tabs and three stacked routes. Rows: `UNDERSTORY-SURFACES-R001`.
 - **FR-002**: Runs and task detail must list, start, follow and cancel owned tasks. Rows: `UNDERSTORY-SURFACES-R002`, `UNDERSTORY-SURFACES-R003`.
 - **FR-003**: Approvals must decide elevations against the digest shown. Rows: `UNDERSTORY-SURFACES-R004`, `UNDERSTORY-SURFACES-R005`.
 - **FR-004**: Chat and Activity must reflect served task and elevation state only. Rows: `UNDERSTORY-SURFACES-R006`, `UNDERSTORY-SURFACES-R007`.
 - **FR-005**: Hosted surfaces and settings must work through the door. Rows: `UNDERSTORY-SURFACES-R008`, `UNDERSTORY-SURFACES-R009`, `UNDERSTORY-SURFACES-R010`.
 - **FR-006**: Approvals must also decide pending approval items. Rows: `UNDERSTORY-SURFACES-R011`.
 - **FR-007**: The app must open a shared planet from a link after its own sign-in. It must draw the planet read only from served data. Rows: `UNDERSTORY-SURFACES-R030.1`, `UNDERSTORY-SURFACES-R030.2`, `UNDERSTORY-SURFACES-R030.3`, `UNDERSTORY-SURFACES-R030.4`, `UNDERSTORY-SURFACES-R030.5`, `UNDERSTORY-SURFACES-R030.6`, `UNDERSTORY-SURFACES-R030.7`.
+- **FR-008**: The Code tab must host the bundled editor and keep credentials out of the web view. It must work offline and meet the store rules. Rows: `UNDERSTORY-SURFACES-R020`, `UNDERSTORY-SURFACES-R020.1` to `UNDERSTORY-SURFACES-R020.10`.
 
 ## Success Criteria
 
@@ -89,6 +99,7 @@ A person plays in the browser, picks up the phone and opens the same planet at t
 - **SC-003**: A surface URL off the door's origin never loads. Rows: `UNDERSTORY-SURFACES-R010`.
 - **SC-004**: On a phone with 6 GB the first ground shows within 6 s. The p95 frame time is at most 33.3 ms. Rows: `UNDERSTORY-SURFACES-R030.8`.
 - **SC-005**: No link with a token or an unknown parameter opens anything. Rows: `UNDERSTORY-SURFACES-R030.1`.
+- **SC-006**: The web view of the Code tab never holds a token and loads only bundled files. Rows: `UNDERSTORY-SURFACES-R020.1`, `UNDERSTORY-SURFACES-R020.2`, `UNDERSTORY-SURFACES-R020.8`.
 
 ## Assumptions
 
@@ -106,6 +117,7 @@ The repository had no `specs/` tree. The overstory `OVERSTORY-APPS` spec owns th
 ## Scope and interfaces
 
 Owned: the routes, the screens, the planet view and the local notifications. Consumed: arbora's task, run, elevation, approval and planet read operations. The app also links the ground kernel of the city release. Non-goals: digging and building on the phone. Further non-goals: push delivery, an activity stream and typed results, each requested as an arbora row.
+Owned: the routes, the screens, the local notifications, the Code tab host and its native shell capabilities. Consumed: arbora's task, run, elevation, approval and workspace operations, and the bundled editor package. Non-goals: push delivery, an activity stream and typed results, each requested as an arbora row; see research.md.
 
 ## Traceability
 
@@ -118,3 +130,4 @@ Owned: the routes, the screens, the planet view and the local notifications. Con
 | FR-005 | `UNDERSTORY-SURFACES-R008` to `UNDERSTORY-SURFACES-R010` | plan.md Phase 1. | T-008 to T-010. | |
 | FR-006 | `UNDERSTORY-SURFACES-R011` | contracts/approvals.md. | T-011 | |
 | FR-007 | `UNDERSTORY-SURFACES-R030.1` to `UNDERSTORY-SURFACES-R030.7` | plan.md Shared planet; contracts/city-planet.md. | T-030 to T-036 | |
+| FR-007 | `UNDERSTORY-SURFACES-R020` to `UNDERSTORY-SURFACES-R020.10` | contracts/ide-embed.md. | Row test entries in test-spec.md. | |
