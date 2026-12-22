@@ -1,6 +1,8 @@
 # Ground kernel seam
 
+Provider: arbora-city CITY-PACKAGE-R015
 Provider: arbora-city CITY-PLANET-R019.6
+Provider: arbora-city CITY-PLANET-R020.9
 Consumer: understory UNDERSTORY-SURFACES-R030.5
 
 ## Wire shape

@@ -85,5 +85,8 @@ none
 
 ## Cross-repo seams
 
-- Approver notices: a row of arbora that lands next, a row of arbora that lands next, a row of arbora that lands next, a row of arbora that lands next and `ARBORA-OPS-R918.12` provide the texts and operations for `UNDERSTORY-SURFACES-R040` and `UNDERSTORY-SURFACES-R041` and `UNDERSTORY-SURFACES-R042`. Contract: [contracts/approver-notices.md](contracts/approver-notices.md).
+- Approver notices: `ARBORA-OPS-R945.7`, `ARBORA-IDENTITY-R034`, `ARBORA-IDENTITY-R036`, `ARBORA-OPS-R945.10` and `ARBORA-OPS-R918.12` provide the texts and operations for `UNDERSTORY-SURFACES-R040` and `UNDERSTORY-SURFACES-R041` and `UNDERSTORY-SURFACES-R042`. Contract: [contracts/approver-notices.md](contracts/approver-notices.md).
 - arbora ARBORA-OPS-R918.3: `approvals.decide`; see [contracts/approvals.md](contracts/approvals.md).
+- arbora ARBORA-FLEET-R160.1, ARBORA-FLEET-R160.2 and ARBORA-FLEET-R160.3: the planet reads; see [contracts/city-planet.md](contracts/city-planet.md).
+- arbora-city CITY-PACKAGE-R015: the ground kernel archive; see [contracts/planet-kernel.md](contracts/planet-kernel.md).
+- `UNDERSTORY-SURFACES-R030.1` provides the planet link that arbora-city CITY-PERF-R019.7 opens; see [contracts/planet-link.md](contracts/planet-link.md).
