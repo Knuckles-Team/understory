@@ -8,7 +8,7 @@ name: CI
 #                  not as a package.
 #   hooks       -- the shared gates workflow: this repository's
 #                  .config/pre-commit.yaml at the commit and pre-push stages
-#                  (spec standard, trailers, wording, secrets, ignore set).
+#                  (spec group, secrets, ignore set).
 #   ci-required -- the one required check (`CI required`).
 
 on:
