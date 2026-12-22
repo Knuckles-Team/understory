@@ -45,6 +45,8 @@ jobs:
     permissions:
       contents: read
     uses: Knuckles-Team/pipelines/.github/workflows/gates_pipeline.yml@main
+    secrets:
+      PROHIBITED_IDENTITY_CATALOG: ${{ secrets.PROHIBITED_IDENTITY_CATALOG }}
     with:
       config: .config/pre-commit.yaml
       # The npm job owns the type check, the lint and the tests.
