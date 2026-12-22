@@ -23,7 +23,7 @@ The screens live as expo-router routes under `src/app/`. Each reads and changes 
 - `R-I` The phone shows; arbora decides: pass. Every screen calls the wrappers in `ops.ts`.
 - `R-II` Honest states: pass. Activity no longer turns a refused read into an empty list.
 - `R-III` A deployment is build-time configuration: pass. Surface URLs are the person's own settings.
-- `R-IV` Generated native projects stay generated: pass. No native change.
+- `R-IV` Generated native projects stay generated: pass. The planet view is a local module with a config plugin.
 
 ## Project Structure
 
@@ -38,6 +38,11 @@ src/app/task/[id].tsx         existing
 src/app/elevation/new.tsx     existing
 src/app/settings.tsx          existing
 tests/*.test.tsx              new, one file per screen
+src/app/+native-intent.ts     planned, the link entry
+src/app/planet.tsx            planned, the planet screen
+src/lib/planet/               planned, link, reader and state
+modules/planet-view/          planned, the native view
+docs/open-planet.md           planned, the install page
 ```
 
 ## Phase 0: Research
@@ -53,6 +58,14 @@ Unknowns and their resolution are in [research.md](research.md).
 5. **Special cases.** Every refusal goes to `ErrorBanner`; no screen catches a refusal into an empty value.
 6. **State.** Task and elevation statuses are the door's values; the app holds no lifecycle of its own.
 7. **Environment.** The door URL is build-time configuration; the surface URLs are the person's settings.
+
+### Shared planet
+
+1. **Read only.** One writer keeps the log in order, and it is the session server. The phone reads.
+2. **One rule set.** The kernel comes from the city release, so the phone and the browser agree on the ground. The renderer is this repository's own.
+3. **Memory only.** The app keeps no planet data and no link on the device. This keeps `R-I`.
+4. **The link chooses a place and nothing else.** The build and the session give the door, the account and the rights.
+5. **Order.** Link and sign-in, reader and states, then the native view. The first two are useful with a refusal on every phone.
 
 ## Phase 2: Task approach
 
@@ -72,4 +85,5 @@ none
 
 ## Cross-repo seams
 
+- Approver notices: a row of arbora that lands next, a row of arbora that lands next, a row of arbora that lands next, a row of arbora that lands next and `ARBORA-OPS-R918.12` provide the texts and operations for `UNDERSTORY-SURFACES-R040` and `UNDERSTORY-SURFACES-R041` and `UNDERSTORY-SURFACES-R042`. Contract: [contracts/approver-notices.md](contracts/approver-notices.md).
 - arbora ARBORA-OPS-R918.3: `approvals.decide`; see [contracts/approvals.md](contracts/approvals.md).

@@ -1,6 +1,6 @@
 # UNDERSTORY-SURFACES — Navigation and screens
 
-Owner: understory. Cross-repo IDs: ARBORA-OPS-R918.1, ARBORA-OPS-R918.3.
+Owner: understory. Cross-repo IDs: ARBORA-OPS-R918.1, ARBORA-OPS-R918.3, ARBORA-FLEET-R160.1, ARBORA-FLEET-R160.2, ARBORA-FLEET-R160.3, CITY-PACKAGE-R015, CITY-PLANET-R019.6, CITY-PLANET-R020.9.
 Public provenance: this repository's history; every required detail is below.
 
 ## Delivery mapping
@@ -50,7 +50,22 @@ A person opens the city, decision evidence and markets pages, checks the connect
 1. **Given** a saved city URL, **When** the City tab opens, **Then** the web view loads it.
 2. **Given** a reachable door, **When** the person tests the connection, **Then** the registry digest shows.
 
+### User Story 5 - Visit a shared planet (Priority: P3)
+
+A person plays in the browser, picks up the phone and opens the same planet at the same place.
+
+**Acceptance Scenarios**:
+
+1. **Given** the app and a session, **When** the person presses the button, **Then** the app shows the same place.
+2. **Given** no session, **When** the link opens the app, **Then** the person signs in and then sees the planet.
+3. **Given** no app, **When** the person presses the button, **Then** a public page explains how to install it.
+4. **Given** a dug pit, **When** the planet opens on the phone, **Then** the pit is there.
+
 ### Edge Cases
+
+- A link holds a token or an unknown parameter: the app refuses it whole and logs nothing of it.
+- The owner resets the world while a phone looks at it: the app reads the planet again.
+- The phone is too weak: the screen says so before it reads planet data.
 
 - The door refuses a graph-backed read: the screen shows the code and request id; Activity records no baseline.
 - A run returns no task id: chat shows the raw reply.
@@ -65,12 +80,15 @@ A person opens the city, decision evidence and markets pages, checks the connect
 - **FR-004**: Chat and Activity must reflect served task and elevation state only. Rows: `UNDERSTORY-SURFACES-R006`, `UNDERSTORY-SURFACES-R007`.
 - **FR-005**: Hosted surfaces and settings must work through the door. Rows: `UNDERSTORY-SURFACES-R008`, `UNDERSTORY-SURFACES-R009`, `UNDERSTORY-SURFACES-R010`.
 - **FR-006**: Approvals must also decide pending approval items. Rows: `UNDERSTORY-SURFACES-R011`.
+- **FR-007**: The app must open a shared planet from a link after its own sign-in. It must draw the planet read only from served data. Rows: `UNDERSTORY-SURFACES-R030.1`, `UNDERSTORY-SURFACES-R030.2`, `UNDERSTORY-SURFACES-R030.3`, `UNDERSTORY-SURFACES-R030.4`, `UNDERSTORY-SURFACES-R030.5`, `UNDERSTORY-SURFACES-R030.6`, `UNDERSTORY-SURFACES-R030.7`.
 
 ## Success Criteria
 
 - **SC-001**: An approval sends the same digest the confirmation showed in 100% of tested cases. Rows: `UNDERSTORY-SURFACES-R004`.
 - **SC-002**: A refused Activity read leaves the stored baseline unchanged. Rows: `UNDERSTORY-SURFACES-R007`.
 - **SC-003**: A surface URL off the door's origin never loads. Rows: `UNDERSTORY-SURFACES-R010`.
+- **SC-004**: On a phone with 6 GB the first ground shows within 6 s. The p95 frame time is at most 33.3 ms. Rows: `UNDERSTORY-SURFACES-R030.8`.
+- **SC-005**: No link with a token or an unknown parameter opens anything. Rows: `UNDERSTORY-SURFACES-R030.1`.
 
 ## Assumptions
 
@@ -87,7 +105,7 @@ The repository had no `specs/` tree. The overstory `OVERSTORY-APPS` spec owns th
 
 ## Scope and interfaces
 
-Owned: the routes, the screens and the local notifications. Consumed: arbora's task, run, elevation and approval operations. Non-goals: push delivery, an activity stream and typed results, each requested as an arbora row; see research.md.
+Owned: the routes, the screens, the planet view and the local notifications. Consumed: arbora's task, run, elevation, approval and planet read operations. The app also links the ground kernel of the city release. Non-goals: digging and building on the phone. Further non-goals: push delivery, an activity stream and typed results, each requested as an arbora row.
 
 ## Traceability
 
@@ -99,3 +117,4 @@ Owned: the routes, the screens and the local notifications. Consumed: arbora's t
 | FR-004 | `UNDERSTORY-SURFACES-R006`, `UNDERSTORY-SURFACES-R007` | plan.md Phase 1. | T-006, T-007 | |
 | FR-005 | `UNDERSTORY-SURFACES-R008` to `UNDERSTORY-SURFACES-R010` | plan.md Phase 1. | T-008 to T-010. | |
 | FR-006 | `UNDERSTORY-SURFACES-R011` | contracts/approvals.md. | T-011 | |
+| FR-007 | `UNDERSTORY-SURFACES-R030.1` to `UNDERSTORY-SURFACES-R030.7` | plan.md Shared planet; contracts/city-planet.md. | T-030 to T-036 | |

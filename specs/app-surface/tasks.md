@@ -13,3 +13,42 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T009 [US4] UNDERSTORY-SURFACES-R009 Prove the identity, the connection test, the door override and sign-out.
 - [ ] T010 [US4] UNDERSTORY-SURFACES-R010 Refuse surface URLs off the door origin and block off-origin navigation.
 - [ ] T011 [US2] UNDERSTORY-SURFACES-R011 Add the approvals queue with `approvals.list` and `approvals.decide`.
+- [ ] T038 [US5] UNDERSTORY-SURFACES-R030 Prove the rollup through its child rows. Size: S, 1 PR, 1 hour.
+- [ ] T030 [US5] UNDERSTORY-SURFACES-R030.1 A planet link opens one world at one place. Size: S, 1 PR, 3 hours.
+- [ ] T031 [US5] UNDERSTORY-SURFACES-R030.2 Sign-in comes first and then the link goes on. Size: S, 1 PR, 2 hours.
+- [ ] T032 [US5] UNDERSTORY-SURFACES-R030.3 A public page explains how to install the app. Size: S, 1 PR, 1 hour.
+- [ ] T033 [US5] UNDERSTORY-SURFACES-R030.4 The app reads the planet through the door. Size: M, 1 PR, 5 hours.
+- [ ] T034 [US5] UNDERSTORY-SURFACES-R030.5 The phone draws the planet with its own renderer. Size: L, 3 PRs, 24 hours.
+- [ ] T035 [US5] UNDERSTORY-SURFACES-R030.6 The planet screen states what it knows. Size: M, 1 PR, 4 hours.
+- [ ] T036 [US5] UNDERSTORY-SURFACES-R030.7 Wiring: the route, the link and the native view are in the app. Size: S, 1 PR, 2 hours.
+- [ ] T037 [US5] UNDERSTORY-SURFACES-R030.8 Hot-path proof: a planet opens from a link on a phone. Size: M, 1 PR, 5 hours.
+- [ ] T012 [US2] UNDERSTORY-SURFACES-R040 The approvals list says when nobody can approve a request, and how to fix it.
+  - Files: `src/lib/arbora/ops.ts`, `src/app/(tabs)/approvals.tsx`, `tests/approvals.test.tsx`.
+  - Wire: reads `approver_gap: {needed, possible, groups, notice}` of `approvals.list`. It asks with `without_approver` when the caller holds `identity:read`. Wire change: no.
+  - Machine: n/a: the row holds no state.
+  - Storage: n/a: nothing is stored.
+  - Semantics: the notice is plain text and is never read as markup. A request with a gap is sorted before the others.
+  - Limits: the notice has at most 500 characters; a longer one is cut and marked as cut.
+  - Security: the client decides nothing: the producer filters the list and removes the params.
+  - Out of scope: adding a person to a group (the user management page) and the approval itself.
+  - Accept: `npm test -- tests/approvals.test.tsx`.
+- [ ] T013 [US4] UNDERSTORY-SURFACES-R041 The only person of a new system is asked once whether they approve every kind themselves.
+  - Files: new: `src/app/owner-approvers.tsx`, `src/app/_layout.tsx`, `src/lib/arbora/ops.ts`, new: `tests/owner-approvers.test.tsx`.
+  - Wire: `identity.owner_approvers.get`, `approvals.reauth` and `identity.owner_approvers.choose` with `{choice, list_digest}`. Wire change: no.
+  - Refusal triggers: the four codes come from the producer and are shown with its message; the client adds no code.
+  - Machine: the state is the producer's; the client holds only whether the question is open.
+  - Storage: n/a: nothing is stored, also not that the question was closed.
+  - Semantics: one answer in flight at a time; the digest sent is the one of the list on the screen.
+  - Limits: the question shows up to 64 groups and scrolls.
+  - Security: the producer checks the second factor and the client never claims it. A session of an agent never gets the question.
+  - Out of scope: the membership of more people and the text of the question (ARBORA-IDENTITY-R034).
+  - Accept: `npm test -- tests/owner-approvers.test.tsx`.
+- [ ] T014 [US2] UNDERSTORY-SURFACES-R042 Sign-in shows what waits after an upgrade or a recovery.
+  - Files: new: `src/components/sign-in-notices.tsx`, `src/app/_layout.tsx`, `src/lib/arbora/ops.ts`, new: `tests/sign-in-notices.test.tsx`.
+  - Wire: reads `governed.kinds.pending` and the session field `security_notice`. Wire change: no.
+  - Machine: n/a: the client holds only whether the second notice is closed for this session.
+  - Storage: n/a: nothing is stored.
+  - Limits: each sentence has at most 500 characters; a longer one is cut and marked as cut.
+  - Security: plain text, never read as markup; the client decides nothing.
+  - Out of scope: the texts and the request (arbora).
+  - Accept: `npm test -- tests/sign-in-notices.test.tsx`.
