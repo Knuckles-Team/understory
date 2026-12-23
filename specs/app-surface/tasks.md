@@ -82,3 +82,8 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: The test must hold long, hold short, hold without a microphone and without the right to it, and lose the connection at the release.
   - Refusal triggers: SPEECH_TOO_SHORT, CAPTURE_DEVICE_MISSING, PERMISSION_MISSING.
   - Accept: `pytest tests/push-to-talk.test.tsx::one hold sends one message -q`.
+- [ ] T046 [US1] UNDERSTORY-SURFACES-R025 Show and choose the setting.
+  - Files: new: `src/components/reasoning-picker.tsx`, new: `tests/reasoning-picker.test.tsx`.
+  - Outcome: The test must show a model of each form, one with unknown controls, a refused value and an answer with two attempts.
+  - Refusal triggers: REASONING_VALUE_UNKNOWN, REASONING_VALUE_FORBIDDEN.
+  - Accept: `pytest tests/reasoning-picker.test.tsx::offers the values of the model -q`.

@@ -119,3 +119,4 @@ Page requests are decided. The package relays `arbora-ide:<event>` and sets `win
 
 New dependencies. `expo-sqlite`, `expo-local-authentication` and `expo-sharing` enter `package.json` with the owning change; each sits behind one adapter module.
 - Seam: running agents and live sessions: `ARBORA-CAPACITY-R755`, `ARBORA-CAPACITY-R756`, `ARBORA-FLEET-R140.8`, `ARBORA-FLEET-R140.9`. Contract: [running-agents-and-sessions.md](contracts/running-agents-and-sessions.md).
+- Seam: choice of the reasoning setting: `ARBORA-OPS-R878.1`, `ARBORA-OPS-R930.1`, `ARBORA-OPS-R930.3`. Contract: [reasoning-choice.md](contracts/reasoning-choice.md).
