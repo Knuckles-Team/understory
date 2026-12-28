@@ -25,6 +25,14 @@ export function shortId(id: string, width = 12): string {
   return id.length > width ? `${id.slice(0, width)}…` : id;
 }
 
+/**
+ * A served notice sentence is at most 500 characters; a longer one is
+ * cut and marked as cut. The mark is the ellipsis, never extra words.
+ */
+export function cutNotice(notice: string): string {
+  return notice.length > 500 ? `${notice.slice(0, 500)}…` : notice;
+}
+
 export function prettyJson(value: unknown): string {
   try {
     return JSON.stringify(value, null, 2);

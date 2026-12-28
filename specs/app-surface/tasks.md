@@ -43,7 +43,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Security: the producer checks the second factor and the client never claims it. A session of an agent never gets the question.
   - Out of scope: the membership of more people and the text of the question (ARBORA-IDENTITY-R034).
   - Accept: `npm test -- tests/owner-approvers.test.tsx`.
-- [ ] T014 [US2] UNDERSTORY-SURFACES-R042 Sign-in shows what waits after an upgrade or a recovery.
+- [x] T014 [US2] UNDERSTORY-SURFACES-R042 Sign-in shows what waits after an upgrade or a recovery.
   - Files: new: `src/components/sign-in-notices.tsx`, `src/app/_layout.tsx`, `src/lib/arbora/ops.ts`, new: `tests/sign-in-notices.test.tsx`.
   - Wire: reads `governed.kinds.pending` and the session field `security_notice`. Wire change: no.
   - Machine: n/a: the client holds only whether the second notice is closed for this session.

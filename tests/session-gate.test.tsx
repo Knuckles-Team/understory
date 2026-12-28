@@ -18,6 +18,14 @@ jest.mock('@/src/lib/config', () => {
   return { ...actual, getDeployment: jest.fn(actual.getDeployment) };
 });
 
+// The root layout mounts the sign-in notices, which read the two served
+// notices once when the person is signed in (UNDERSTORY-SURFACES-R042);
+// the gate tests stub the reads so no call leaves the device.
+jest.mock('@/src/lib/arbora/ops', () => ({
+  readPendingKinds: jest.fn(async () => null),
+  readSecurityNotice: jest.fn(async () => null),
+}));
+
 const loadTokensMock = loadTokens as jest.MockedFunction<typeof loadTokens>;
 const freshMock = getFreshAccessToken as jest.MockedFunction<typeof getFreshAccessToken>;
 const deploymentMock = getDeployment as jest.MockedFunction<typeof getDeployment>;

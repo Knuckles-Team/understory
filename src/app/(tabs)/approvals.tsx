@@ -11,7 +11,7 @@ import {
   type ApprovalItem,
   type ElevationView,
 } from '@/src/lib/arbora/ops';
-import { duration, relTime, shortId } from '@/src/lib/format';
+import { cutNotice, duration, relTime, shortId } from '@/src/lib/format';
 import { notify } from '@/src/lib/notify';
 import { getArboraBase } from '@/src/lib/settings';
 import {
@@ -95,13 +95,6 @@ function ElevationCard({
       ) : null}
     </Card>
   );
-}
-
-/** The served notice is at most 500 characters; a longer one is cut and marked. */
-const NOTICE_LIMIT = 500;
-
-function cutNotice(notice: string): string {
-  return notice.length > NOTICE_LIMIT ? `${notice.slice(0, NOTICE_LIMIT)}…` : notice;
 }
 
 function ApprovalCard({
