@@ -173,6 +173,68 @@ export async function decideApproval(input: {
   );
 }
 
+// ------------------------------------------------------- sign-in notices
+
+export interface PendingKind {
+  kind: string;
+  title: string;
+  allows: string;
+  approver_group: string;
+  bound_digest: string;
+}
+
+export interface PendingKinds {
+  action_id: string;
+  kinds: PendingKind[];
+  notice: string;
+}
+
+/**
+ * The one open request that lists every new kind of action a release
+ * brings (ARBORA-OPS-R945.10). The operation is a waiting row of arbora;
+ * while the door does not serve it the read refuses and the sign-in
+ * surface shows no notice — a refusal of a new kind then names this
+ * request, so nothing waits unseen.
+ */
+export async function readPendingKinds(): Promise<PendingKinds | null> {
+  const answer = await invoke<unknown>('governed.kinds.pending');
+  if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return null;
+  const record = answer as { notice?: unknown; action_id?: unknown; kinds?: unknown };
+  const notice = typeof record.notice === 'string' ? record.notice : '';
+  if (!notice) return null;
+  return {
+    action_id: typeof record.action_id === 'string' ? record.action_id : '',
+    kinds: Array.isArray(record.kinds) ? (record.kinds as PendingKind[]) : [],
+    notice,
+  };
+}
+
+/**
+ * The open recovery notice of the session (ARBORA-IDENTITY-R036): the
+ * session read may carry the additive field `security_notice` (a waiting
+ * wire of arbora, not pinned to one operation yet). Understory reads the
+ * caller's own sessions — the only self session read the door serves —
+ * and shows the first served sentence it finds, from the answer or from a
+ * session row. The notice is about the person's approver group and names
+ * no session, so the first sentence is the person's.
+ */
+export async function readSecurityNotice(): Promise<string | null> {
+  const answer = await invoke<unknown>('identity.self.sessions.list');
+  if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return null;
+  const record = answer as { security_notice?: unknown; sessions?: unknown };
+  if (typeof record.security_notice === 'string' && record.security_notice.length > 0) {
+    return record.security_notice;
+  }
+  if (Array.isArray(record.sessions)) {
+    for (const row of record.sessions) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
+      const notice = (row as { security_notice?: unknown }).security_notice;
+      if (typeof notice === 'string' && notice.length > 0) return notice;
+    }
+  }
+  return null;
+}
+
 // ------------------------------------------------------------------- tasks
 
 function pickString(source: Record<string, unknown>, keys: string[]): string {

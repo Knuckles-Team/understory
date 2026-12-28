@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SignInNotices } from '@/src/components/sign-in-notices';
 import { StatusMessage } from '@/src/components/ui';
 import { AuthProvider, useAuth } from '@/src/lib/auth/store';
 import { ConfigError, getDeployment } from '@/src/lib/config';
@@ -45,6 +46,7 @@ function ConfigProblem({ problem }: { problem: ConfigError }) {
 function Gate() {
   const { status } = useAuth();
   const theme = useTheme();
+  const styles = useStyles(makeStyles);
   const segments = useSegments();
   const inSignIn = segments[0] === 'sign-in';
   const problem = deploymentProblem();
@@ -54,7 +56,7 @@ function Gate() {
   if (status === 'signedOut' && !inSignIn) return <Redirect href="/sign-in" />;
   if (status === 'signedIn' && inSignIn) return <Redirect href="/runs" />;
 
-  return (
+  const stack = (
     <Stack
       screenOptions={{
         headerShown: false,
@@ -69,6 +71,18 @@ function Gate() {
       <Stack.Screen name="elevation/new" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
     </Stack>
   );
+
+  if (status === 'signedIn') {
+    // The served sign-in notices stand above everything else
+    // (UNDERSTORY-SURFACES-R042).
+    return (
+      <View style={styles.gate}>
+        <SignInNotices />
+        {stack}
+      </View>
+    );
+  }
+  return stack;
 }
 
 function ThemedStatusBar() {
@@ -95,6 +109,7 @@ export default function RootLayout() {
 
 function makeStyles(t: Theme) {
   return {
+    gate: { flex: 1, backgroundColor: t.color.background },
     splash: {
       flex: 1,
       backgroundColor: t.color.background,
