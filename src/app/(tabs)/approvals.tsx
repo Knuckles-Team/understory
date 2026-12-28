@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, RefreshControl, SectionList, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import {
   approveElevation,
   decideApproval,
@@ -12,6 +13,7 @@ import {
 } from '@/src/lib/arbora/ops';
 import { duration, relTime, shortId } from '@/src/lib/format';
 import { notify } from '@/src/lib/notify';
+import { getArboraBase } from '@/src/lib/settings';
 import {
   Button,
   Card,
@@ -95,20 +97,30 @@ function ElevationCard({
   );
 }
 
+/** The served notice is at most 500 characters; a longer one is cut and marked. */
+const NOTICE_LIMIT = 500;
+
+function cutNotice(notice: string): string {
+  return notice.length > NOTICE_LIMIT ? `${notice.slice(0, NOTICE_LIMIT)}…` : notice;
+}
+
 function ApprovalCard({
   item,
   reason,
   onReason,
   onDecide,
+  onOpenUsers,
   busy,
 }: {
   item: ApprovalItem;
   reason: string;
   onReason: (approvalId: string, text: string) => void;
   onDecide: (item: ApprovalItem, decision: 'approved' | 'denied') => void;
+  onOpenUsers: () => void;
   busy: boolean;
 }) {
   const styles = useStyles(makeStyles);
+  const gap = item.approver_gap ?? null;
   return (
     <Card>
       <Row style={styles.cardTop}>
@@ -119,18 +131,30 @@ function ApprovalCard({
         {item.op}
       </Text>
       <Text style={styles.meta}>proposed by {item.proposer}</Text>
-      <Text style={styles.meta}>plan digest</Text>
-      <MonoText selectable>{item.plan_digest}</MonoText>
-      <TextField
-        placeholder="Your reason for the decision"
-        accessibilityLabel={`Reason for ${item.op}`}
-        value={reason}
-        onChangeText={(text) => onReason(item.approval_id, text)}
-      />
-      <Row>
-        <Button label="Approve" icon="check" onPress={() => onDecide(item, 'approved')} disabled={busy} />
-        <Button label="Deny" variant="neutral" onPress={() => onDecide(item, 'denied')} disabled={busy} />
-      </Row>
+      {gap ? (
+        // A request nobody can approve: the served sentence under the
+        // request, plain text and never read as markup, no params and no
+        // decision (UNDERSTORY-SURFACES-R040).
+        <>
+          <Text style={styles.notice}>{cutNotice(gap.notice)}</Text>
+          <Button label="Open user management" variant="neutral" onPress={onOpenUsers} />
+        </>
+      ) : (
+        <>
+          <Text style={styles.meta}>plan digest</Text>
+          <MonoText selectable>{item.plan_digest}</MonoText>
+          <TextField
+            placeholder="Your reason for the decision"
+            accessibilityLabel={`Reason for ${item.op}`}
+            value={reason}
+            onChangeText={(text) => onReason(item.approval_id, text)}
+          />
+          <Row>
+            <Button label="Approve" icon="check" onPress={() => onDecide(item, 'approved')} disabled={busy} />
+            <Button label="Deny" variant="neutral" onPress={() => onDecide(item, 'denied')} disabled={busy} />
+          </Row>
+        </>
+      )}
     </Card>
   );
 }
@@ -246,6 +270,19 @@ export default function ApprovalsScreen() {
     setReasons((current) => ({ ...current, [approvalId]: text }));
   }, []);
 
+  // The way to fix a gap: the user management page of the web interface,
+  // in the system browser (UNDERSTORY-SURFACES-R040).
+  const openUserManagement = useCallback(() => {
+    void (async () => {
+      try {
+        const base = await getArboraBase();
+        await WebBrowser.openBrowserAsync(`${base}/users`);
+      } catch {
+        // The system browser refused to open; the served notice stays.
+      }
+    })();
+  }, []);
+
   const decide = useCallback(
     (item: ApprovalItem, decision: 'approved' | 'denied') => {
       setBusyId(item.approval_id);
@@ -279,7 +316,11 @@ export default function ApprovalsScreen() {
   const mine = elevations.filter((e) => bucketOf(e) === 'mine');
   const active = elevations.filter((e) => bucketOf(e) === 'active');
   const history = elevations.filter((e) => bucketOf(e) === 'history');
-  const pending = approvals.filter((a) => a.state === 'pending');
+  // A request with a gap stands before the others; the sort is stable, so
+  // the served order inside each group stays as the door returned it.
+  const pending = approvals
+    .filter((a) => a.state === 'pending')
+    .sort((a, b) => Number(Boolean(b.approver_gap)) - Number(Boolean(a.approver_gap)));
 
   const theme = useTheme();
   const rows: { title: string; data: (ElevationView | ApprovalItem)[] }[] = [
@@ -313,6 +354,7 @@ export default function ApprovalsScreen() {
               reason={reasons[item.approval_id] ?? ''}
               onReason={setReason}
               onDecide={decide}
+              onOpenUsers={openUserManagement}
               busy={busyId === item.approval_id}
             />
           ) : (
@@ -366,5 +408,6 @@ function makeStyles(t: Theme) {
     scopes: { ...t.type('ui', 'medium'), color: t.color.cardForeground },
     meta: { ...t.type('meta'), color: t.color.mutedForeground },
     justification: { ...t.type('ui'), color: t.color.cardForeground },
+    notice: { ...t.type('ui'), color: t.color.cardForeground },
   };
 }

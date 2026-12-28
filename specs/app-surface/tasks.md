@@ -22,7 +22,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T035 [US5] UNDERSTORY-SURFACES-R030.6 The planet screen states what it knows. Size: M, 1 PR, 4 hours.
 - [ ] T036 [US5] UNDERSTORY-SURFACES-R030.7 Wiring: the route, the link and the native view are in the app. Size: S, 1 PR, 2 hours.
 - [ ] T037 [US5] UNDERSTORY-SURFACES-R030.8 Hot-path proof: a planet opens from a link on a phone. Size: M, 1 PR, 5 hours.
-- [ ] T012 [US2] UNDERSTORY-SURFACES-R040 The approvals list says when nobody can approve a request, and how to fix it.
+- [x] T012 [US2] UNDERSTORY-SURFACES-R040 The approvals list says when nobody can approve a request, and how to fix it.
   - Files: `src/lib/arbora/ops.ts`, `src/app/(tabs)/approvals.tsx`, `tests/approvals.test.tsx`.
   - Wire: reads `approver_gap: {needed, possible, groups, notice}` of `approvals.list`. It asks with `without_approver` when the caller holds `identity:read`. Wire change: no.
   - Machine: n/a: the row holds no state.
