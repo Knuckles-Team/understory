@@ -1,0 +1,78 @@
+{
+  "x-provenance": {
+    "pinned-at": "arbora 253a7e767 (origin/main, 2026-12-28)",
+    "sources": [
+      "arbora/security/elevation.py (ElevationView line 135, ElevationWriteResult, ElevationReceipt)",
+      "arbora/api/ops/access.py (ElevationPage; access.elevation.list/request/approve/revoke result types)"
+    ],
+    "note": "status is the engine enum (requested, active, revoked, expired) or an unreadable foreign word; the schema keeps it a string because the engine may add one."
+  },
+  "schemas": {
+    "elevation-view": {
+      "type": "object",
+      "required": [
+        "elevation_id",
+        "grantee",
+        "status",
+        "scopes",
+        "span_ms",
+        "justification",
+        "request_digest",
+        "requested_at_ms",
+        "revision"
+      ],
+      "properties": {
+        "elevation_id": { "type": "string", "minLength": 1 },
+        "grantee": { "type": "string" },
+        "status": { "type": "string" },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["graph", "action"],
+            "properties": {
+              "graph": { "type": "string" },
+              "action": { "type": "string", "enum": ["read", "write"] }
+            }
+          }
+        },
+        "span_ms": { "type": "integer", "minimum": 1 },
+        "justification": { "type": "string" },
+        "request_digest": { "type": "string" },
+        "requested_at_ms": { "type": "integer" },
+        "revision": { "type": "integer" },
+        "approved_at_ms": { "type": ["integer", "null"] },
+        "hard_expires_at_ms": { "type": ["integer", "null"] },
+        "ended_at_ms": { "type": ["integer", "null"] },
+        "remaining_ms": { "type": "integer", "minimum": 0 },
+        "own": { "type": "boolean" }
+      }
+    },
+    "elevation-page": {
+      "type": "object",
+      "required": ["elevations"],
+      "properties": {
+        "elevations": { "type": "array", "items": { "$ref": "elevation-view" } }
+      }
+    },
+    "elevation-write": {
+      "allOf": [
+        { "$ref": "elevation-view" },
+        {
+          "type": "object",
+          "required": ["receipt"],
+          "properties": {
+            "receipt": {
+              "type": "object",
+              "required": ["audit_ref", "request_digest"],
+              "properties": {
+                "audit_ref": { "type": "string" },
+                "request_digest": { "type": "string" }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

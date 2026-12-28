@@ -1,0 +1,76 @@
+{
+  "x-provenance": {
+    "pinned-at": "arbora 253a7e767 (origin/main, 2026-12-28)",
+    "sources": [
+      "arbora specs/identity-access/contracts/owner-approver-choice.md (identity.owner_approvers.get and .choose wire shapes; the operations are waiting rows ARBORA-IDENTITY-R034/R035, not served code yet)",
+      "arbora specs/hosted-api-operations/contracts/governed-actions.md ARBORA-OPS-R945.10 (governed.kinds.pending answer; waiting row, not served code yet)",
+      "arbora specs/hosted-api-operations/requirements.md ARBORA-IDENTITY-R034 (choice takes accept or decline)"
+    ],
+    "note": "These three operations are rows of arbora that its main branch does not serve yet; the shapes are pinned from the published arbora contracts so a stand-in drifts red when arbora lands them differently."
+  },
+  "schemas": {
+    "owner-approvers-get": {
+      "type": "object",
+      "required": ["state", "groups", "list_digest", "question"],
+      "properties": {
+        "state": { "type": "string" },
+        "question": { "type": "string" },
+        "list_digest": { "type": "string", "minLength": 1 },
+        "groups": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["group_id", "scopes", "approves"],
+            "properties": {
+              "group_id": { "type": "string" },
+              "scopes": { "type": "array", "items": { "type": "string" } },
+              "approves": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "owner-approvers-choose": {
+      "type": "object",
+      "required": ["state", "groups"],
+      "properties": {
+        "state": { "type": "string" },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["group_id", "scopes", "approves"],
+            "properties": {
+              "group_id": { "type": "string" },
+              "scopes": { "type": "array", "items": { "type": "string" } },
+              "approves": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "governed-kinds-pending": {
+      "type": "object",
+      "required": ["action_id", "kinds", "notice"],
+      "properties": {
+        "action_id": { "type": "string" },
+        "notice": { "type": "string" },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "title", "allows", "approver_group", "bound_digest"],
+            "properties": {
+              "kind": { "type": "string" },
+              "title": { "type": "string" },
+              "allows": { "type": "string" },
+              "approver_group": { "type": "string" },
+              "bound_digest": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

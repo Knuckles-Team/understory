@@ -1,0 +1,49 @@
+{
+  "x-provenance": {
+    "pinned-at": "arbora 253a7e767 (origin/main, 2026-12-28)",
+    "sources": [
+      "arbora/api/ops/models.py (ModelsListResult, handle_models_list answer keys)",
+      "arbora/api/domain/agent_host/open_models.py (shown_model: id, display_name, provider, default, price)",
+      "arbora specs/hosted-api-operations/requirements.md ARBORA-OPS-R878.1 (models.list shows the reasoning controls: three more fields, names not yet pinned by arbora) and ARBORA-OPS-R930.1 (the wish field is reasoning_effort)"
+    ],
+    "note": "The reasoning-control field names are not pinned by arbora yet (R878.1 is a waiting row). The client reads an optional reasoning object {form, values, default} per model and treats a model without it as unknown controls; when arbora pins other names the schema and the client change together and this stand-in turns red."
+  },
+  "schemas": {
+    "models-list": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "value": {
+          "type": "object",
+          "required": ["models"],
+          "properties": {
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "display_name", "provider", "default"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "display_name": { "type": "string" },
+                  "provider": { "type": "string" },
+                  "default": { "type": "boolean" },
+                  "price": {},
+                  "reasoning": {
+                    "type": ["object", "null"],
+                    "required": ["form", "values"],
+                    "properties": {
+                      "form": { "type": "string", "enum": ["switch", "level", "budget", "unknown"] },
+                      "values": { "type": "array", "items": { "type": "string" } },
+                      "default": { "type": ["string", "null"] }
+                    }
+                  }
+                }
+              }
+            },
+            "next_cursor": { "type": ["string", "null"] }
+          }
+        }
+      }
+    }
+  }
+}

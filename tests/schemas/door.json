@@ -1,0 +1,39 @@
+{
+  "x-provenance": {
+    "pinned-at": "arbora 253a7e767 (origin/main, 2026-12-28)",
+    "sources": [
+      "understory specs/arbora-door/contracts/served-operations.md",
+      "arbora/api/http/app.py (the door answers every served operation through this envelope)"
+    ],
+    "note": "The envelope every served answer travels in. A refusal envelope may carry no code; the client then reads it as UNKNOWN_REFUSAL."
+  },
+  "schemas": {
+    "door-envelope": {
+      "type": "object",
+      "required": ["ok"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "result": {},
+        "meta": {
+          "type": "object",
+          "properties": {
+            "registry_digest": { "type": "string" },
+            "api_version": { "type": "string" }
+          }
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": { "type": "string" },
+            "message": { "type": "string" },
+            "retryable": { "type": "boolean" },
+            "request_id": { "type": "string" },
+            "source": { "type": "string" },
+            "op": { "type": "string" },
+            "details": { "type": "object" }
+          }
+        }
+      }
+    }
+  }
+}

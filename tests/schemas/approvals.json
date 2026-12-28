@@ -1,0 +1,93 @@
+{
+  "x-provenance": {
+    "pinned-at": "arbora 253a7e767 (origin/main, 2026-12-28)",
+    "sources": [
+      "arbora/api/ops/approvals.py (ApprovalItem model, _item() answer keys, circumstances() in approval_content.py, ApprovalsListResult, ApprovalsDecideResult)",
+      "arbora specs/hosted-api-operations/requirements.md ARBORA-OPS-R945.7 (approver_gap on approvals.list items; the field is a row of arbora, not yet served code)"
+    ],
+    "note": "approver_gap is optional until ARBORA-OPS-R945.7 lands in arbora; its shape is {needed, possible, groups, notice} per that row."
+  },
+  "schemas": {
+    "approvals-item": {
+      "type": "object",
+      "required": [
+        "approval_id",
+        "state",
+        "op",
+        "plan_digest",
+        "proposer",
+        "gate_class",
+        "approver_roles",
+        "expires_at_ms",
+        "asked_by",
+        "why_asked",
+        "approvers_needed",
+        "above_every_bypass"
+      ],
+      "properties": {
+        "approval_id": { "type": "string", "minLength": 1 },
+        "state": {
+          "type": "string",
+          "enum": ["pending", "approved", "denied", "expired", "not_verifiable", "auto_approved"]
+        },
+        "op": { "type": ["string", "null"] },
+        "action_class": { "type": ["string", "null"] },
+        "plan_digest": { "type": ["string", "null"] },
+        "proposer": { "type": ["string", "null"] },
+        "asked_over": { "type": ["string", "null"] },
+        "gate_class": { "type": ["string", "null"] },
+        "gate_source": { "type": ["string", "null"] },
+        "money": { "type": "boolean" },
+        "approver_roles": { "type": "array", "items": { "type": "string" } },
+        "expires_at_ms": { "type": ["integer", "null"] },
+        "asked_at_ms": { "type": ["integer", "null"] },
+        "asked_by": {
+          "type": "object",
+          "required": ["id", "kind", "over"],
+          "properties": {
+            "id": { "type": "string" },
+            "kind": { "type": "string" },
+            "over": { "type": "string" },
+            "run_item": { "type": ["string", "null"] },
+            "agent": { "type": ["string", "null"] },
+            "step": { "type": ["string", "null"] },
+            "above_run": { "type": ["string", "null"] }
+          }
+        },
+        "why_asked": { "type": "string" },
+        "approvers_needed": { "type": "integer", "minimum": 1 },
+        "above_every_bypass": { "type": "boolean" },
+        "approver_gap": {
+          "type": ["object", "null"],
+          "required": ["needed", "possible", "groups", "notice"],
+          "properties": {
+            "needed": { "type": "integer" },
+            "possible": { "type": "integer" },
+            "groups": { "type": "array", "items": { "type": "string" } },
+            "notice": { "type": "string" }
+          }
+        }
+      }
+    },
+    "approvals-list": {
+      "type": "object",
+      "required": ["items"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "approvals-item" } },
+        "next_cursor": { "type": ["string", "null"] },
+        "auto_approved": { "type": ["array", "null"] },
+        "auto_approved_note": { "type": ["string", "null"] },
+        "not_readable": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "approvals-decide": {
+      "type": "object",
+      "required": ["item", "changed"],
+      "properties": {
+        "item": { "type": "object" },
+        "changed": { "type": "boolean" },
+        "single_operator_reauth": { "type": "boolean" }
+      }
+    }
+  }
+}

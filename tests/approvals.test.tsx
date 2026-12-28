@@ -10,6 +10,7 @@ import {
   type ElevationView,
 } from '@/src/lib/arbora/ops';
 import { captureAlerts } from './helpers/alert';
+import { approvalItem, elevationView, standIn } from './helpers/stand-ins';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 jest.mock('@/src/lib/notify', () => ({ notify: jest.fn(async () => undefined) }));
@@ -35,34 +36,14 @@ const invokeMock = invoke as jest.MockedFunction<typeof invoke>;
 
 const DIGEST = '3f5a9c7e2b8d1406a7c4e9f0b2d8135c6a4e7f90b2c5d8e1f3a6b9c2d5e8f1a4';
 
-function approval(overrides: Partial<ApprovalItem>): ApprovalItem {
-  return {
-    approval_id: 'action_approval:a1b2c3d4',
-    state: 'pending',
-    op: 'orders.write',
-    plan_digest: DIGEST,
-    proposer: 'agent-b',
-    gate_class: 'high',
-    approver_roles: ['approver'],
-    expires_at_ms: 0,
-    ...overrides,
-  };
+// The stand-ins are the served answers, checked against the schemas arbora
+// publishes (UNDERSTORY-SURFACES-R021); the screens read their own subset.
+function approval(overrides: Partial<ApprovalItem> = {}): ApprovalItem {
+  return standIn('approvals-item', { ...approvalItem(), ...overrides }) as ApprovalItem;
 }
 
-function elevation(overrides: Partial<ElevationView>): ElevationView {
-  return {
-    elevation_id: 'e-1',
-    grantee: 'agent-a',
-    status: 'pending',
-    scopes: [{ graph: 'finance', action: 'read' }],
-    span_ms: 3_600_000,
-    justification: 'quarter close',
-    request_digest: 'abcdef0123456789ffff',
-    requested_at_ms: 0,
-    revision: 1,
-    own: false,
-    ...overrides,
-  };
+function elevation(overrides: Partial<ElevationView> = {}): ElevationView {
+  return standIn('elevation-view', { ...elevationView(), ...overrides }) as ElevationView;
 }
 
 beforeEach(() => {
@@ -120,7 +101,9 @@ describe('approvals', () => {
   // spec: UNDERSTORY-SURFACES-R011
   test('decides a pending approval with the shown plan digest', async () => {
     listApprovalsMock.mockResolvedValue({ items: [approval({})], next_cursor: null });
-    invokeMock.mockResolvedValue({ item: approval({ state: 'approved' }), changed: true });
+    invokeMock.mockResolvedValue(
+      standIn('approvals-decide', { item: approval({ state: 'approved' }), changed: true }),
+    );
     await render(<ApprovalsScreen />);
     expect(await screen.findByText(DIGEST)).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('Reason for orders.write'), 'reviewed the plan');

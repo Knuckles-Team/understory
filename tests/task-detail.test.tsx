@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import TaskScreen from '@/src/app/task/[id]';
 import { cancelTask, getTask } from '@/src/lib/arbora/ops';
 import { captureAlerts } from './helpers/alert';
+import { standIn } from './helpers/stand-ins';
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
@@ -36,10 +37,12 @@ async function tick(ms: number): Promise<void> {
 describe('task detail', () => {
   // spec: UNDERSTORY-SURFACES-R003
   test('polls every 5 seconds until the task is terminal', async () => {
-    getMock.mockResolvedValue({ value: { status: 'running' } });
+    getMock.mockResolvedValue(standIn('agent-result', { value: { status: 'running' } }));
     await render(<TaskScreen />);
     expect(await screen.findByText('running')).toBeOnTheScreen();
-    getMock.mockResolvedValue({ value: { status: 'completed', output: 'all done' } });
+    getMock.mockResolvedValue(
+      standIn('agent-result', { value: { status: 'completed', output: 'all done' } }),
+    );
     await tick(5_000);
     expect(await screen.findByText('all done')).toBeOnTheScreen();
     const settled = getMock.mock.calls.length;
@@ -51,7 +54,7 @@ describe('task detail', () => {
   // spec: UNDERSTORY-SURFACES-R003
   test('cancels only after the person confirms', async () => {
     const alerts = captureAlerts();
-    getMock.mockResolvedValue({ value: { status: 'running' } });
+    getMock.mockResolvedValue(standIn('agent-result', { value: { status: 'running' } }));
     cancelMock.mockResolvedValue({});
     await render(<TaskScreen />);
     await fireEvent.press(await screen.findByText('Cancel task'));

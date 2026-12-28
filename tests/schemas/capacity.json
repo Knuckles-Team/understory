@@ -1,0 +1,65 @@
+{
+  "x-provenance": {
+    "pinned-at": "arbora 253a7e767 (origin/main, 2026-12-28)",
+    "sources": [
+      "arbora/api/contracts/running_agents.py (RunningAgentsResult, RunningAgent, ModelLimit, ModelWait; SCHEMA_VERSION '1'; extra='forbid')",
+      "arbora/api/ops/capacity.py (capacity.agents.running, handler handle_running_agents)",
+      "arbora specs/adaptive-capacity/requirements.md ARBORA-CAPACITY-R755/R756 (the read and its controls; R756.4 agents.tasks.prioritise is a next-release row and is not served yet)"
+    ],
+    "note": "The controls a served read lists per agent are pause, resume and stop; stop is agents.tasks.cancel (ARBORA-OPS-R989.2). The answer is additive: a new field is optional, an existing field is never renamed or retyped."
+  },
+  "schemas": {
+    "capacity-agents-running": {
+      "type": "object",
+      "required": ["schema_version", "count", "agents", "model_limits"],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "count": { "type": "integer", "minimum": 0 },
+        "agents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["agent_id", "run_id", "work_item_id", "stage", "state", "controls"],
+            "properties": {
+              "agent_id": { "type": ["string", "null"] },
+              "run_id": { "type": "string", "minLength": 1 },
+              "work_item_id": { "type": "string" },
+              "stage": { "type": "string" },
+              "state": { "type": "string", "enum": ["running", "paused"] },
+              "controls": {
+                "type": "array",
+                "items": { "type": "string", "enum": ["pause", "resume", "stop"] }
+              },
+              "parent_run_id": { "type": ["string", "null"] },
+              "paused_by": { "type": "array", "items": { "type": "string" } },
+              "waits_for_model": {
+                "type": ["object", "null"],
+                "required": ["endpoint", "position", "waiting_ms"],
+                "properties": {
+                  "endpoint": { "type": "string" },
+                  "position": { "type": "integer", "minimum": 1 },
+                  "waiting_ms": { "type": "integer", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "model_limits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["endpoint", "limit", "source"],
+            "properties": {
+              "endpoint": { "type": "string" },
+              "limit": { "type": ["integer", "null"] },
+              "source": { "type": "string", "enum": ["engine", "fallback", "unasked"] },
+              "reason": { "type": ["string", "null"] },
+              "in_use": { "type": ["integer", "null"] },
+              "waiting": { "type": ["integer", "null"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "x-provenance": {
+    "pinned-at": "arbora 253a7e767 (origin/main, 2026-12-28)",
+    "sources": ["arbora/api/ops/agents.py (AgentResult, line 433: value is any object)"],
+    "note": "The engine fills the value per catalog, so arbora publishes the shape only to this depth. The app parses it tolerant (normalizeTask) and never reads a field the engine did not publish."
+  },
+  "schemas": {
+    "agent-result": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "value": { "type": "object" }
+      }
+    }
+  }
+}
