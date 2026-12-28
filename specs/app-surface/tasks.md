@@ -11,8 +11,8 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T007 [US3] UNDERSTORY-SURFACES-R007 Surface Activity refusals and prove the baseline and notification.
 - [x] T008 [US4] UNDERSTORY-SURFACES-R008 Prove the saved surface URL.
 - [x] T009 [US4] UNDERSTORY-SURFACES-R009 Prove the identity, the connection test, the door override and sign-out.
-- [ ] T010 [US4] UNDERSTORY-SURFACES-R010 Refuse surface URLs off the door origin and block off-origin navigation.
-- [ ] T011 [US2] UNDERSTORY-SURFACES-R011 Add the approvals queue with `approvals.list` and `approvals.decide`.
+- [x] T010 [US4] UNDERSTORY-SURFACES-R010 Refuse surface URLs off the door origin and block off-origin navigation.
+- [x] T011 [US2] UNDERSTORY-SURFACES-R011 Add the approvals queue with `approvals.list` and `approvals.decide`.
 - [ ] T038 [US5] UNDERSTORY-SURFACES-R030 Prove the rollup through its child rows. Size: S, 1 PR, 1 hour.
 - [ ] T030 [US5] UNDERSTORY-SURFACES-R030.1 A planet link opens one world at one place. Size: S, 1 PR, 3 hours.
 - [ ] T031 [US5] UNDERSTORY-SURFACES-R030.2 Sign-in comes first and then the link goes on. Size: S, 1 PR, 2 hours.
