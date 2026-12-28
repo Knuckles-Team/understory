@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import NewElevation from '@/src/app/elevation/new';
 import { requestElevation } from '@/src/lib/arbora/ops';
+import { elevationWrite, standIn } from './helpers/stand-ins';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 jest.mock('@/src/lib/arbora/ops', () => ({
@@ -38,7 +39,11 @@ describe('elevation request', () => {
 
   // spec: UNDERSTORY-SURFACES-R005
   test('submits the request and shows the digest receipt', async () => {
-    requestMock.mockResolvedValue({ status: 'pending', receipt: { request_digest: 'digest-xyz' } });
+    // The served answer of access.elevation.request: the elevation plus its
+    // receipt (UNDERSTORY-SURFACES-R021 stand-in).
+    requestMock.mockResolvedValue(
+      standIn('elevation-write', elevationWrite({ receipt: { audit_ref: 'audit-1', request_digest: 'digest-xyz' } })),
+    );
     await render(<NewElevation />);
     await fireEvent.changeText(screen.getByPlaceholderText('graph name'), 'finance');
     await fireEvent.changeText(screen.getByPlaceholderText('Why this elevation is needed…'), 'quarter close');

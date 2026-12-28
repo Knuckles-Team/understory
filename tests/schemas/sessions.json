@@ -1,0 +1,45 @@
+{
+  "x-provenance": {
+    "pinned-at": "arbora 253a7e767 (origin/main, 2026-12-28)",
+    "sources": [
+      "arbora specs/fleet-catalog-and-tools/requirements.md ARBORA-FLEET-R140.9 (computer_use.sessions lists session id, host record id, requester, purpose, scope, class, state, start and end time; computer_use.stop ends one session or all; the operations are waiting rows, not served code yet)",
+      "arbora specs/fleet-catalog-and-tools/contracts/computer-use-door.md (the door forwards the call and its answer; refusal codes SESSION_UNKNOWN, SESSION_FORBIDDEN, stop_not_confirmed)"
+    ],
+    "note": "arbora has not pinned the answer field names of these two operations; the names below are the client's reading of the ARBORA-FLEET-R140.9 sentence and turn red when arbora pins its own."
+  },
+  "schemas": {
+    "computer-use-sessions": {
+      "type": "object",
+      "required": ["sessions"],
+      "properties": {
+        "sessions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["session_id", "state"],
+            "properties": {
+              "session_id": { "type": "string", "minLength": 1 },
+              "host_record_id": { "type": ["string", "null"] },
+              "requester": { "type": ["string", "null"] },
+              "purpose": { "type": ["string", "null"] },
+              "scope": { "type": ["string", "null"] },
+              "class": { "type": ["string", "null"] },
+              "state": { "type": "string" },
+              "start_ms": { "type": ["integer", "null"] },
+              "end_ms": { "type": ["integer", "null"] },
+              "steps": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "next_cursor": { "type": ["string", "null"] }
+      }
+    },
+    "computer-use-stop": {
+      "type": "object",
+      "properties": {
+        "stopped": { "type": "array", "items": { "type": "string" } },
+        "not_confirmed": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

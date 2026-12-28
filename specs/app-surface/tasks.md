@@ -62,7 +62,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T019 [US5] UNDERSTORY-SURFACES-R020.8 Add the store compliance check and the review notes, bound to `tests/store-compliance.test.ts::the web view loads bundled code only and no code update path exists`.
 - [ ] T020 [US5] UNDERSTORY-SURFACES-R020.9 Add the accessibility behaviour of the native parts, bound to `tests/ide-a11y.test.tsx::native IDE controls have names, roles, 44 point targets and scale to 200 percent text`.
 - [ ] T021 [US5] UNDERSTORY-SURFACES-R020.10 Add the device acceptance journey, bound to `e2e/ide-device.test.ts::the Code journey passes with every refusal shown on each device target`.
-- [ ] T042 [US1] UNDERSTORY-SURFACES-R021 Check the stand-ins.
+- [x] T042 [US1] UNDERSTORY-SURFACES-R021 Check the stand-ins.
   - Files: new: `tests/answer-stand-ins.test.ts`.
   - Outcome: The test must read every stand-in and fail on a planted wrong field.
   - Refusal triggers: n/a: the row states no refusal.

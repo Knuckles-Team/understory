@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import RunsScreen from '@/src/app/(tabs)/runs';
 import { ArboraError } from '@/src/lib/arbora/client';
 import { listTasks, runAgent } from '@/src/lib/arbora/ops';
+import { standIn } from './helpers/stand-ins';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 jest.mock('@/src/lib/arbora/ops', () => ({
@@ -41,7 +42,7 @@ describe('runs', () => {
   // spec: UNDERSTORY-SURFACES-R002
   test('starts a run from the prompt and opens its task', async () => {
     listMock.mockResolvedValue([]);
-    runMock.mockResolvedValue({ value: { task_id: 't-7' } });
+    runMock.mockResolvedValue(standIn('agent-result', { value: { task_id: 't-7' } }));
     await render(<RunsScreen />);
     await fireEvent.changeText(screen.getByPlaceholderText('Run an agent task…'), 'summarize the day');
     await fireEvent.press(screen.getByText('Send'));
