@@ -1,10 +1,12 @@
 import { invoke } from '@/src/lib/arbora/client';
+import { loadTokens } from '@/src/lib/auth/tokens';
 import {
   agentMessage,
   approveElevation,
   cancelTask,
   extractOutput,
   extractTaskId,
+  listApprovals,
   listElevations,
   listTasks,
   revokeElevation,
@@ -12,11 +14,14 @@ import {
 import { elevationView, standIn } from './helpers/stand-ins';
 
 jest.mock('@/src/lib/arbora/client', () => ({ invoke: jest.fn() }));
+jest.mock('@/src/lib/auth/tokens', () => ({ loadTokens: jest.fn() }));
 
 const invokeMock = invoke as jest.MockedFunction<typeof invoke>;
+const loadTokensMock = loadTokens as jest.MockedFunction<typeof loadTokens>;
 
 beforeEach(() => {
   invokeMock.mockReset();
+  loadTokensMock.mockReset();
 });
 
 describe('effects carry an idempotency key', () => {
@@ -45,6 +50,28 @@ describe('effects carry an idempotency key', () => {
 });
 
 describe('result reading', () => {
+  // spec: UNDERSTORY-SURFACES-R040
+  test('asks with without_approver only when the caller holds identity:read', async () => {
+    invokeMock.mockResolvedValue({ items: [], next_cursor: null });
+    loadTokensMock.mockResolvedValue(null);
+    await listApprovals();
+    expect(invokeMock).toHaveBeenCalledTimes(1);
+    expect(invokeMock).toHaveBeenCalledWith('approvals.list', { limit: 50 });
+    loadTokensMock.mockResolvedValue({
+      accessToken: 'access-1',
+      refreshToken: null,
+      expiresAt: 0,
+      scope: 'openid identity:read',
+      claims: {},
+    });
+    await listApprovals();
+    expect(invokeMock).toHaveBeenCalledTimes(2);
+    expect(invokeMock).toHaveBeenLastCalledWith('approvals.list', {
+      limit: 50,
+      without_approver: true,
+    });
+  });
+
   // spec: UNDERSTORY-SURFACES-R002
   test('reads tasks from the list result and drops rows without an id', async () => {
     // The engine fills the value per catalog, so the rows inside are loose

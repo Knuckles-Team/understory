@@ -1,4 +1,5 @@
 import * as Crypto from 'expo-crypto';
+import { loadTokens } from '@/src/lib/auth/tokens';
 import { ArboraError, invoke } from './client';
 
 /**
@@ -94,6 +95,18 @@ export interface ApprovalItem {
   gate_class: string;
   approver_roles: string[];
   expires_at_ms: number | null;
+  /**
+   * The served gap of a request nobody can approve (ARBORA-OPS-R945.7):
+   * the sentence `notice` is shown as served and never read as markup.
+   */
+  approver_gap?: ApproverGap | null;
+}
+
+export interface ApproverGap {
+  needed: number;
+  possible: number;
+  groups: string[];
+  notice: string;
 }
 
 export interface ApprovalPage {
@@ -103,9 +116,16 @@ export interface ApprovalPage {
 
 /** One page of the approval inbox, paged with `limit` 50 (UNDERSTORY-SURFACES-R011). */
 export async function listApprovals(cursor?: string): Promise<ApprovalPage> {
+  // A caller that holds identity:read also sees the requests of the tenant
+  // that nobody can approve (ARBORA-OPS-R945.7); that view gives no params
+  // and no right to approve. The granted scope string is the only scope
+  // evidence the client holds, so the ask follows it.
+  const tokens = await loadTokens();
+  const holdsIdentityRead = (tokens?.scope ?? '').split(/\s+/).includes('identity:read');
   const page = await invoke<unknown>('approvals.list', {
     limit: 50,
     ...(cursor ? { cursor } : {}),
+    ...(holdsIdentityRead ? { without_approver: true } : {}),
   });
   if (page && typeof page === 'object' && !Array.isArray(page)) {
     const record = page as { items?: unknown; next_cursor?: unknown };
