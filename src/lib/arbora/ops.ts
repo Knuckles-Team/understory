@@ -372,6 +372,108 @@ export async function resumeAgent(runId: string): Promise<unknown> {
   return invoke('agents.tasks.resume', { run_id: runId }, { idempotencyKey: Crypto.randomUUID() });
 }
 
+// ------------------------------------------------------- screen sessions
+
+export interface ScreenSession {
+  session_id: string;
+  host_record_id: string | null;
+  requester: string | null;
+  purpose: string | null;
+  scope: string | null;
+  class: string | null;
+  state: string;
+  start_ms: number | null;
+  end_ms: number | null;
+  steps: string[];
+}
+
+export interface ScreenSessions {
+  sessions: ScreenSession[];
+  next_cursor: string | null;
+}
+
+export interface StopSessionsAnswer {
+  stopped: string[];
+  not_confirmed: string[];
+}
+
+function parseStopAnswer(answer: unknown): StopSessionsAnswer {
+  if (!answer || typeof answer !== 'object' || Array.isArray(answer)) {
+    return { stopped: [], not_confirmed: [] };
+  }
+  const record = answer as { stopped?: unknown; not_confirmed?: unknown };
+  return {
+    stopped: Array.isArray(record.stopped) ? (record.stopped as string[]) : [],
+    not_confirmed: Array.isArray(record.not_confirmed) ? (record.not_confirmed as string[]) : [],
+  };
+}
+
+function normalizeSession(value: unknown): ScreenSession | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const sessionId = typeof record.session_id === 'string' ? record.session_id : '';
+  if (!sessionId) return null;
+  const text = (key: string): string | null => (typeof record[key] === 'string' ? (record[key] as string) : null);
+  const num = (key: string): number | null => (typeof record[key] === 'number' ? (record[key] as number) : null);
+  return {
+    session_id: sessionId,
+    host_record_id: text('host_record_id'),
+    requester: text('requester'),
+    purpose: text('purpose'),
+    scope: text('scope'),
+    class: text('class'),
+    state: typeof record.state === 'string' ? record.state : 'unknown',
+    start_ms: num('start_ms'),
+    end_ms: num('end_ms'),
+    steps: Array.isArray(record.steps) ? (record.steps as string[]) : [],
+  };
+}
+
+/**
+ * The live screen sessions of the caller's tenant (ARBORA-FLEET-R140.9):
+ * session id, host record id, requester, purpose, scope, class, state,
+ * start and end time, in pages. The operations are waiting rows of arbora
+ * and not served code yet; the wire names are the client's reading of the
+ * row's sentence and turn red when arbora pins its own (the pinned
+ * schemas carry the same note).
+ */
+export async function listScreenSessions(cursor?: string): Promise<ScreenSessions> {
+  const answer = await invoke<unknown>('computer_use.sessions', cursor ? { cursor } : {});
+  if (!answer || typeof answer !== 'object' || Array.isArray(answer)) {
+    throw new ArboraError('BAD_ANSWER', 0, true, {}, 'The sessions read returned no answer.');
+  }
+  const record = answer as { sessions?: unknown; next_cursor?: unknown };
+  if (!Array.isArray(record.sessions)) {
+    throw new ArboraError('BAD_ANSWER', 0, true, {}, 'The sessions answer carries no sessions list.');
+  }
+  return {
+    sessions: record.sessions.map(normalizeSession).filter((session): session is ScreenSession => session !== null),
+    next_cursor: typeof record.next_cursor === 'string' ? record.next_cursor : null,
+  };
+}
+
+/**
+ * End one session or every session of the tenant (ARBORA-FLEET-R140.9).
+ * A stop needs no approval because it only gives control back. A provider
+ * that does not answer is reported as `stop_not_confirmed`; the view shows
+ * the served code unchanged and the next read shows the result. The client
+ * sends an idempotency key with every stop (the seam's wire shape), so a
+ * retry replays the recorded outcome instead of ending twice.
+ */
+export async function stopSession(sessionId: string): Promise<StopSessionsAnswer> {
+  const answer = await invoke(
+    'computer_use.stop',
+    { session_id: sessionId },
+    { idempotencyKey: Crypto.randomUUID() },
+  );
+  return parseStopAnswer(answer);
+}
+
+export async function stopAllSessions(): Promise<StopSessionsAnswer> {
+  const answer = await invoke('computer_use.stop', { all: true }, { idempotencyKey: Crypto.randomUUID() });
+  return parseStopAnswer(answer);
+}
+
 // ------------------------------------------------------------------- tasks
 
 function pickString(source: Record<string, unknown>, keys: string[]): string {
