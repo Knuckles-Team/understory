@@ -113,6 +113,7 @@ function Gate() {
     >
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="index" />
+      <Stack.Screen name="planet" options={{ animation: 'fade' }} />
       <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
       <Stack.Screen name="owner-approvers" options={{ animation: 'fade' }} />
       <Stack.Screen name="settings" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />

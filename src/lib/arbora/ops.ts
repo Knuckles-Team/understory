@@ -1,6 +1,34 @@
 import * as Crypto from 'expo-crypto';
 import { loadTokens } from '@/src/lib/auth/tokens';
-import { ArboraError, invoke } from './client';
+import { logCall } from '@/src/lib/log';
+import { ArboraError, invoke as callServedOp, type InvokeOptions } from './client';
+
+/**
+ * One served call through the door: the app log keeps its operation, its
+ * code and its duration (UNDERSTORY-SURFACES-R030.7), and nothing else —
+ * never a world, a place or an edit. The served call keeps the arity the
+ * wrapper received; the log is the only thing the call gains.
+ */
+async function invoke<T = unknown>(
+  op: string,
+  params?: Record<string, unknown>,
+  options?: InvokeOptions,
+): Promise<T> {
+  const started = Date.now();
+  try {
+    const answer =
+      params === undefined
+        ? await callServedOp<T>(op)
+        : options === undefined
+          ? await callServedOp<T>(op, params)
+          : await callServedOp<T>(op, params, options);
+    logCall(op, 'OK', Date.now() - started);
+    return answer;
+  } catch (error) {
+    logCall(op, error instanceof ArboraError ? error.code : 'ERROR', Date.now() - started);
+    throw error;
+  }
+}
 
 /**
  * Typed wrappers for the served operations Understory uses, with defensive
