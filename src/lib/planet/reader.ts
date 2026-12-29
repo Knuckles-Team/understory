@@ -47,6 +47,8 @@ export const MAX_PAYLOAD_BYTES = 64 * 1024 * 1024;
 export const EDIT_PAGE_LIMIT = 1000;
 /** New entries are read every 5 s while the screen is in front. */
 export const POLL_INTERVAL_MS = 5_000;
+/** After a failed read the next read waits 5 s, 10 s, 20 s and then every 30 s. */
+export const PLANET_RETRY_DELAYS_MS: readonly number[] = [5_000, 10_000, 20_000, 30_000];
 /** A snapshots call holds at most 64 brick keys. */
 export const BRICK_KEYS_PER_CALL = 64;
 /** At most 4 snapshots calls run at once. */
@@ -126,7 +128,7 @@ export interface PlanetReaderState {
   recordsFull: boolean;
   unknownAtSeq: number | null;
   brickCount: number;
-  lastError: { code: string; message: string } | null;
+  lastError: { code: string; message: string; requestId?: string } | null;
 }
 
 /** One verified brick of the world. */
@@ -311,9 +313,16 @@ function inView(lo: string, hi: string, view: PlanetView): boolean {
   return !(hiValue < viewLo || loValue > viewHi);
 }
 
-function toErrorInfo(error: unknown): { code: string; message: string } {
-  if (error instanceof PlanetReadRefusal || error instanceof ArboraError) {
+function toErrorInfo(error: unknown): { code: string; message: string; requestId?: string } {
+  if (error instanceof PlanetReadRefusal) {
     return { code: error.code, message: error.message };
+  }
+  if (error instanceof ArboraError) {
+    // The refusal banner of the screen shows the request id of the door, so
+    // the error keeps it (UNDERSTORY-SURFACES-R030.6).
+    return error.requestId === undefined
+      ? { code: error.code, message: error.message }
+      : { code: error.code, message: error.message, requestId: error.requestId };
   }
   return { code: 'ERROR', message: error instanceof Error ? error.message : 'The planet read failed.' };
 }
@@ -338,10 +347,11 @@ export class PlanetReader {
   private unknownAtSeq: number | null = null;
   private payloadFull = false;
   private recordsFull = false;
-  private lastError: { code: string; message: string } | null = null;
+  private lastError: { code: string; message: string; requestId?: string } | null = null;
   private view: PlanetView | null = null;
   private refillFromSeq = 0;
-  private timer: ReturnType<typeof setInterval> | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private failedTicks = 0;
   private busy = false;
   private closed = true;
   private foreground = true;
@@ -363,7 +373,7 @@ export class PlanetReader {
   close(): void {
     this.closed = true;
     if (this.timer !== null) {
-      clearInterval(this.timer);
+      clearTimeout(this.timer);
       this.timer = null;
     }
     this.ref = null;
@@ -383,6 +393,7 @@ export class PlanetReader {
     this.refillFromSeq = 0;
     this.busy = false;
     this.foreground = true;
+    this.failedTicks = 0;
   }
 
   /** The reading runs while the screen is in front and pauses behind it. */
@@ -390,7 +401,7 @@ export class PlanetReader {
     this.foreground = front;
     if (!front) {
       if (this.timer !== null) {
-        clearInterval(this.timer);
+        clearTimeout(this.timer);
         this.timer = null;
       }
       return;
@@ -617,18 +628,40 @@ export class PlanetReader {
     this.busy = true;
     try {
       await this.readLoop();
+      // A good read ends the wait: the last error is gone and the next read
+      // follows every 5 s again.
+      this.failedTicks = 0;
+      this.lastError = null;
     } catch (error) {
+      // The read waits and tries again; the screen states the last error
+      // while the waiting goes on (UNDERSTORY-SURFACES-R030.6).
+      this.failedTicks += 1;
       this.lastError = toErrorInfo(error);
     } finally {
       this.busy = false;
     }
+    this.scheduleTick();
+  }
+
+  /**
+   * The next read: 5 s after a good read. After a failed read the reader
+   * waits 5 s, 10 s, 20 s and then every 30 s (UNDERSTORY-SURFACES-R030.6),
+   * so a lost connection does not knock on the door every 5 s for ever.
+   */
+  private scheduleTick(): void {
+    if (this.timer !== null || this.closed || !this.foreground) return;
+    const delay =
+      this.failedTicks === 0
+        ? POLL_INTERVAL_MS
+        : PLANET_RETRY_DELAYS_MS[Math.min(this.failedTicks - 1, PLANET_RETRY_DELAYS_MS.length - 1)];
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      void this.tick();
+    }, delay);
   }
 
   private startPolling(): void {
-    if (this.timer !== null || this.closed) return;
-    this.timer = setInterval(() => {
-      void this.tick();
-    }, POLL_INTERVAL_MS);
+    this.scheduleTick();
   }
 
   private requireRef(): PlanetRef {
