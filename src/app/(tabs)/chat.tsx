@@ -12,6 +12,7 @@ import {
 import { isTerminalStatus } from '@/src/lib/config';
 import { relTime } from '@/src/lib/format';
 import { Button, EmptyState, ErrorBanner, MonoText, Screen, ScreenHeader, SettingsButton, StatusPill, TextField } from '@/src/components/ui';
+import { PushToTalk } from '@/src/components/push-to-talk';
 import { useStyles, type Theme } from '@/src/theme';
 
 const THREAD_KEY = 'understory.chat.v1';
@@ -127,8 +128,7 @@ export default function ChatScreen() {
     };
   }, [messages]);
 
-  const send = useCallback(async () => {
-    const text = input.trim();
+  const sendText = useCallback(async (text: string) => {
     if (!text || sending) return;
     setSending(true);
     setError(null);
@@ -139,7 +139,6 @@ export default function ChatScreen() {
       ts: Date.now(),
     };
     setMessages((current) => [...current, userMessage]);
-    setInput('');
     try {
       const response = await runAgent(agentMessage(text));
       let taskId = extractTaskId(response);
@@ -176,7 +175,17 @@ export default function ChatScreen() {
     } finally {
       setSending(false);
     }
-  }, [input, sending]);
+  }, [sending]);
+
+  const send = useCallback(async () => {
+    const text = input.trim();
+    if (!text || sending) return;
+    setInput('');
+    await sendText(text);
+  }, [input, sending, sendText]);
+
+  // The speech control sends its words through the present message call.
+  const speak = useCallback((words: string) => sendText(words), [sendText]);
 
   const newChat = useCallback(() => {
     Alert.alert('New chat', 'Start a fresh thread? The current conversation is cleared from this device.', [
@@ -253,6 +262,9 @@ export default function ChatScreen() {
           />
         )}
         <ErrorBanner error={error} onRetry={() => void send()} />
+        <View style={styles.speechRow}>
+          <PushToTalk onWords={speak} disabled={sending} />
+        </View>
         <View style={styles.inputBar}>
           <TextField
             style={styles.input}
@@ -287,6 +299,7 @@ function makeStyles(t: Theme) {
     bubbleMeta: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: t.space[2] },
     bubbleError: { ...t.type('meta'), color: c.destructive },
     bubbleTime: { ...t.type('meta'), color: c.mutedForeground },
+    speechRow: { paddingHorizontal: t.space[3], paddingTop: t.space[2] },
     inputBar: {
       flexDirection: 'row' as const,
       alignItems: 'flex-end' as const,

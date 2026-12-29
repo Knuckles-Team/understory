@@ -11,6 +11,23 @@ jest.mock('@/src/lib/arbora/ops', () => ({
   runAgent: jest.fn(),
 }));
 
+// The speech control is native and the Chat tests never hold it; a quiet
+// stand-in keeps the module graph whole (UNDERSTORY-SURFACES-R024).
+jest.mock('expo-speech-recognition', () => ({
+  ExpoSpeechRecognitionModule: {
+    requestMicrophonePermissionsAsync: jest.fn(),
+    isRecognitionAvailable: jest.fn(),
+    supportsRecording: jest.fn(),
+    start: jest.fn(),
+    stop: jest.fn(),
+    abort: jest.fn(),
+    addListener: jest.fn(() => ({ remove: jest.fn() })),
+  },
+}));
+jest.mock('expo-file-system', () => ({
+  File: jest.fn(() => ({ delete: jest.fn() })),
+}));
+
 const getMock = getTask as jest.MockedFunction<typeof getTask>;
 const runMock = runAgent as jest.MockedFunction<typeof runAgent>;
 
