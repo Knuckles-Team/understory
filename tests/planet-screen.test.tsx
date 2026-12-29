@@ -8,8 +8,10 @@
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { AppState, type AppStateStatus } from 'react-native';
 import PlanetScreen from '@/src/app/planet';
 import { ArboraError, invoke } from '@/src/lib/arbora/client';
+import { clearLog, logCall, readLog } from '@/src/lib/log';
 import type { PlanetEditsPage, PlanetEntry } from '@/src/lib/arbora/ops';
 import { clearPendingPlanetLink } from '@/src/lib/planet/link';
 import { planetEntry, standIn } from './helpers/stand-ins';
@@ -141,6 +143,7 @@ beforeEach(() => {
   routeOps(handlers);
   replaceMock.mockClear();
   clearPendingPlanetLink();
+  clearLog();
   mode = 'healthy';
 });
 
@@ -347,5 +350,82 @@ describe('planet screen', () => {
     await settle();
     expect(screen.getByText('Live.')).toBeOnTheScreen();
     expect(screen.queryByText('No connection, trying again')).toBeNull();
+  });
+
+  // spec: UNDERSTORY-SURFACES-R030.7
+  test('stops in the background and frees the view', async () => {
+    // The dev console writes of this test stay out of the test log: the
+    // bound outcome is the ring, the calls and the freed view.
+    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const listeners: ((state: AppStateStatus) => void)[] = [];
+    const addSpy = jest.spyOn(AppState, 'addEventListener');
+    addSpy.mockImplementation(((type: 'change', handler: (state: AppStateStatus) => void) => {
+      listeners.push(handler);
+      return {
+        remove: () => {
+          const at = listeners.indexOf(handler);
+          if (at >= 0) listeners.splice(at, 1);
+        },
+      };
+    }) as unknown as typeof AppState.addEventListener);
+    const fireAppState = (state: AppStateStatus): void => {
+      for (const handler of [...listeners]) handler(state);
+    };
+
+    const view = await show();
+    await settle();
+    expect(screen.getByText('Live.')).toBeOnTheScreen();
+    const callsBefore = invokeMock.mock.calls.length;
+
+    // The app leaves the front: no call and no frame comes 1 s after.
+    await act(async () => {
+      fireAppState('background');
+    });
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(30_000);
+    });
+    expect(invokeMock.mock.calls.length).toBe(callsBefore);
+
+    // The app comes back and the reading goes on.
+    await act(async () => {
+      fireAppState('active');
+    });
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(5_000);
+    });
+    await settle();
+    expect(invokeMock.mock.calls.length).toBeGreaterThan(callsBefore);
+    expect(screen.getByText('Live.')).toBeOnTheScreen();
+
+    // Closing the screen frees the view: the reader closes and nothing is
+    // read again.
+    await view.unmount();
+    const callsAfterClose = invokeMock.mock.calls.length;
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(30_000);
+    });
+    expect(invokeMock.mock.calls.length).toBe(callsAfterClose);
+    expect(listeners).toHaveLength(0);
+
+    // The ring of the session holds no world and no place: an entry holds
+    // the operation, the code and the duration, and nothing else.
+    const entries = readLog();
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) {
+      expect(Object.keys(entry).sort()).toEqual(['code', 'ms', 'op']);
+    }
+    const ringText = JSON.stringify(entries);
+    expect(ringText).not.toMatch(/earth-1|moon-a|51\.5|-0\.12/);
+
+    // Entry 201 replaces the first.
+    clearLog();
+    for (let index = 1; index <= 201; index++) logCall(`op-${index}`, 'OK', index);
+    const ring = readLog();
+    expect(ring).toHaveLength(200);
+    expect(ring[0]?.op).toBe('op-2');
+    expect(ring[ring.length - 1]?.op).toBe('op-201');
+
+    addSpy.mockRestore();
+    consoleSpy.mockRestore();
   });
 });

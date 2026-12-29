@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { originOf } from '@/src/lib/auth/discovery';
+import {
+  notePendingPlanetLink,
+  notePlanetLinkRefusal,
+  parsePlanetLink,
+  planetRoutePath,
+} from '@/src/lib/planet/link';
 import { checkSurfaceUrl, getArboraBase, loadSettings, saveSettings, type Settings } from '@/src/lib/settings';
 import { Button, Card, ErrorBanner, Hint, IconButton, Screen, ScreenHeader, SettingsButton, TextField, Tile } from '@/src/components/ui';
 import { useStyles, type Theme } from '@/src/theme';
@@ -13,6 +20,32 @@ const SLOTS: { slot: Slot; label: string; hint: string }[] = [
   { slot: 'evidenceUrl', label: 'Evidence', hint: 'The decision evidence page: premises, derivations and certificates.' },
   { slot: 'marketsUrl', label: 'Markets', hint: 'The markets page: assets, charts and strategies, read only.' },
 ];
+
+/** A planet link claims the planet host and nothing else. */
+const PLANET_URL = /^understory:\/\/planet(?=[/?]|$)/i;
+const PLANET_SCHEME = /^understory:\/\//i;
+
+/**
+ * The City page hands a planet link to the app (UNDERSTORY-SURFACES-R030.7):
+ * the page's button opens `understory://planet?…` and the app opens its own
+ * planet screen for exactly those three values, through the same seam the
+ * system's door uses. The link never loads in the page, and the app shows
+ * and logs no part of a refused link. Any other link of the scheme never
+ * loads in the page either; a page origin loads as usual.
+ */
+function shouldStartLoad(url: string): boolean {
+  if (!PLANET_SCHEME.test(url)) return true;
+  if (!PLANET_URL.test(url)) return false;
+  const parsed = parsePlanetLink(url);
+  if (!parsed.ok) {
+    notePlanetLinkRefusal();
+    router.push('/');
+    return false;
+  }
+  notePendingPlanetLink(parsed.link);
+  router.push(planetRoutePath(parsed.link));
+  return false;
+}
 
 export default function CityScreen() {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -102,7 +135,8 @@ export default function CityScreen() {
             javaScriptEnabled
             domStorageEnabled
             allowsInlineMediaPlayback
-            originWhitelist={doorOrigin ? [doorOrigin] : undefined}
+            originWhitelist={doorOrigin ? [doorOrigin, 'understory://*'] : ['http://*', 'https://*', 'understory://*']}
+            onShouldStartLoadWithRequest={({ url }) => shouldStartLoad(url)}
           />
         </View>
       ) : (

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Text, View } from 'react-native';
+import { AppState, type AppStateStatus, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import {
   PLANET_LINK_REFUSAL_MESSAGE,
@@ -75,17 +75,64 @@ export default function PlanetScreen() {
     takePendingPlanetLink();
   }, [opened, world, body, at]);
 
-  // The reading of the planet (UNDERSTORY-SURFACES-R030.4, R030.6): the
-  // screen opens the reader and keeps its state and its last picture. The
-  // first read tries again after 5 s, 10 s, 20 s and then every 30 s while
-  // the connection is lost; a later lost connection is the reader's own
-  // wait. Nothing of the planet stays when the screen closes.
+  // The reading of the planet (UNDERSTORY-SURFACES-R030.4, R030.6, R030.7):
+  // the screen opens the reader and keeps its state and its last picture.
+  // The first read tries again after 5 s, 10 s, 20 s and then every 30 s
+  // while the connection is lost; a later lost connection is the reader's
+  // own wait. When the app leaves the front the reading and the screen's
+  // clock stop and stay stopped until the app returns; closing the screen
+  // frees the reader and nothing of the planet stays.
   useEffect(() => {
     if (!parsed.ok || world === undefined || body === undefined) return;
+    if (AppState.currentState !== 'active') return;
     const reader = new PlanetReader(world, body);
     let alive = true;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let retryWaiting = false;
     let attempt = 0;
+    let poll: ReturnType<typeof setInterval> | null = null;
+
+    const setPolling = (running: boolean): void => {
+      if (running) {
+        if (poll !== null) return;
+        poll = setInterval(() => {
+          if (!alive) return;
+          setModel((current) => {
+            const readerState = reader.snapshot();
+            const healthy = current.opened && readerState.lastError === null && readerState.unknownAtSeq === null;
+            const picture = healthy
+              ? { at: Date.now(), entryCount: readerState.entryCount, brickCount: readerState.brickCount }
+              : current.picture;
+            return { ...current, readerState, picture, nowMs: Date.now() };
+          });
+        }, 1_000);
+        return;
+      }
+      if (poll !== null) {
+        clearInterval(poll);
+        poll = null;
+      }
+    };
+
+    const cancelRetry = (): void => {
+      if (retryTimer !== null) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+    };
+
+    const scheduleRetry = (): void => {
+      if (retryTimer !== null) return;
+      retryWaiting = true;
+      const delay = PLANET_RETRY_DELAYS_MS[Math.min(attempt, PLANET_RETRY_DELAYS_MS.length - 1)];
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        retryWaiting = false;
+        attempt += 1;
+        reader.close();
+        void openPlanet();
+      }, delay);
+    };
 
     const openPlanet = async (): Promise<void> => {
       try {
@@ -96,34 +143,31 @@ export default function PlanetScreen() {
         if (!alive) return;
         const refusal = toScreenError(error);
         setModel((current) => ({ ...current, firstLoadError: refusal, retryAttempt: attempt }));
-        if (refusal.code === 'NETWORK_ERROR') {
-          const delay = PLANET_RETRY_DELAYS_MS[Math.min(attempt, PLANET_RETRY_DELAYS_MS.length - 1)];
-          retryTimer = setTimeout(() => {
-            attempt += 1;
-            reader.close();
-            void openPlanet();
-          }, delay);
-        }
+        if (refusal.code === 'NETWORK_ERROR') scheduleRetry();
       }
     };
-    void openPlanet();
 
-    const poll = setInterval(() => {
+    void openPlanet();
+    setPolling(true);
+
+    const subscription = AppState.addEventListener('change', (next: AppStateStatus) => {
       if (!alive) return;
-      setModel((current) => {
-        const readerState = reader.snapshot();
-        const healthy = current.opened && readerState.lastError === null && readerState.unknownAtSeq === null;
-        const picture = healthy
-          ? { at: Date.now(), entryCount: readerState.entryCount, brickCount: readerState.brickCount }
-          : current.picture;
-        return { ...current, readerState, picture, nowMs: Date.now() };
-      });
-    }, 1_000);
+      if (next === 'active') {
+        reader.setForeground(true);
+        setPolling(true);
+        if (retryWaiting && retryTimer === null) scheduleRetry();
+      } else {
+        reader.setForeground(false);
+        setPolling(false);
+        cancelRetry();
+      }
+    });
 
     return () => {
       alive = false;
-      if (retryTimer !== null) clearTimeout(retryTimer);
-      clearInterval(poll);
+      subscription.remove();
+      cancelRetry();
+      setPolling(false);
       reader.close();
     };
   }, [parsed.ok, world, body]);
