@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { Alert, AppState, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import {
   agentMessage,
+  cancelTask,
   extractTaskId,
   listTasks,
+  pauseAgent,
+  readRunningAgents,
+  resumeAgent,
   runAgent,
+  type RunningAgent,
+  type RunningAgents,
   type TaskLike,
 } from '@/src/lib/arbora/ops';
 import { relTime, shortId } from '@/src/lib/format';
@@ -70,6 +76,14 @@ export default function RunsScreen() {
   const [composer, setComposer] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<unknown>(null);
+  // The running-agents view (UNDERSTORY-SURFACES-R022): the served fleet of
+  // the one read, the control in flight, and the control's refusal. The
+  // view holds no state of its own; the next read shows the result.
+  const [fleet, setFleet] = useState<RunningAgents | null>(null);
+  const [fleetLoading, setFleetLoading] = useState(true);
+  const [fleetError, setFleetError] = useState<unknown>(null);
+  const [controlling, setControlling] = useState<string | null>(null);
+  const [controlError, setControlError] = useState<unknown>(null);
   const appState = useRef(AppState.currentState);
   const theme = useTheme();
 
@@ -87,23 +101,84 @@ export default function RunsScreen() {
     }
   }, []);
 
+  const loadFleet = useCallback(async () => {
+    try {
+      const next = await readRunningAgents();
+      setFleet(next);
+      setFleetError(null);
+    } catch (err) {
+      setFleetError(err);
+    } finally {
+      setFleetLoading(false);
+    }
+  }, []);
+
+  /** One control, one served call; the next read shows the result. */
+  const runControl = useCallback(
+    async (agent: RunningAgent, action: 'pause' | 'resume' | 'stop') => {
+      if (controlling) return;
+      setControlling(agent.run_id);
+      setControlError(null);
+      try {
+        if (action === 'pause') await pauseAgent(agent.run_id);
+        else if (action === 'resume') await resumeAgent(agent.run_id);
+        else await cancelTask(agent.run_id);
+        await loadFleet();
+      } catch (err) {
+        setControlError(err);
+      } finally {
+        setControlling(null);
+      }
+    },
+    [controlling, loadFleet],
+  );
+
+  /** A stop asks first and names the agent. */
+  const confirmStop = useCallback(
+    (agent: RunningAgent) => {
+      const named = agent.agent_id ? `${agent.agent_id} (${agent.run_id})` : agent.run_id;
+      Alert.alert(
+        'Stop agent',
+        `Stop ${named}? The engine stops the run; this cannot be undone.`,
+        [
+          { text: 'Keep running', style: 'cancel' },
+          {
+            text: 'Stop',
+            style: 'destructive',
+            onPress: () => {
+              void runControl(agent, 'stop');
+            },
+          },
+        ],
+      );
+    },
+    [runControl],
+  );
+
   useEffect(() => {
     // Initial pass runs asynchronously so no setState lands in the effect body.
     void (async () => {
       await load();
+      await loadFleet();
     })();
     const interval = setInterval(() => {
-      if (appState.current === 'active') void load(true);
+      if (appState.current === 'active') {
+        void load(true);
+        void loadFleet();
+      }
     }, 15_000);
     const sub = AppState.addEventListener('change', (state) => {
       appState.current = state;
-      if (state === 'active') void load(true);
+      if (state === 'active') {
+        void load(true);
+        void loadFleet();
+      }
     });
     return () => {
       clearInterval(interval);
       sub.remove();
     };
-  }, [load]);
+  }, [load, loadFleet]);
 
   const send = useCallback(async () => {
     const text = composer.trim();
@@ -152,6 +227,39 @@ export default function RunsScreen() {
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View>
+            <SectionTitle>Running agents</SectionTitle>
+            {fleetError ? <ErrorBanner error={fleetError} onRetry={() => void loadFleet()} /> : null}
+            {fleetError && fleet && fleet.agents.length > 0 ? (
+              <StatusMessage status="stale" label="Stale." detail="Showing the last fleet the door returned." />
+            ) : null}
+            {fleetLoading ? <LoadingState label="Loading running agents…" /> : null}
+            {!fleetLoading && !fleetError && fleet && fleet.agents.length === 0 ? (
+              <EmptyState title="No agents running." hint="Running and waiting agents appear here." />
+            ) : null}
+            {fleet?.agents.map((agent) => (
+              <AgentCard
+                key={agent.run_id}
+                agent={agent}
+                busy={controlling !== null}
+                onPress={(action) => {
+                  if (action === 'stop') confirmStop(agent);
+                  else void runControl(agent, action);
+                }}
+              />
+            ))}
+            {controlError ? <ErrorBanner error={controlError} /> : null}
+            {fleet && fleet.model_limits.length > 0 ? (
+              <Card>
+                <Text style={styles.limitsLabel}>Model limits</Text>
+                {fleet.model_limits.map((limit) => (
+                  <Text key={limit.endpoint} style={styles.metaLine}>
+                    {limit.endpoint}: {limit.limit === null ? 'no limit' : `${limit.limit} in flight`}
+                    {typeof limit.in_use === 'number' ? ` · ${limit.in_use} in use` : ''}
+                    {typeof limit.waiting === 'number' ? ` · ${limit.waiting} waiting` : ''}
+                  </Text>
+                ))}
+              </Card>
+            ) : null}
             <Card>
               <TextField
                 placeholder="Run an agent task…"
@@ -191,6 +299,7 @@ export default function RunsScreen() {
             onRefresh={() => {
               setRefreshing(true);
               void load(true);
+              void loadFleet();
             }}
             tintColor={theme.color.primary}
             colors={[theme.color.primary]}
@@ -224,6 +333,69 @@ export default function RunsScreen() {
   );
 }
 
+/**
+ * One running or waiting agent (UNDERSTORY-SURFACES-R022): its served
+ * identity, state, stage, what it waits for and the served controls. A
+ * state the client has not seen is shown by its name; the controls are the
+ * served operations that apply to this agent now.
+ */
+function AgentCard({
+  agent,
+  busy,
+  onPress,
+}: {
+  agent: RunningAgent;
+  busy: boolean;
+  onPress: (action: 'pause' | 'resume' | 'stop') => void;
+}) {
+  const styles = useStyles(makeStyles);
+  return (
+    <Card>
+      <View style={styles.itemTop}>
+        <MonoText style={styles.itemId}>{agent.run_id}</MonoText>
+        <StatusPill status={agent.state} compact />
+      </View>
+      {agent.agent_id ? <Text style={styles.metaLine}>Agent {agent.agent_id}</Text> : null}
+      <Text style={styles.metaLine}>Stage: {agent.stage}</Text>
+      {agent.waits_for_model ? (
+        <Text style={styles.metaLine}>
+          {`Waits for ${agent.waits_for_model.endpoint} at position ${agent.waits_for_model.position} (${agent.waits_for_model.waiting_ms} ms)`}
+        </Text>
+      ) : null}
+      {agent.paused_by.length > 0 ? <Text style={styles.metaLine}>Paused by {agent.paused_by.join(', ')}</Text> : null}
+      {agent.controls.length > 0 ? (
+        <View style={styles.controlsRow}>
+          {agent.controls.map((control) => {
+            if (control === 'pause') {
+              return (
+                <Button key={control} label="Pause" icon="pause" onPress={() => onPress('pause')} disabled={busy} />
+              );
+            }
+            if (control === 'resume') {
+              return (
+                <Button key={control} label="Resume" icon="play" onPress={() => onPress('resume')} disabled={busy} />
+              );
+            }
+            if (control === 'stop') {
+              return (
+                <Button
+                  key={control}
+                  label="Stop"
+                  icon="square"
+                  variant="destructive"
+                  onPress={() => onPress('stop')}
+                  disabled={busy}
+                />
+              );
+            }
+            return null;
+          })}
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
 function makeStyles(t: Theme) {
   return {
     composerRow: {
@@ -238,6 +410,9 @@ function makeStyles(t: Theme) {
     pressed: { backgroundColor: t.color.accent },
     itemTop: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: t.space[2] },
     itemId: { flexShrink: 1 },
+    metaLine: { ...t.type('meta'), color: t.color.mutedForeground },
+    controlsRow: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: t.space[2], marginTop: t.space[1] },
+    limitsLabel: { ...t.type('ui', 'semibold'), color: t.color.mutedForeground },
     preview: { ...t.type('body'), color: t.color.cardForeground },
     time: { ...t.type('meta'), color: t.color.mutedForeground },
   };

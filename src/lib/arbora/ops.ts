@@ -295,6 +295,83 @@ export async function chooseOwnerApprovers(input: {
   });
 }
 
+// ------------------------------------------------------- running agents
+
+export interface ModelWait {
+  endpoint: string;
+  position: number;
+  waiting_ms: number;
+}
+
+export interface RunningAgent {
+  agent_id: string | null;
+  run_id: string;
+  work_item_id: string;
+  stage: string;
+  state: string;
+  controls: string[];
+  parent_run_id: string | null;
+  paused_by: string[];
+  waits_for_model: ModelWait | null;
+}
+
+export interface ModelLimit {
+  endpoint: string;
+  limit: number | null;
+  source: string;
+  reason?: string | null;
+  in_use?: number | null;
+  waiting?: number | null;
+}
+
+export interface RunningAgents {
+  schema_version: string;
+  count: number;
+  agents: RunningAgent[];
+  model_limits: ModelLimit[];
+}
+
+/**
+ * The one served read of the running agents (ARBORA-CAPACITY-R755): every
+ * agent that runs or waits for the caller, once, with its run, state, stage
+ * and the controls that apply to it now (ARBORA-CAPACITY-R756). An empty
+ * fleet answers the empty set. The answer models of arbora own the types;
+ * the client holds no copy and decides nothing.
+ */
+export async function readRunningAgents(): Promise<RunningAgents> {
+  const answer = await invoke<unknown>('capacity.agents.running');
+  if (!answer || typeof answer !== 'object' || Array.isArray(answer)) {
+    throw new ArboraError('BAD_ANSWER', 0, true, {}, 'The running-agents read returned no answer.');
+  }
+  const record = answer as { schema_version?: unknown; agents?: unknown; model_limits?: unknown };
+  if (!Array.isArray(record.agents)) {
+    throw new ArboraError('BAD_ANSWER', 0, true, {}, 'The running-agents answer carries no agents list.');
+  }
+  const agents = record.agents as RunningAgent[];
+  return {
+    schema_version: typeof record.schema_version === 'string' ? record.schema_version : '',
+    count: agents.length,
+    agents,
+    model_limits: Array.isArray(record.model_limits) ? (record.model_limits as ModelLimit[]) : [],
+  };
+}
+
+/**
+ * The controls of one running agent (ARBORA-CAPACITY-R756): pause and
+ * resume name the run by the id the read lists. Stop is agents.tasks.cancel
+ * (ARBORA-OPS-R989.2), which takes the run id under `task_id`. Every
+ * control carries an idempotency key, so a retry replays the recorded
+ * outcome instead of acting twice. The view holds no state of its own: the
+ * next read shows the result.
+ */
+export async function pauseAgent(runId: string): Promise<unknown> {
+  return invoke('agents.tasks.pause', { run_id: runId }, { idempotencyKey: Crypto.randomUUID() });
+}
+
+export async function resumeAgent(runId: string): Promise<unknown> {
+  return invoke('agents.tasks.resume', { run_id: runId }, { idempotencyKey: Crypto.randomUUID() });
+}
+
 // ------------------------------------------------------------------- tasks
 
 function pickString(source: Record<string, unknown>, keys: string[]): string {
