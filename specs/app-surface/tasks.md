@@ -72,7 +72,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: The test must show three agents, use each control once, and show an empty fleet, a refusal and a gateway that does not answer.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `pytest tests/running-agents.test.tsx::shows every agent once and controls it by one call -q`.
-- [ ] T044 [US1] UNDERSTORY-SURFACES-R023 Show the live sessions.
+- [x] T044 [US1] UNDERSTORY-SURFACES-R023 Show the live sessions.
   - Files: `src/lib/arbora/ops.ts`, new: `src/app/session/[id].tsx`, new: `tests/session.test.tsx`.
   - Outcome: The test must show two sessions, end one, end all, and show a provider that does not answer.
   - Refusal triggers: n/a: the row states no refusal.

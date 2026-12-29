@@ -54,6 +54,7 @@ const routes = {
   'owner-approvers': stub('owner-approvers screen'),
   settings: stub('settings screen'),
   'task/[id]': stub('task screen'),
+  'session/[id]': stub('session screen'),
   'elevation/new': stub('elevation screen'),
 };
 

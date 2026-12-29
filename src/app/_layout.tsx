@@ -94,6 +94,7 @@ function Gate() {
       <Stack.Screen name="owner-approvers" options={{ animation: 'fade' }} />
       <Stack.Screen name="settings" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="task/[id]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="session/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="elevation/new" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
     </Stack>
   );
