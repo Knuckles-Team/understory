@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import RunsScreen from '@/src/app/(tabs)/runs';
 import { ArboraError } from '@/src/lib/arbora/client';
-import { listTasks, runAgent } from '@/src/lib/arbora/ops';
+import { listTasks, readRunningAgents, runAgent, type RunningAgents } from '@/src/lib/arbora/ops';
 import { standIn } from './helpers/stand-ins';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
@@ -10,15 +10,22 @@ jest.mock('@/src/lib/arbora/ops', () => ({
   ...jest.requireActual('@/src/lib/arbora/ops'),
   listTasks: jest.fn(),
   runAgent: jest.fn(),
+  readRunningAgents: jest.fn(),
 }));
 
 const listMock = listTasks as jest.MockedFunction<typeof listTasks>;
 const runMock = runAgent as jest.MockedFunction<typeof runAgent>;
+const fleetMock = readRunningAgents as jest.MockedFunction<typeof readRunningAgents>;
+
+/** The empty fleet: the R002 tests own the task list, not the fleet. */
+const emptyFleet: RunningAgents = { schema_version: '1', count: 0, agents: [], model_limits: [] };
 
 beforeEach(() => {
   jest.useFakeTimers();
   listMock.mockReset();
   runMock.mockReset();
+  fleetMock.mockReset();
+  fleetMock.mockResolvedValue(emptyFleet);
   (router.push as jest.Mock).mockReset();
 });
 

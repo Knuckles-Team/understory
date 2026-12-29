@@ -67,7 +67,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: The test must read every stand-in and fail on a planted wrong field.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `pytest tests/answer-stand-ins.test.ts::every stand-in fits its schema -q`.
-- [ ] T043 [US1] UNDERSTORY-SURFACES-R022 Show the running agents.
+- [x] T043 [US1] UNDERSTORY-SURFACES-R022 Show the running agents.
   - Files: `src/lib/arbora/ops.ts`, new: `tests/running-agents.test.tsx`.
   - Outcome: The test must show three agents, use each control once, and show an empty fleet, a refusal and a gateway that does not answer.
   - Refusal triggers: n/a: the row states no refusal.
