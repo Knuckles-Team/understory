@@ -51,6 +51,7 @@ const routes = {
   '(tabs)/chat': stub('chat screen'),
   '(tabs)/activity': stub('activity screen'),
   '(tabs)/city': stub('city screen'),
+  '(tabs)/code': stub('code screen'),
   'owner-approvers': stub('owner-approvers screen'),
   settings: stub('settings screen'),
   'task/[id]': stub('task screen'),
@@ -102,11 +103,11 @@ describe('session gate', () => {
 
 describe('navigation', () => {
   // spec: UNDERSTORY-SURFACES-R001
-  test('offers the five tabs in order', async () => {
+  test('offers the six tabs in order', async () => {
     loadTokensMock.mockResolvedValue(session);
     await renderRouter(routes, { initialUrl: '/runs' });
     await screen.findByText('runs screen');
-    const labels = ['Runs', 'Approvals', 'Chat', 'Activity', 'City'];
+    const labels = ['Runs', 'Approvals', 'Chat', 'Activity', 'City', 'Code'];
     for (const label of labels) expect(screen.getByText(label)).toBeOnTheScreen();
   });
 
