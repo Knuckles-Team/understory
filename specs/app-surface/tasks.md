@@ -77,7 +77,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: The test must show two sessions, end one, end all, and show a provider that does not answer.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `pytest tests/session.test.tsx::shows every live session and ends it -q`.
-- [ ] T045 [US1] UNDERSTORY-SURFACES-R024 Speak an instruction.
+- [x] T045 [US1] UNDERSTORY-SURFACES-R024 Speak an instruction.
   - Files: new: `src/components/push-to-talk.tsx`, new: `tests/push-to-talk.test.tsx`.
   - Outcome: The test must hold long, hold short, hold without a microphone and without the right to it, and lose the connection at the release.
   - Refusal triggers: SPEECH_TOO_SHORT, CAPTURE_DEVICE_MISSING, PERMISSION_MISSING.
