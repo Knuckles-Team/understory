@@ -56,6 +56,56 @@ export function takePlanetLinkRefusal(): PlanetLinkRefusal | null {
   return refusal;
 }
 
+/** The longest a waiting link stays: ten minutes from the moment it arrived. */
+const PENDING_LINK_TTL_MS = 10 * 60 * 1000;
+
+interface PendingPlanetLink {
+  link: PlanetLink;
+  notedAt: number;
+}
+
+let pendingLink: PendingPlanetLink | null = null;
+
+/**
+ * The link that arrived while the person had no session waits here, in
+ * memory only, for the sign-in to go on: one value, a newer link replaces
+ * the one that waits, and the end of the app drops it with the memory. The
+ * device storage never holds a link.
+ */
+export function notePendingPlanetLink(link: PlanetLink): void {
+  pendingLink = { link, notedAt: Date.now() };
+}
+
+/**
+ * The session gate looks at the waiting link before the sign-in: the link
+ * while it is at most ten minutes old, and nothing after that. The looking
+ * does not end the wait; the planet screen takes the link when it opens.
+ */
+export function peekPendingPlanetLink(): PlanetLink | null {
+  const pending = pendingLink;
+  if (pending === null) return null;
+  if (Date.now() - pending.notedAt > PENDING_LINK_TTL_MS) return null;
+  return pending.link;
+}
+
+/**
+ * The planet screen takes the waiting link once when it opens: the link
+ * while it is at most ten minutes old, and nothing after that or after a
+ * sign-out. The taking ends the wait, so a second taking finds nothing.
+ */
+export function takePendingPlanetLink(): PlanetLink | null {
+  const pending = pendingLink;
+  pendingLink = null;
+  if (pending === null) return null;
+  if (Date.now() - pending.notedAt > PENDING_LINK_TTL_MS) return null;
+  return pending.link;
+}
+
+/** A sign-out drops the waiting link; the person presses the button again. */
+export function clearPendingPlanetLink(): void {
+  pendingLink = null;
+}
+
 function invalid(): PlanetLinkResult {
   return { ok: false, code: 'PLANET_LINK_INVALID' };
 }

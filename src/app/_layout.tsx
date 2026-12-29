@@ -2,12 +2,13 @@ import { Text, View } from 'react-native';
 import { Redirect, router, Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SignInNotices } from '@/src/components/sign-in-notices';
 import { StatusMessage } from '@/src/components/ui';
 import { AuthProvider, useAuth } from '@/src/lib/auth/store';
 import { readOwnerApprovers } from '@/src/lib/arbora/ops';
+import { clearPendingPlanetLink, peekPendingPlanetLink, planetRoutePath } from '@/src/lib/planet/link';
 import { ConfigError, getDeployment } from '@/src/lib/config';
 import { ThemeProvider, useStyles, useTheme, type Theme } from '@/src/theme';
 
@@ -51,6 +52,22 @@ function Gate() {
   const segments = useSegments();
   const inSignIn = segments[0] === 'sign-in';
   const problem = deploymentProblem();
+  const wasSignedIn = useRef(false);
+
+  // A sign-out drops the planet link that waits for a sign-in
+  // (UNDERSTORY-SURFACES-R030.2): the person presses the button in the
+  // browser again. The link waits in memory only; the end of the app drops
+  // it with the memory, and the session machine does not change.
+  useEffect(() => {
+    if (status === 'signedIn') {
+      wasSignedIn.current = true;
+      return;
+    }
+    if (status === 'signedOut' && wasSignedIn.current) {
+      wasSignedIn.current = false;
+      clearPendingPlanetLink();
+    }
+  }, [status]);
 
   // The layout opens the owner-approver question after sign-in while the
   // producer answers `unasked` (UNDERSTORY-SURFACES-R041). A caller who
@@ -79,7 +96,13 @@ function Gate() {
   if (problem) return <ConfigProblem problem={problem} />;
   if (status === 'loading') return <Splash />;
   if (status === 'signedOut' && !inSignIn) return <Redirect href="/sign-in" />;
-  if (status === 'signedIn' && inSignIn) return <Redirect href="/runs" />;
+  if (status === 'signedIn' && inSignIn) {
+    // After the sign-in the gate opens the planet a link named while the
+    // person had no session, instead of Runs. The looking is pure: the
+    // planet screen takes the waiting link when it opens.
+    const pending = peekPendingPlanetLink();
+    return <Redirect href={pending === null ? '/runs' : planetRoutePath(pending)} />;
+  }
 
   const stack = (
     <Stack

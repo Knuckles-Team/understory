@@ -1,18 +1,29 @@
 import { redirectSystemPath } from '@/src/app/+native-intent';
 import {
+  clearPendingPlanetLink,
+  notePendingPlanetLink,
   parsePlanetLink,
+  peekPendingPlanetLink,
   planetLinkFromValues,
   planetRoutePath,
   takePlanetLinkRefusal,
+  takePendingPlanetLink,
+  type PlanetLink,
 } from '@/src/lib/planet/link';
 
 const LINK = 'understory://planet?world=earth-1&body=moon-a&at=51.5,-0.12,30';
 const ROUTE = '/planet?world=earth-1&body=moon-a&at=51.5%2C-0.12%2C30';
 const REFUSAL = { code: 'PLANET_LINK_INVALID', message: 'This link cannot be opened' };
+const LINK_VALUES: PlanetLink = {
+  world: 'earth-1',
+  body: 'moon-a',
+  at: { latitude: 51.5, longitude: -0.12, height: 30 },
+};
 
 beforeEach(() => {
-  // A refusal a previous test left never rides into the next one.
+  // A refusal or a waiting link a previous test left never rides into the next one.
   takePlanetLinkRefusal();
+  takePendingPlanetLink();
 });
 
 describe('planet link', () => {
@@ -91,5 +102,53 @@ describe('planet link', () => {
       link: { world: 'earth-1', body: 'moon-a', at: { latitude: 51.5, longitude: -0.12, height: 30 } },
     });
     expect(planetLinkFromValues('earth-1', 'moon-a', '91,0,0')).toEqual({ ok: false, code: 'PLANET_LINK_INVALID' });
+  });
+
+  // spec: UNDERSTORY-SURFACES-R030.2
+  test('goes on after the sign-in', () => {
+    jest.useFakeTimers();
+    try {
+      // The link arrives while the person has no session: the door keeps
+      // the parsed link in memory — one value, never the device storage —
+      // and the gate is on its way to sign-in.
+      expect(redirectSystemPath({ path: LINK, initial: false })).toBe(ROUTE);
+
+      // After the sign-in the gate looks at the waiting link and opens the
+      // planet of the link instead of Runs.
+      const waited = peekPendingPlanetLink();
+      expect(waited).toEqual(LINK_VALUES);
+      if (waited === null) throw new Error('the waiting link must be there');
+      expect(planetRoutePath(waited)).toBe(ROUTE);
+
+      // The planet screen takes the link once when it opens; the taking
+      // ends the wait, so a later sign-in opens Runs.
+      expect(takePendingPlanetLink()).toEqual(LINK_VALUES);
+      expect(takePendingPlanetLink()).toBeNull();
+      expect(peekPendingPlanetLink()).toBeNull();
+
+      // A newer link replaces the one that waits.
+      const newer: PlanetLink = { world: 'earth-2', body: 'moon-b', at: { latitude: 1, longitude: 2, height: 3 } };
+      notePendingPlanetLink(newer);
+      expect(peekPendingPlanetLink()).toEqual(newer);
+      takePendingPlanetLink();
+
+      // The link stays at most ten minutes: at ten minutes it is still
+      // there, and after eleven minutes it is gone and the gate opens Runs.
+      notePendingPlanetLink(LINK_VALUES);
+      jest.advanceTimersByTime(10 * 60 * 1000);
+      expect(takePendingPlanetLink()).toEqual(LINK_VALUES);
+      notePendingPlanetLink(LINK_VALUES);
+      jest.advanceTimersByTime(11 * 60 * 1000);
+      expect(peekPendingPlanetLink()).toBeNull();
+      expect(takePendingPlanetLink()).toBeNull();
+
+      // A sign-out drops the link; the person presses the button again.
+      notePendingPlanetLink(LINK_VALUES);
+      clearPendingPlanetLink();
+      expect(peekPendingPlanetLink()).toBeNull();
+      expect(takePendingPlanetLink()).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
