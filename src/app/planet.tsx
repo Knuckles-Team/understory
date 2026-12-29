@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
-import { PLANET_LINK_REFUSAL_MESSAGE, planetLinkFromValues } from '@/src/lib/planet/link';
+import { useEffect } from 'react';
+import { PLANET_LINK_REFUSAL_MESSAGE, planetLinkFromValues, takePendingPlanetLink } from '@/src/lib/planet/link';
 import { Card, ErrorBanner, MonoText, Screen, ScreenHeader, StatusMessage } from '@/src/components/ui';
 import { useStyles, type Theme } from '@/src/theme';
 
@@ -19,6 +20,17 @@ export default function PlanetScreen() {
   const at = Array.isArray(params.at) ? params.at[0] : params.at;
   const parsed = planetLinkFromValues(world ?? '', body ?? '', at ?? '');
   const styles = useStyles(makeStyles);
+  const opened = parsed.ok;
+
+  // The planet screen takes the waiting link once when it opens
+  // (UNDERSTORY-SURFACES-R030.2): the session gate looked at the waiting
+  // link after the sign-in, and this taking ends the wait, so a later
+  // sign-in opens Runs. The three values ride along: a newer link that
+  // opens the same screen takes its waiting link too.
+  useEffect(() => {
+    if (!opened) return;
+    takePendingPlanetLink();
+  }, [opened, world, body, at]);
 
   return (
     <Screen>

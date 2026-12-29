@@ -5,6 +5,7 @@ import TabsLayout from '@/src/app/(tabs)/_layout';
 import { getFreshAccessToken, loadTokens } from '@/src/lib/auth/tokens';
 import { ArboraError } from '@/src/lib/arbora/client';
 import { readOwnerApprovers, type OwnerApprovers } from '@/src/lib/arbora/ops';
+import { notePendingPlanetLink, takePendingPlanetLink } from '@/src/lib/planet/link';
 import { getDeployment, ConfigError } from '@/src/lib/config';
 import { ownerApproversGet, standIn } from './helpers/stand-ins';
 
@@ -45,6 +46,7 @@ const routes = {
   _layout: RootLayout,
   index: stub('index'),
   'sign-in': stub('sign-in screen'),
+  planet: stub('planet screen'),
   '(tabs)/_layout': TabsLayout,
   '(tabs)/runs': stub('runs screen'),
   '(tabs)/approvals': stub('approvals screen'),
@@ -67,6 +69,8 @@ beforeEach(() => {
   freshMock.mockResolvedValue('at');
   ownerMock.mockReset();
   ownerMock.mockResolvedValue(null);
+  // A waiting link a previous test left never rides into the next one.
+  takePendingPlanetLink();
   const actual = jest.requireActual<typeof import('@/src/lib/config')>('@/src/lib/config');
   deploymentMock.mockReset();
   deploymentMock.mockImplementation(actual.getDeployment);
@@ -87,6 +91,19 @@ describe('session gate', () => {
     await renderRouter(routes, { initialUrl: '/sign-in' });
     expect(await screen.findByText('runs screen')).toBeOnTheScreen();
     expect(screen).toHavePathname('/runs');
+  });
+
+  // spec: UNDERSTORY-SURFACES-R030.2
+  test('opens the planet a link named before the sign-in', async () => {
+    loadTokensMock.mockResolvedValue(session);
+    notePendingPlanetLink({
+      world: 'earth-1',
+      body: 'moon-a',
+      at: { latitude: 51.5, longitude: -0.12, height: 30 },
+    });
+    await renderRouter(routes, { initialUrl: '/sign-in' });
+    expect(await screen.findByText('planet screen')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/planet');
   });
 
   // spec: UNDERSTORY-ACCESS-R001.2

@@ -1,4 +1,9 @@
-import { notePlanetLinkRefusal, parsePlanetLink, planetRoutePath } from '@/src/lib/planet/link';
+import {
+  notePendingPlanetLink,
+  notePlanetLinkRefusal,
+  parsePlanetLink,
+  planetRoutePath,
+} from '@/src/lib/planet/link';
 
 /**
  * The system's door to the app (UNDERSTORY-SURFACES-R030.1). Expo Router
@@ -7,6 +12,11 @@ import { notePlanetLinkRefusal, parsePlanetLink, planetRoutePath } from '@/src/l
  * start screen and leaves its code there to show, never an empty planet.
  * Any other link is left alone. The app shows and logs no part of a
  * refused link.
+ *
+ * A valid link also waits in memory for the sign-in (UNDERSTORY-SURFACES-
+ * R030.2): when the person has no session the gate sends them to sign-in,
+ * and after the sign-in the gate opens the planet the link named instead
+ * of Runs. The link never chooses the door, the account or the provider.
  */
 
 /** The link claims the planet host and nothing else: `understory://planet?…` or the route form. */
@@ -28,5 +38,6 @@ export function redirectSystemPath({ path }: { path: string | null; initial: boo
     notePlanetLinkRefusal();
     return '/';
   }
+  notePendingPlanetLink(parsed.link);
   return planetRoutePath(parsed.link);
 }
