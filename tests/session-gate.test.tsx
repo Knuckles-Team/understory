@@ -3,7 +3,10 @@ import { renderRouter, screen } from 'expo-router/testing-library';
 import RootLayout from '@/src/app/_layout';
 import TabsLayout from '@/src/app/(tabs)/_layout';
 import { getFreshAccessToken, loadTokens } from '@/src/lib/auth/tokens';
+import { ArboraError } from '@/src/lib/arbora/client';
+import { readOwnerApprovers, type OwnerApprovers } from '@/src/lib/arbora/ops';
 import { getDeployment, ConfigError } from '@/src/lib/config';
+import { ownerApproversGet, standIn } from './helpers/stand-ins';
 
 jest.mock('@/src/lib/auth/tokens', () => ({
   loadTokens: jest.fn(),
@@ -18,17 +21,20 @@ jest.mock('@/src/lib/config', () => {
   return { ...actual, getDeployment: jest.fn(actual.getDeployment) };
 });
 
-// The root layout mounts the sign-in notices, which read the two served
-// notices once when the person is signed in (UNDERSTORY-SURFACES-R042);
-// the gate tests stub the reads so no call leaves the device.
+// The root layout mounts the sign-in notices and opens the owner-approver
+// question, which read the served wires once when the person is signed in
+// (UNDERSTORY-SURFACES-R042, UNDERSTORY-SURFACES-R041); the gate tests
+// stub the reads so no call leaves the device.
 jest.mock('@/src/lib/arbora/ops', () => ({
   readPendingKinds: jest.fn(async () => null),
   readSecurityNotice: jest.fn(async () => null),
+  readOwnerApprovers: jest.fn(async () => null),
 }));
 
 const loadTokensMock = loadTokens as jest.MockedFunction<typeof loadTokens>;
 const freshMock = getFreshAccessToken as jest.MockedFunction<typeof getFreshAccessToken>;
 const deploymentMock = getDeployment as jest.MockedFunction<typeof getDeployment>;
+const ownerMock = readOwnerApprovers as jest.MockedFunction<typeof readOwnerApprovers>;
 
 const stub = (label: string) =>
   function Stub() {
@@ -45,6 +51,7 @@ const routes = {
   '(tabs)/chat': stub('chat screen'),
   '(tabs)/activity': stub('activity screen'),
   '(tabs)/city': stub('city screen'),
+  'owner-approvers': stub('owner-approvers screen'),
   settings: stub('settings screen'),
   'task/[id]': stub('task screen'),
   'elevation/new': stub('elevation screen'),
@@ -56,6 +63,8 @@ beforeEach(() => {
   loadTokensMock.mockReset();
   freshMock.mockReset();
   freshMock.mockResolvedValue('at');
+  ownerMock.mockReset();
+  ownerMock.mockResolvedValue(null);
   const actual = jest.requireActual<typeof import('@/src/lib/config')>('@/src/lib/config');
   deploymentMock.mockReset();
   deploymentMock.mockImplementation(actual.getDeployment);
@@ -112,5 +121,30 @@ describe('navigation', () => {
       expect(await screen.findByText(label)).toBeOnTheScreen();
       expect(screen).toHavePathname(url);
     }
+  });
+});
+
+describe('the owner-approver question opens after sign-in', () => {
+  // spec: UNDERSTORY-SURFACES-R041
+  test('the first owner is shown the question while it is unanswered', async () => {
+    loadTokensMock.mockResolvedValue(session);
+    ownerMock.mockResolvedValue(
+      standIn('owner-approvers-get', ownerApproversGet()) as unknown as OwnerApprovers,
+    );
+    await renderRouter(routes, { initialUrl: '/runs' });
+    expect(await screen.findByText('owner-approvers screen')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/owner-approvers');
+  });
+
+  // spec: UNDERSTORY-SURFACES-R041
+  test('a caller who may not read the question sees nothing', async () => {
+    loadTokensMock.mockResolvedValue(session);
+    ownerMock.mockRejectedValue(
+      new ArboraError('SCOPE_DENIED', 403, false, {}, 'The caller lacks the scope of the operation.'),
+    );
+    await renderRouter(routes, { initialUrl: '/runs' });
+    expect(await screen.findByText('runs screen')).toBeOnTheScreen();
+    expect(screen.queryByText('owner-approvers screen')).toBeNull();
+    expect(screen).toHavePathname('/runs');
   });
 });

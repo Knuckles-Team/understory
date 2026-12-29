@@ -32,7 +32,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Security: the client decides nothing: the producer filters the list and removes the params.
   - Out of scope: adding a person to a group (the user management page) and the approval itself.
   - Accept: `npm test -- tests/approvals.test.tsx`.
-- [ ] T013 [US4] UNDERSTORY-SURFACES-R041 The only person of a new system is asked once whether they approve every kind themselves.
+- [x] T013 [US4] UNDERSTORY-SURFACES-R041 The only person of a new system is asked once whether they approve every kind themselves.
   - Files: new: `src/app/owner-approvers.tsx`, `src/app/_layout.tsx`, `src/lib/arbora/ops.ts`, new: `tests/owner-approvers.test.tsx`.
   - Wire: `identity.owner_approvers.get`, `approvals.reauth` and `identity.owner_approvers.choose` with `{choice, list_digest}`. Wire change: no.
   - Refusal triggers: the four codes come from the producer and are shown with its message; the client adds no code.

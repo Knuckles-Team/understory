@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { Redirect, Stack, useSegments } from 'expo-router';
+import { Redirect, router, Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SignInNotices } from '@/src/components/sign-in-notices';
 import { StatusMessage } from '@/src/components/ui';
 import { AuthProvider, useAuth } from '@/src/lib/auth/store';
+import { readOwnerApprovers } from '@/src/lib/arbora/ops';
 import { ConfigError, getDeployment } from '@/src/lib/config';
 import { ThemeProvider, useStyles, useTheme, type Theme } from '@/src/theme';
 
@@ -51,6 +52,30 @@ function Gate() {
   const inSignIn = segments[0] === 'sign-in';
   const problem = deploymentProblem();
 
+  // The layout opens the owner-approver question after sign-in while the
+  // producer answers `unasked` (UNDERSTORY-SURFACES-R041). A caller who
+  // may not read the question sees nothing; the read runs once per
+  // sign-in, so closing the screen ends the opening for this sign-in and
+  // the question comes back at the next one.
+  useEffect(() => {
+    if (status !== 'signedIn') return;
+    let alive = true;
+    void (async () => {
+      try {
+        const offer = await readOwnerApprovers();
+        if (!alive) return;
+        if (offer && offer.state === 'unasked') {
+          router.replace('/owner-approvers');
+        }
+      } catch {
+        // A caller who may not read the question sees nothing.
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [status]);
+
   if (problem) return <ConfigProblem problem={problem} />;
   if (status === 'loading') return <Splash />;
   if (status === 'signedOut' && !inSignIn) return <Redirect href="/sign-in" />;
@@ -66,6 +91,7 @@ function Gate() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="index" />
       <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+      <Stack.Screen name="owner-approvers" options={{ animation: 'fade' }} />
       <Stack.Screen name="settings" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="task/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="elevation/new" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
