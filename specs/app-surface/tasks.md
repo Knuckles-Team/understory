@@ -17,7 +17,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T030 [US5] UNDERSTORY-SURFACES-R030.1 A planet link opens one world at one place. Size: S, 1 PR, 3 hours.
 - [ ] T031 [US5] UNDERSTORY-SURFACES-R030.2 Sign-in comes first and then the link goes on. Size: S, 1 PR, 2 hours.
 - [ ] T032 [US5] UNDERSTORY-SURFACES-R030.3 A public page explains how to install the app. Size: S, 1 PR, 1 hour.
-- [ ] T033 [US5] UNDERSTORY-SURFACES-R030.4 The app reads the planet through the door. Size: M, 1 PR, 5 hours.
+- [x] T033 [US5] UNDERSTORY-SURFACES-R030.4 The app reads the planet through the door. Size: M, 1 PR, 5 hours.
 - [ ] T034 [US5] UNDERSTORY-SURFACES-R030.5 The phone draws the planet with its own renderer. Size: L, 3 PRs, 24 hours.
 - [ ] T035 [US5] UNDERSTORY-SURFACES-R030.6 The planet screen states what it knows. Size: M, 1 PR, 4 hours.
 - [ ] T036 [US5] UNDERSTORY-SURFACES-R030.7 Wiring: the route, the link and the native view are in the app. Size: S, 1 PR, 2 hours.

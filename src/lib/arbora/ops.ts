@@ -593,3 +593,168 @@ export function extractTaskId(value: unknown): string {
   const record = value as Record<string, unknown>;
   return pickString(record, ['task_id', 'taskId', 'id', 'run_id']);
 }
+
+// ---------------------------------------------------------------------------
+// The planet (UNDERSTORY-SURFACES-R030.4): the three served reads of the
+// shared planet. The app calls no planet write. The shapes are pinned in
+// specs/app-surface/contracts/city-planet.md and tests/schemas/planet.json;
+// the city engine owns the entry names, types and limits (arbora-city
+// CITY-PLANET-R019.5). The reader of src/lib/planet/reader.ts is the only
+// consumer; nothing of a planet is written to the device storage.
+// ---------------------------------------------------------------------------
+
+/** The reference of a planet: the world, its body and the recipe of the ground. */
+export interface PlanetRef {
+  world_id: string;
+  body_id: string;
+  recipe_version: string;
+}
+
+export interface PlanetRights {
+  build: boolean;
+  terraform: boolean;
+}
+
+/** The policy answer of `fleet.city.planet.policy` (ARBORA-FLEET-R160.1). */
+export interface PlanetPolicy {
+  world_id: string;
+  world_revision: number;
+  policy: string;
+  free_build: boolean;
+  player_fire: boolean;
+  bodies: unknown[];
+  recipe_version: string;
+  rights: PlanetRights;
+  grant: Record<string, unknown> | null;
+}
+
+/** One entry of the edit log (CITY-PLANET-R019.5). The app keeps no actor and no grant. */
+export interface PlanetEntry {
+  seq: number;
+  client_id: string;
+  kind: string;
+  op: string;
+  params: Record<string, unknown>;
+  bounds: string[];
+  edit_level: number;
+  actor: string;
+  tick: number;
+  grant_id?: string | null;
+  approval_id?: string | null;
+}
+
+/** The edits answer of `fleet.city.planet.edits` (ARBORA-FLEET-R160.2). */
+export interface PlanetEditsPage {
+  entries: PlanetEntry[];
+  next_after_seq: number;
+  end_seq: number;
+  world_revision: number;
+}
+
+export interface PlanetSnapshotRecord {
+  brick_key: string;
+  last_seq: number;
+  digest: string;
+  bytes_b64: string;
+}
+
+/** The snapshots answer of `fleet.city.planet.snapshots` (ARBORA-FLEET-R160.3). */
+export interface PlanetSnapshotsPage {
+  records: PlanetSnapshotRecord[];
+  next_cursor?: string | null;
+  world_revision: number;
+}
+
+function planetRecord(answer: unknown, op: string): Record<string, unknown> {
+  if (!answer || typeof answer !== 'object' || Array.isArray(answer)) {
+    throw new ArboraError('BAD_ANSWER', 0, true, {}, `The ${op} answer carries no object.`);
+  }
+  return answer as Record<string, unknown>;
+}
+
+function planetText(record: Record<string, unknown>, key: string, op: string): string {
+  const value = record[key];
+  if (typeof value !== 'string') {
+    throw new ArboraError('BAD_ANSWER', 0, true, {}, `The ${op} answer misses ${key}.`);
+  }
+  return value;
+}
+
+function planetCount(record: Record<string, unknown>, key: string, op: string): number {
+  const value = record[key];
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
+    throw new ArboraError('BAD_ANSWER', 0, true, {}, `The ${op} answer misses ${key}.`);
+  }
+  return value;
+}
+
+function planetList(record: Record<string, unknown>, key: string, op: string): unknown[] {
+  const value = record[key];
+  if (!Array.isArray(value)) {
+    throw new ArboraError('BAD_ANSWER', 0, true, {}, `The ${op} answer misses ${key}.`);
+  }
+  return value;
+}
+
+/** The policy of one world: its revision, its rules and the rights of the caller. */
+export async function readPlanetPolicy(worldId: string): Promise<PlanetPolicy> {
+  const op = 'fleet.city.planet.policy';
+  const answer = planetRecord(await invoke<unknown>(op, { world_id: worldId }), op);
+  const rights = planetRecord(answer['rights'], op);
+  const grant = answer['grant'];
+  return {
+    world_id: planetText(answer, 'world_id', op),
+    world_revision: planetCount(answer, 'world_revision', op),
+    policy: planetText(answer, 'policy', op),
+    free_build: answer['free_build'] === true,
+    player_fire: answer['player_fire'] === true,
+    bodies: answer['bodies'] === undefined ? [] : planetList(answer, 'bodies', op),
+    recipe_version: planetText(answer, 'recipe_version', op),
+    rights: { build: rights['build'] === true, terraform: rights['terraform'] === true },
+    grant: grant === null || grant === undefined ? null : planetRecord(grant, op),
+  };
+}
+
+/** One page of the edit log: at most 1000 entries from a sequence. */
+export async function readPlanetEdits(
+  ref: PlanetRef,
+  afterSeq: number,
+  limit = 1000,
+): Promise<PlanetEditsPage> {
+  const op = 'fleet.city.planet.edits';
+  const answer = planetRecord(
+    await invoke<unknown>(op, {
+      ref: { world_id: ref.world_id, body_id: ref.body_id, recipe_version: ref.recipe_version },
+      after_seq: afterSeq,
+      limit,
+    }),
+    op,
+  );
+  return {
+    entries: planetList(answer, 'entries', op) as PlanetEntry[],
+    next_after_seq: planetCount(answer, 'next_after_seq', op),
+    end_seq: planetCount(answer, 'end_seq', op),
+    world_revision: planetCount(answer, 'world_revision', op),
+  };
+}
+
+/** The newest snapshots of at most 64 bricks, with a cursor for the rest. */
+export async function readPlanetSnapshots(
+  ref: PlanetRef,
+  brickKeys: string[],
+  cursor?: string,
+): Promise<PlanetSnapshotsPage> {
+  const op = 'fleet.city.planet.snapshots';
+  const params: Record<string, unknown> = {
+    ref: { world_id: ref.world_id, body_id: ref.body_id, recipe_version: ref.recipe_version },
+    brick_keys: brickKeys,
+  };
+  if (cursor !== undefined) params.cursor = cursor;
+  const answer = planetRecord(await invoke<unknown>(op, params), op);
+  const nextCursor = answer['next_cursor'];
+  return {
+    records: planetList(answer, 'records', op) as PlanetSnapshotRecord[],
+    next_cursor: typeof nextCursor === 'string' ? nextCursor : null,
+    world_revision: planetCount(answer, 'world_revision', op),
+  };
+}

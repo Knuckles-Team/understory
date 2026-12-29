@@ -393,10 +393,10 @@ export function planetEntry(overrides: Record<string, unknown> = {}): Record<str
   return {
     seq: 1,
     client_id: 'client-1',
-    kind: 'dig',
-    op: 'terraform.dig',
-    params: { x: 0, y: 0, z: 0 },
-    bounds: { x: 0, y: 0, z: 0 },
+    kind: 'edit',
+    op: 'dig',
+    params: { shape: 'sphere' },
+    bounds: ['00000000000000000000000000000000', '00000000000000000000000000000001'],
     edit_level: 0,
     actor: 'person-1',
     tick: 0,
@@ -468,7 +468,7 @@ export const ANSWER_STAND_INS: RegistryEntry[] = [
         {
           brick_key: '0123456789abcdef0123456789abcdef',
           last_seq: 1,
-          digest: 'a1b2c3d4',
+          digest: 'ae4b3280e56e2faf83f414a6e3dabe9d5fbe18976544c05fed121accb85b53fc',
           bytes_b64: 'AAEC',
         },
       ],
