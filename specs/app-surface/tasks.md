@@ -2,7 +2,7 @@
 
 Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
 
-- [ ] T001 [US1] UNDERSTORY-SURFACES-R001 Add the Code tab to the tab list and rename the bound test to `offers the six tabs in order` with the label Code.
+- [x] T001 [US1] UNDERSTORY-SURFACES-R001 Add the Code tab to the tab list and rename the bound test to `offers the six tabs in order` with the label Code.
 - [x] T002 [US1] UNDERSTORY-SURFACES-R002 Prove the runs list, its poll, a started run and a refusal.
 - [x] T003 [US1] UNDERSTORY-SURFACES-R003 Prove the task poll and the confirmed cancel.
 - [x] T004 [US2] UNDERSTORY-SURFACES-R004 Prove approval with the shown digest and the confirmed revoke.
