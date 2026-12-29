@@ -235,6 +235,66 @@ export async function readSecurityNotice(): Promise<string | null> {
   return null;
 }
 
+// ------------------------------------------------------- owner approvers
+
+export interface OwnerApproverGroup {
+  group_id: string;
+  scopes: string[];
+  approves: string;
+}
+
+export interface OwnerApprovers {
+  state: string;
+  question: string;
+  groups: OwnerApproverGroup[];
+  list_digest: string;
+}
+
+/**
+ * The first owner's one question (ARBORA-IDENTITY-R034): while the
+ * producer answers `unasked`, every client shows the served question and
+ * every group with its served sentence. The state is the producer's; the
+ * client holds only whether the question is open.
+ */
+export async function readOwnerApprovers(): Promise<OwnerApprovers | null> {
+  const answer = await invoke<unknown>('identity.owner_approvers.get');
+  if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return null;
+  const record = answer as {
+    state?: unknown;
+    question?: unknown;
+    groups?: unknown;
+    list_digest?: unknown;
+  };
+  const state = typeof record.state === 'string' ? record.state : '';
+  if (!state) return null;
+  return {
+    state,
+    question: typeof record.question === 'string' ? record.question : '',
+    groups: Array.isArray(record.groups) ? (record.groups as OwnerApproverGroup[]) : [],
+    list_digest: typeof record.list_digest === 'string' ? record.list_digest : '',
+  };
+}
+
+/**
+ * The one answer of the owner (ARBORA-IDENTITY-R034). Accept asks for the
+ * second factor through approvals.reauth first (ARBORA-OPS-R918.12); the
+ * producer checks the second factor and builds the evidence for the same
+ * session — the client never claims it and sends only the choice and the
+ * digest of the list on the screen. Decline sends the answer at once.
+ */
+export async function chooseOwnerApprovers(input: {
+  choice: 'accept' | 'decline';
+  listDigest: string;
+}): Promise<unknown> {
+  if (input.choice === 'accept') {
+    await invoke('approvals.reauth', { list_digest: input.listDigest });
+  }
+  return invoke('identity.owner_approvers.choose', {
+    choice: input.choice,
+    list_digest: input.listDigest,
+  });
+}
+
 // ------------------------------------------------------------------- tasks
 
 function pickString(source: Record<string, unknown>, keys: string[]): string {
