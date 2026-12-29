@@ -9,6 +9,16 @@ jest.mock('expo-crypto', () => {
         .createHash('sha256')
         .update(data)
         .digest(options?.encoding === 'base64' ? 'base64' : 'hex'),
+    digest: async (_algorithm: string, data: ArrayBuffer | ArrayBufferView) => {
+      const bytes =
+        data instanceof ArrayBuffer
+          ? new Uint8Array(data)
+          : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+      const hash = nodeCrypto.createHash('sha256').update(bytes).digest();
+      const buffer = new ArrayBuffer(hash.byteLength);
+      new Uint8Array(buffer).set(hash);
+      return buffer;
+    },
     getRandomBytesAsync: async (n: number) => new Uint8Array(nodeCrypto.randomBytes(n)),
     randomUUID: () => nodeCrypto.randomUUID(),
   };
