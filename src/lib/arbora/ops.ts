@@ -249,7 +249,14 @@ export async function readPendingKinds(): Promise<PendingKinds | null> {
 export async function readSecurityNotice(): Promise<string | null> {
   const answer = await invoke<unknown>('identity.self.sessions.list');
   if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return null;
-  const record = answer as { security_notice?: unknown; sessions?: unknown };
+  // The served answer wraps its result model in {value: <object>}; unwrap
+  // when present so a served notice is never read past (ARBORA-IDENTITY-R036).
+  const wrapped = (answer as { value?: unknown }).value;
+  const source =
+    wrapped && typeof wrapped === 'object' && !Array.isArray(wrapped)
+      ? (wrapped as Record<string, unknown>)
+      : (answer as Record<string, unknown>);
+  const record = source as { security_notice?: unknown; sessions?: unknown };
   if (typeof record.security_notice === 'string' && record.security_notice.length > 0) {
     return record.security_notice;
   }
@@ -371,7 +378,15 @@ export async function readRunningAgents(): Promise<RunningAgents> {
   if (!answer || typeof answer !== 'object' || Array.isArray(answer)) {
     throw new ArboraError('BAD_ANSWER', 0, true, {}, 'The running-agents read returned no answer.');
   }
-  const record = answer as { schema_version?: unknown; agents?: unknown; model_limits?: unknown };
+  // The served answer wraps its result model in {value: <object>} (the
+  // answer models own the types, UNDERSTORY-SURFACES-R022); an answer that
+  // already states the model directly is accepted as-is.
+  const wrapped = (answer as { value?: unknown }).value;
+  const source =
+    wrapped && typeof wrapped === 'object' && !Array.isArray(wrapped)
+      ? (wrapped as Record<string, unknown>)
+      : (answer as Record<string, unknown>);
+  const record = source as { schema_version?: unknown; agents?: unknown; model_limits?: unknown };
   if (!Array.isArray(record.agents)) {
     throw new ArboraError('BAD_ANSWER', 0, true, {}, 'The running-agents answer carries no agents list.');
   }
