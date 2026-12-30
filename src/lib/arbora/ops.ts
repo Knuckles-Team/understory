@@ -580,12 +580,28 @@ export async function runAgent(
   message: Record<string, unknown>,
   contextBudgetTokens?: number,
 ): Promise<unknown> {
-  return invoke(
-    'agents.run',
-    contextBudgetTokens
-      ? { message, context_budget_tokens: contextBudgetTokens }
-      : { message },
-  );
+  const params = contextBudgetTokens
+    ? { message, context_budget_tokens: contextBudgetTokens }
+    : { message };
+  // Every run carries an idempotency key, so a retry replays the recorded
+  // outcome instead of starting a second run.
+  const idempotencyKey = Crypto.randomUUID();
+  try {
+    return await invoke('agents.run', params, { idempotencyKey });
+  } catch (error) {
+    // The door's autonomy gate answers a first write with 428
+    // CONFIRMATION_REQUIRED and a plan_ref (resubmit_with_plan_ref); the
+    // person's Send is the confirmation, so resubmit the same request under
+    // the same key with the plan ref. An uncalibrated instance confirms
+    // every run; a calibrated one runs directly and never reaches here.
+    if (error instanceof ArboraError && error.code === 'CONFIRMATION_REQUIRED') {
+      const planRef = error.details['plan_ref'];
+      if (typeof planRef === 'string' && planRef.length > 0) {
+        return await invoke('agents.run', params, { idempotencyKey, planRef });
+      }
+    }
+    throw error;
+  }
 }
 
 /** Cheap connectivity probe used by Settings. */
