@@ -42,28 +42,39 @@ function shadow(value: string): string {
 }
 
 /** App role -> package group and token name, for every colour the app uses. */
+//
+// UNDERSTORY-DESIGN-R011: the 0.2.0 refresh. The additive release adds the
+// surf-0..4, line, line-strong and ink-1..3 ramps, and the surface roles
+// wear them: background on surf-0, card and surfaceRaised on surf-1,
+// popover (a raised overlay) and muted on surf-2, the inks on ink-1..3,
+// border on line and ring on line-strong. The roles the release leaves
+// unchanged — primary, secondary, accent, destructive, the status, glass
+// and button tokens — keep their package names. `input` keeps the
+// package's own input token too: the new `line` token is a hairline that
+// fails the 3:1 boundary contrast UNDERSTORY-DESIGN-R002 measures against
+// the card in both schemes, and the contrast pairs stay.
 const ROLES: Record<string, [string, string]> = {
-  background: ['color', 'background'],
-  foreground: ['color', 'foreground'],
-  card: ['color', 'card'],
-  cardForeground: ['color', 'card-foreground'],
-  popover: ['color', 'popover'],
-  popoverForeground: ['color', 'popover-foreground'],
+  background: ['color', 'surf-0'],
+  foreground: ['color', 'ink-1'],
+  card: ['color', 'surf-1'],
+  cardForeground: ['color', 'ink-1'],
+  popover: ['color', 'surf-2'],
+  popoverForeground: ['color', 'ink-1'],
   primary: ['color', 'primary'],
   primaryForeground: ['color', 'primary-foreground'],
   secondary: ['color', 'secondary'],
   secondaryForeground: ['color', 'secondary-foreground'],
-  muted: ['color', 'muted'],
-  mutedForeground: ['color', 'muted-foreground'],
+  muted: ['color', 'surf-2'],
+  mutedForeground: ['color', 'ink-3'],
   accent: ['color', 'accent'],
   accentForeground: ['color', 'accent-foreground'],
   destructive: ['color', 'destructive'],
   destructiveForeground: ['color', 'destructive-foreground'],
-  border: ['color', 'border'],
+  border: ['color', 'line'],
   input: ['color', 'input'],
-  ring: ['color', 'ring'],
-  surfaceRaised: ['color', 'surface-raised'],
-  textSecondary: ['color', 'text-secondary'],
+  ring: ['color', 'line-strong'],
+  surfaceRaised: ['color', 'surf-1'],
+  textSecondary: ['color', 'ink-2'],
   glassChrome: ['material', 'glass-chrome'],
   glassControl: ['material', 'glass-control'],
   glassLine: ['color', 'glass-line'],
