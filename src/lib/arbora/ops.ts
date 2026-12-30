@@ -249,7 +249,14 @@ export async function readPendingKinds(): Promise<PendingKinds | null> {
 export async function readSecurityNotice(): Promise<string | null> {
   const answer = await invoke<unknown>('identity.self.sessions.list');
   if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return null;
-  const record = answer as { security_notice?: unknown; sessions?: unknown };
+  // The served answer wraps its result model in {value: <object>}; unwrap
+  // when present so a served notice is never read past (ARBORA-IDENTITY-R036).
+  const wrapped = (answer as { value?: unknown }).value;
+  const source =
+    wrapped && typeof wrapped === 'object' && !Array.isArray(wrapped)
+      ? (wrapped as Record<string, unknown>)
+      : (answer as Record<string, unknown>);
+  const record = source as { security_notice?: unknown; sessions?: unknown };
   if (typeof record.security_notice === 'string' && record.security_notice.length > 0) {
     return record.security_notice;
   }
@@ -371,7 +378,15 @@ export async function readRunningAgents(): Promise<RunningAgents> {
   if (!answer || typeof answer !== 'object' || Array.isArray(answer)) {
     throw new ArboraError('BAD_ANSWER', 0, true, {}, 'The running-agents read returned no answer.');
   }
-  const record = answer as { schema_version?: unknown; agents?: unknown; model_limits?: unknown };
+  // The served answer wraps its result model in {value: <object>} (the
+  // answer models own the types, UNDERSTORY-SURFACES-R022); an answer that
+  // already states the model directly is accepted as-is.
+  const wrapped = (answer as { value?: unknown }).value;
+  const source =
+    wrapped && typeof wrapped === 'object' && !Array.isArray(wrapped)
+      ? (wrapped as Record<string, unknown>)
+      : (answer as Record<string, unknown>);
+  const record = source as { schema_version?: unknown; agents?: unknown; model_limits?: unknown };
   if (!Array.isArray(record.agents)) {
     throw new ArboraError('BAD_ANSWER', 0, true, {}, 'The running-agents answer carries no agents list.');
   }
@@ -565,12 +580,28 @@ export async function runAgent(
   message: Record<string, unknown>,
   contextBudgetTokens?: number,
 ): Promise<unknown> {
-  return invoke(
-    'agents.run',
-    contextBudgetTokens
-      ? { message, context_budget_tokens: contextBudgetTokens }
-      : { message },
-  );
+  const params = contextBudgetTokens
+    ? { message, context_budget_tokens: contextBudgetTokens }
+    : { message };
+  // Every run carries an idempotency key, so a retry replays the recorded
+  // outcome instead of starting a second run.
+  const idempotencyKey = Crypto.randomUUID();
+  try {
+    return await invoke('agents.run', params, { idempotencyKey });
+  } catch (error) {
+    // The door's autonomy gate answers a first write with 428
+    // CONFIRMATION_REQUIRED and a plan_ref (resubmit_with_plan_ref); the
+    // person's Send is the confirmation, so resubmit the same request under
+    // the same key with the plan ref. An uncalibrated instance confirms
+    // every run; a calibrated one runs directly and never reaches here.
+    if (error instanceof ArboraError && error.code === 'CONFIRMATION_REQUIRED') {
+      const planRef = error.details['plan_ref'];
+      if (typeof planRef === 'string' && planRef.length > 0) {
+        return await invoke('agents.run', params, { idempotencyKey, planRef });
+      }
+    }
+    throw error;
+  }
 }
 
 /** Cheap connectivity probe used by Settings. */
