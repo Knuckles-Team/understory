@@ -1,5 +1,7 @@
 # Ground kernel seam
 
+Retired: the provider release ships no planet kernel archive. The consumer row `UNDERSTORY-SURFACES-R030.5` is retired.
+
 Provider: arbora-city CITY-PACKAGE-R015
 Provider: arbora-city CITY-PLANET-R019.6
 Provider: arbora-city CITY-PLANET-R020.9

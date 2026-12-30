@@ -91,11 +91,13 @@ none
 - Approver notices: `ARBORA-OPS-R945.7`, `ARBORA-IDENTITY-R034`, `ARBORA-IDENTITY-R036`, `ARBORA-OPS-R945.10` and `ARBORA-OPS-R918.12` provide the texts and operations for `UNDERSTORY-SURFACES-R040` and `UNDERSTORY-SURFACES-R041` and `UNDERSTORY-SURFACES-R042`. Contract: [contracts/approver-notices.md](contracts/approver-notices.md).
 - arbora ARBORA-OPS-R918.3: `approvals.decide`; see [contracts/approvals.md](contracts/approvals.md).
 - arbora ARBORA-FLEET-R160.1, ARBORA-FLEET-R160.2 and ARBORA-FLEET-R160.3: the planet reads; see [contracts/city-planet.md](contracts/city-planet.md).
-- arbora-city CITY-PACKAGE-R015: the ground kernel archive; see [contracts/planet-kernel.md](contracts/planet-kernel.md).
+- arbora-city CITY-PACKAGE-R015: the ground kernel archive; see [contracts/planet-kernel.md](contracts/planet-kernel.md). The archive does not exist: the arbora-city v0.1.3 release ships the city kit only, so `UNDERSTORY-SURFACES-R030.5` and `UNDERSTORY-SURFACES-R030.8` are retired.
 - `UNDERSTORY-SURFACES-R030.1` provides the planet link that arbora-city CITY-PERF-R019.7 opens; see [contracts/planet-link.md](contracts/planet-link.md).
-- arbora-ide embed: `IDE-PACKAGE-R001.4`, `IDE-PACKAGE-R001.6`, `IDE-PACKAGE-R002.1`, `IDE-PACKAGE-R002.2`, `IDE-PACKAGE-R002.4`, `IDE-PACKAGE-R003.3`, `IDE-PACKAGE-R003.4`, `IDE-EDITOR-R003.1`, `IDE-EDITOR-R005.1` to `IDE-EDITOR-R005.5`, `IDE-EDITOR-R006.1`, `IDE-EDITOR-R006.2`, `IDE-EDITOR-R007.1` and `IDE-PROOF-R001.6` provide the bundle, the host object, the touch and offline behaviour and the parity journey. They serve rows `UNDERSTORY-SURFACES-R020.1` to `UNDERSTORY-SURFACES-R020.10`. See [contracts/ide-embed.md](contracts/ide-embed.md). The transport rides on `UNDERSTORY-DOOR-R001`.
+- arbora-ide embed: `IDE-PACKAGE-R001.4`, `IDE-PACKAGE-R001.6`, `IDE-PACKAGE-R002.1`, `IDE-PACKAGE-R002.2`, `IDE-PACKAGE-R002.4`, `IDE-PACKAGE-R003.3`, `IDE-PACKAGE-R003.4`, `IDE-EDITOR-R003.1`, `IDE-EDITOR-R005.1` to `IDE-EDITOR-R005.5`, `IDE-EDITOR-R006.1`, `IDE-EDITOR-R006.2`, `IDE-EDITOR-R007.1` and `IDE-PROOF-R001.6` provide the bundle, the host object, the touch and offline behaviour and the parity journey. They serve rows `UNDERSTORY-SURFACES-R020.1` to `UNDERSTORY-SURFACES-R020.10`. See [contracts/ide-embed.md](contracts/ide-embed.md). The transport rides on `UNDERSTORY-DOOR-R001`. The package was never published, and the rows it serves are retired.
 
 ### Native IDE on the phone (UNDERSTORY-SURFACES-R020)
+
+Retired: the arbora-ide provider never published its package, so rows `UNDERSTORY-SURFACES-R020.1` to `UNDERSTORY-SURFACES-R020.10` are retired. The section below records the design the rows held while the provider was expected.
 
 Stage S3 of the native IDE program. The Code tab hosts the editor in `react-native-webview`. The app is the shell. It holds the credentials, the durable store, the key row, the biometric check and the notifications. The page is a bundled build artifact.
 
