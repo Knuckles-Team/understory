@@ -31,6 +31,32 @@ async function invoke<T = unknown>(
 }
 
 /**
+ * One gated write through the door's autonomy gate (UNDERSTORY-DOOR-R003):
+ * a first submit answers 428 CONFIRMATION_REQUIRED with a plan_ref
+ * (resubmit_with_plan_ref). The person's act is the confirmation, so the
+ * same request goes again under the same idempotency key with the
+ * Arbora-Plan-Ref header. An uncalibrated instance confirms every gated
+ * write; a calibrated one never reaches the second submit.
+ */
+async function invokeConfirmed(
+  op: string,
+  params: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<unknown> {
+  try {
+    return await invoke(op, params, { idempotencyKey });
+  } catch (error) {
+    if (error instanceof ArboraError && error.code === 'CONFIRMATION_REQUIRED') {
+      const planRef = error.details['plan_ref'];
+      if (typeof planRef === 'string' && planRef.length > 0) {
+        return await invoke(op, params, { idempotencyKey, planRef });
+      }
+    }
+    throw error;
+  }
+}
+
+/**
  * Typed wrappers for the served operations Understory uses, with defensive
  * extraction: agents.run/tasks return AgentResult {value: <object>} shapes
  * that the engine fills per catalog, so parsing stays tolerant and the raw
@@ -86,29 +112,34 @@ export async function requestElevation(input: {
   spanMs: number;
   justification: string;
 }): Promise<Record<string, unknown>> {
-  return invoke('access.elevation.request', {
-    scopes: input.scopes,
-    span_ms: input.spanMs,
-    justification: input.justification,
-  });
+  const answer = await invokeConfirmed(
+    'access.elevation.request',
+    {
+      scopes: input.scopes,
+      span_ms: input.spanMs,
+      justification: input.justification,
+    },
+    Crypto.randomUUID(),
+  );
+  return (answer ?? {}) as Record<string, unknown>;
 }
 
 export async function approveElevation(
   elevationId: string,
   requestDigest: string,
 ): Promise<unknown> {
-  return invoke(
+  return invokeConfirmed(
     'access.elevation.approve',
     { elevation_id: elevationId, request_digest: requestDigest },
-    { idempotencyKey: Crypto.randomUUID() },
+    Crypto.randomUUID(),
   );
 }
 
 export async function revokeElevation(elevationId: string): Promise<unknown> {
-  return invoke(
+  return invokeConfirmed(
     'access.elevation.revoke',
     { elevation_id: elevationId },
-    { idempotencyKey: Crypto.randomUUID() },
+    Crypto.randomUUID(),
   );
 }
 
@@ -189,7 +220,7 @@ export async function decideApproval(input: {
       'A decision needs the person\'s reason, 1 to 500 characters.',
     );
   }
-  return invoke(
+  return invokeConfirmed(
     'approvals.decide',
     {
       approval_id: input.approvalId,
@@ -197,7 +228,7 @@ export async function decideApproval(input: {
       plan_digest: input.planDigest,
       reason,
     },
-    { idempotencyKey: Crypto.randomUUID() },
+    Crypto.randomUUID(),
   );
 }
 
@@ -563,7 +594,7 @@ export async function getTask(taskId: string): Promise<unknown> {
 }
 
 export async function cancelTask(taskId: string): Promise<unknown> {
-  return invoke('agents.tasks.cancel', { task_id: taskId }, { idempotencyKey: Crypto.randomUUID() });
+  return invokeConfirmed('agents.tasks.cancel', { task_id: taskId }, Crypto.randomUUID());
 }
 
 /** Build the A2A-style message object agents.run expects. */
@@ -584,24 +615,9 @@ export async function runAgent(
     ? { message, context_budget_tokens: contextBudgetTokens }
     : { message };
   // Every run carries an idempotency key, so a retry replays the recorded
-  // outcome instead of starting a second run.
-  const idempotencyKey = Crypto.randomUUID();
-  try {
-    return await invoke('agents.run', params, { idempotencyKey });
-  } catch (error) {
-    // The door's autonomy gate answers a first write with 428
-    // CONFIRMATION_REQUIRED and a plan_ref (resubmit_with_plan_ref); the
-    // person's Send is the confirmation, so resubmit the same request under
-    // the same key with the plan ref. An uncalibrated instance confirms
-    // every run; a calibrated one runs directly and never reaches here.
-    if (error instanceof ArboraError && error.code === 'CONFIRMATION_REQUIRED') {
-      const planRef = error.details['plan_ref'];
-      if (typeof planRef === 'string' && planRef.length > 0) {
-        return await invoke('agents.run', params, { idempotencyKey, planRef });
-      }
-    }
-    throw error;
-  }
+  // outcome instead of starting a second run; the autonomy gate's 428 is
+  // confirmed by the person's Send (invokeConfirmed).
+  return invokeConfirmed('agents.run', params, Crypto.randomUUID());
 }
 
 /** Cheap connectivity probe used by Settings. */
