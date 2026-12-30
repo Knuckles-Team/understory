@@ -1,5 +1,7 @@
 # Native IDE embed contract
 
+Retired: the provider package was never published. The consumer rows `UNDERSTORY-SURFACES-R020.1` to `UNDERSTORY-SURFACES-R020.10` are retired.
+
 Provider: arbora-ide IDE-PACKAGE-R001.2
 Provider: arbora-ide IDE-PACKAGE-R001.4
 Provider: arbora-ide IDE-PACKAGE-R001.6

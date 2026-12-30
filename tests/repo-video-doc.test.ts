@@ -56,9 +56,13 @@ describe('the onboarding video source', () => {
       expect(typeof sentence.text).toBe('string')
       expect(sentence.text.trim().length).toBeGreaterThan(0)
       expect(typeof sentence.source).toBe('string')
+      // The beat is optional; when a beat is present it is a string.
+      expect(sentence.beat === undefined || typeof sentence.beat === 'string').toBe(true)
     }
     const sc = scene()
     expect(typeof sc.title).toBe('string')
+    // The palette holds exactly the five slots the row names.
+    expect(Object.keys(sc.palette).length).toBe(5)
     for (const slot of ['bg1', 'bg2', 'accent', 'subject', 'text']) {
       expect(sc.palette[slot]).toMatch(/^#[0-9a-fA-F]{6}$/)
     }

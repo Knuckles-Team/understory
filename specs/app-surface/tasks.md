@@ -18,10 +18,10 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T031 [US5] UNDERSTORY-SURFACES-R030.2 Sign-in comes first and then the link goes on. Size: S, 1 PR, 2 hours.
 - [x] T032 [US5] UNDERSTORY-SURFACES-R030.3 A public page explains how to install the app. Size: S, 1 PR, 1 hour.
 - [x] T033 [US5] UNDERSTORY-SURFACES-R030.4 The app reads the planet through the door. Size: M, 1 PR, 5 hours.
-- [ ] T034 [US5] UNDERSTORY-SURFACES-R030.5 The phone draws the planet with its own renderer. Size: L, 3 PRs, 24 hours.
+- [x] T034 [US5] UNDERSTORY-SURFACES-R030.5 The phone draws the planet with its own renderer. The row is retired; the city release ships no planet kernel. Size: L, 3 PRs, 24 hours.
 - [x] T035 [US5] UNDERSTORY-SURFACES-R030.6 The planet screen states what it knows. Size: M, 1 PR, 4 hours.
 - [x] T036 [US5] UNDERSTORY-SURFACES-R030.7 Wiring: the route, the link and the native view are in the app. Size: S, 1 PR, 2 hours.
-- [ ] T037 [US5] UNDERSTORY-SURFACES-R030.8 Hot-path proof: a planet opens from a link on a phone. Size: M, 1 PR, 5 hours.
+- [x] T037 [US5] UNDERSTORY-SURFACES-R030.8 Hot-path proof: a planet opens from a link on a phone. The row is retired; the city release ships no planet kernel. Size: M, 1 PR, 5 hours.
 - [x] T012 [US2] UNDERSTORY-SURFACES-R040 The approvals list says when nobody can approve a request, and how to fix it.
   - Files: `src/lib/arbora/ops.ts`, `src/app/(tabs)/approvals.tsx`, `tests/approvals.test.tsx`.
   - Wire: reads `approver_gap: {needed, possible, groups, notice}` of `approvals.list`. It asks with `without_approver` when the caller holds `identity:read`. Wire change: no.
@@ -52,16 +52,16 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Security: plain text, never read as markup; the client decides nothing.
   - Out of scope: the texts and the request (arbora).
   - Accept: `npm test -- tests/sign-in-notices.test.tsx`.
-- [ ] T039 [US5] UNDERSTORY-SURFACES-R020.1 Add the Code tab, the bundled web view and the vendor step, bound to `tests/ide-route.test.tsx::the Code tab loads only the bundled embed and blocks other origins`.
-- [ ] T040 [US5] UNDERSTORY-SURFACES-R020.2 Add IdeTransport and the channel relay, bound to `tests/ide-bridge.test.ts::the bridge relays listed operations and channels and never exposes a token`.
-- [ ] T041 [US5] UNDERSTORY-SURFACES-R020.3 Add the shell bridge and its native capabilities, bound to `tests/ide-shell.test.tsx::each shell capability works natively or answers absent`.
-- [ ] T015 [US5] UNDERSTORY-SURFACES-R020.4 Add the safe-area, keyboard and split-view behaviour to the Code screen, bound to `tests/ide-layout.test.tsx::the view follows safe areas, keyboard height and window width without a reload`.
-- [ ] T016 [US5] UNDERSTORY-SURFACES-R020.5 Add the offline rejection in the bridge and the conflict sheet, bound to `tests/ide-offline.test.ts::offline edits queue durably and a conflict opens the sheet without overwriting`.
-- [ ] T017 [US5] UNDERSTORY-SURFACES-R020.6 Add the review notification, the draft poll and the deep link, bound to `tests/ide-review-link.test.tsx::a review event or a polled draft posts one notification and its link opens the hunk`.
-- [ ] T018 [US5] UNDERSTORY-SURFACES-R020.7 Add the terminal biometric gate and the key row, bound to `tests/ide-terminal.test.tsx::the terminal opens only after biometric confirmation and the key row sends sticky modifiers`.
-- [ ] T019 [US5] UNDERSTORY-SURFACES-R020.8 Add the store compliance check and the review notes, bound to `tests/store-compliance.test.ts::the web view loads bundled code only and no code update path exists`.
-- [ ] T020 [US5] UNDERSTORY-SURFACES-R020.9 Add the accessibility behaviour of the native parts, bound to `tests/ide-a11y.test.tsx::native IDE controls have names, roles, 44 point targets and scale to 200 percent text`.
-- [ ] T021 [US5] UNDERSTORY-SURFACES-R020.10 Add the device acceptance journey, bound to `e2e/ide-device.test.ts::the Code journey passes with every refusal shown on each device target`.
+- [x] T039 [US5] UNDERSTORY-SURFACES-R020.1 Add the Code tab, the bundled web view and the vendor step, bound to `tests/ide-route.test.tsx::the Code tab loads only the bundled embed and blocks other origins`. The row is retired; the IDE package was never published.
+- [x] T040 [US5] UNDERSTORY-SURFACES-R020.2 Add IdeTransport and the channel relay, bound to `tests/ide-bridge.test.ts::the bridge relays listed operations and channels and never exposes a token`. The row is retired; the IDE package was never published.
+- [x] T041 [US5] UNDERSTORY-SURFACES-R020.3 Add the shell bridge and its native capabilities, bound to `tests/ide-shell.test.tsx::each shell capability works natively or answers absent`. The row is retired; the IDE package was never published.
+- [x] T015 [US5] UNDERSTORY-SURFACES-R020.4 Add the safe-area, keyboard and split-view behaviour to the Code screen, bound to `tests/ide-layout.test.tsx::the view follows safe areas, keyboard height and window width without a reload`. The row is retired; the IDE package was never published.
+- [x] T016 [US5] UNDERSTORY-SURFACES-R020.5 Add the offline rejection in the bridge and the conflict sheet, bound to `tests/ide-offline.test.ts::offline edits queue durably and a conflict opens the sheet without overwriting`. The row is retired; the IDE package was never published.
+- [x] T017 [US5] UNDERSTORY-SURFACES-R020.6 Add the review notification, the draft poll and the deep link, bound to `tests/ide-review-link.test.tsx::a review event or a polled draft posts one notification and its link opens the hunk`. The row is retired; the IDE package was never published.
+- [x] T018 [US5] UNDERSTORY-SURFACES-R020.7 Add the terminal biometric gate and the key row, bound to `tests/ide-terminal.test.tsx::the terminal opens only after biometric confirmation and the key row sends sticky modifiers`. The row is retired; the IDE package was never published.
+- [x] T019 [US5] UNDERSTORY-SURFACES-R020.8 Add the store compliance check and the review notes, bound to `tests/store-compliance.test.ts::the web view loads bundled code only and no code update path exists`. The row is retired; the IDE package was never published.
+- [x] T020 [US5] UNDERSTORY-SURFACES-R020.9 Add the accessibility behaviour of the native parts, bound to `tests/ide-a11y.test.tsx::native IDE controls have names, roles, 44 point targets and scale to 200 percent text`. The row is retired; the IDE package was never published.
+- [x] T021 [US5] UNDERSTORY-SURFACES-R020.10 Add the device acceptance journey, bound to `e2e/ide-device.test.ts::the Code journey passes with every refusal shown on each device target`. The row is retired; the IDE package was never published.
 - [x] T042 [US1] UNDERSTORY-SURFACES-R021 Check the stand-ins.
   - Files: new: `tests/answer-stand-ins.test.ts`.
   - Outcome: The test must read every stand-in and fail on a planted wrong field.

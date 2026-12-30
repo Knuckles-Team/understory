@@ -117,6 +117,9 @@ describe('design theme', () => {
       const m = value.trim().match(/^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*(\d+(?:\.\d+)?)%\s*\)$/);
       return m ? `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${Number(m[4]) / 100})` : value;
     };
+    // The row enumerates primary among the roles that keep their names.
+    expect(light.color.primary).toBe(designTokens.color.primary.light);
+    expect(dark.color.primary).toBe(designTokens.color.primary.dark);
     expect(light.color.secondary).toBe(designTokens.color.secondary.light);
     expect(light.color.accent).toBe(designTokens.color.accent.light);
     expect(light.color.destructive).toBe(designTokens.color.destructive.light);
