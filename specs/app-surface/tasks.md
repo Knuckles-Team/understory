@@ -100,6 +100,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Accept: `tests/connector-app.test.tsx::a description becomes lists, details and forms`.
 - [ ] T048 [US1] UNDERSTORY-SURFACES-R043.1 The phone opens and gives addresses of the other front doors, with the city among them. Size: M, 1 PR, 6 hours.
 - [ ] T074 [US1] UNDERSTORY-SURFACES-R054 Sign-in says which new kinds of action wait for an administrator. Size: M, 1 PR, 3 hours.
+- [x] T065 [US1] UNDERSTORY-SURFACES-R045 One page holds everything arbora can do for the person. Size: M, 1 PR, 3 hours.
   - Files: new: `tests/door-address.test.ts`.
   - Outcome: The same thing must be open on the phone.
   - Refusal triggers: n/a: the row states no refusal.

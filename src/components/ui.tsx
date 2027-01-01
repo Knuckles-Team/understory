@@ -206,9 +206,14 @@ export function IconButton({ icon, label, onPress }: { icon: IconName; label: st
   );
 }
 
-/** The header action that opens Settings, on every tab. */
+/** The header actions of every tab: everything arbora can do, and Settings. */
 export function SettingsButton() {
-  return <IconButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />;
+  return (
+    <Row>
+      <IconButton icon="grid" label="Everything arbora can do" onPress={() => router.push('/everything')} />
+      <IconButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />
+    </Row>
+  );
 }
 
 /**

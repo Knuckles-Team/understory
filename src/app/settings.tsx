@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useAuth } from '@/src/lib/auth/store';
 import { loadSettings, saveSettings } from '@/src/lib/settings';
 import { getLastRegistryInfo } from '@/src/lib/arbora/client';
@@ -14,6 +14,7 @@ import {
   FieldLabel,
   Hint,
   Icon,
+  type IconName,
   MonoText,
   Screen,
   ScreenHeader,
@@ -26,6 +27,10 @@ const APPEARANCES: { value: Appearance; label: string }[] = [
   { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Night' },
+];
+
+const PAGES: [string, IconName, Href][] = [
+  ['Everything arbora can do', 'grid', '/everything'],
 ];
 
 export default function SettingsScreen() {
@@ -108,6 +113,13 @@ export default function SettingsScreen() {
           {email ? <Text style={styles.identityEmail}>{email}</Text> : null}
           <MonoText>identity provider · {originOf(getDeployment().oidcIssuer)}</MonoText>
           <Button label="Sign out" icon="log-out" variant="neutral" onPress={confirmSignOut} style={styles.signOutBtn} />
+        </Card>
+
+        <SectionTitle>Your agents and arbora</SectionTitle>
+        <Card>
+          {PAGES.map(([label, icon, href]) => (
+            <Button key={label} label={label} icon={icon} variant="neutral" onPress={() => router.push(href)} />
+          ))}
         </Card>
 
         <SectionTitle>Appearance</SectionTitle>
