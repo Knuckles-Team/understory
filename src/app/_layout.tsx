@@ -101,7 +101,7 @@ function Gate() {
     // person had no session, instead of Runs. The looking is pure: the
     // planet screen takes the waiting link when it opens.
     const pending = peekPendingPlanetLink();
-    return <Redirect href={pending === null ? '/runs' : planetRoutePath(pending)} />;
+    return <Redirect href={pending === null ? '/chat' : planetRoutePath(pending)} />;
   }
 
   const stack = (
@@ -116,6 +116,7 @@ function Gate() {
       <Stack.Screen name="planet" options={{ animation: 'fade' }} />
       <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
       <Stack.Screen name="owner-approvers" options={{ animation: 'fade' }} />
+      <Stack.Screen name="chats" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="settings" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="task/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="session/[id]" options={{ animation: 'slide_from_right' }} />

@@ -2,19 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import {
-  agentMessage,
   cancelTask,
-  extractTaskId,
   listTasks,
   pauseAgent,
   readRunningAgents,
   resumeAgent,
-  runAgent,
   type RunningAgent,
   type RunningAgents,
   type TaskLike,
 } from '@/src/lib/arbora/ops';
-import { relTime, shortId } from '@/src/lib/format';
+import { openChat } from '@/src/lib/chat/open';
+import { relTime } from '@/src/lib/format';
 import {
   Button,
   Card,
@@ -23,15 +21,14 @@ import {
   Hint,
   IconButton,
   LoadingState,
-  MonoText,
   Screen,
   ScreenHeader,
   SectionTitle,
   SettingsButton,
   StatusMessage,
   StatusPill,
-  TextField,
 } from '@/src/components/ui';
+import { operationWords, stateWords, waitsForPerson } from '@/src/lib/words';
 import { useStyles, useTheme, type Theme } from '@/src/theme';
 
 const TIME_KEYS = ['created_at_ms', 'updated_at_ms', 'createdAt', 'updatedAt', 'created_at', 'updated_at', 'timestamp_ms', 'started_at_ms'];
@@ -68,14 +65,21 @@ function previewOf(raw: Record<string, unknown>): string {
   return '';
 }
 
+const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;
+
+/** The name of an agent; its own assistant answers without one. */
+const agentWords = (agentId: string | null | undefined) => (agentId ? operationWords(agentId) : 'Assistant');
+
+/** What a run is about: its words when it has some, otherwise who did it. */
+function titleOf(raw: Record<string, unknown>): string {
+  return previewOf(raw) || agentWords(typeof raw['agent_id'] === 'string' ? raw['agent_id'] : null);
+}
+
 export default function RunsScreen() {
   const [tasks, setTasks] = useState<TaskLike[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [composer, setComposer] = useState('');
-  const [sending, setSending] = useState(false);
-  const [sendError, setSendError] = useState<unknown>(null);
   // The running-agents view (UNDERSTORY-SURFACES-R022): the served fleet of
   // the one read, the control in flight, and the control's refusal. The
   // view holds no state of its own; the next read shows the result.
@@ -136,10 +140,10 @@ export default function RunsScreen() {
   /** A stop asks first and names the agent. */
   const confirmStop = useCallback(
     (agent: RunningAgent) => {
-      const named = agent.agent_id ? `${agent.agent_id} (${agent.run_id})` : agent.run_id;
+      const named = agentWords(agent.agent_id);
       Alert.alert(
         'Stop agent',
-        `Stop ${named}? The engine stops the run; this cannot be undone.`,
+        `Stop ${named}? What it has done so far stays. It does not go on.`,
         [
           { text: 'Keep running', style: 'cancel' },
           {
@@ -180,61 +184,45 @@ export default function RunsScreen() {
     };
   }, [load, loadFleet]);
 
-  const send = useCallback(async () => {
-    const text = composer.trim();
-    if (!text || sending) return;
-    setSending(true);
-    setSendError(null);
-    try {
-      const response = await runAgent(agentMessage(text));
-      let taskId = extractTaskId(response);
-      if (!taskId) {
-        const value = (response as Record<string, unknown>)?.['value'];
-        if (value) {
-          const nested = extractTaskId(value);
-          taskId = nested;
-        }
-      }
-      setComposer('');
-      await load(true);
-      if (taskId) router.push(`/task/${taskId}`);
-    } catch (err) {
-      setSendError(err);
-    } finally {
-      setSending(false);
-    }
-  }, [composer, sending, load]);
-
   const styles = useStyles(makeStyles);
   const refused = error !== null;
+  // Both reads refused for the same reason say so once.
+  const sameRefusal = refused && codeOf(error) === codeOf(fleetError);
+  const asking = tasks.filter((task) => waitsForPerson(task.status));
+  const before = tasks.filter((task) => !waitsForPerson(task.status));
+  const waiting = (fleet?.model_limits ?? []).reduce((sum, limit) => sum + (limit.waiting ?? 0), 0);
 
   return (
     <Screen>
       <ScreenHeader
         title="Runs"
-        subtitle="Owned agent tasks through the one door"
+        subtitle="What your agents do"
         right={
           <>
-            <IconButton icon="refresh-cw" label="Refresh runs" onPress={() => void load()} />
+            <IconButton icon="plus" label="Give an agent a task" onPress={() => void openChat(null).then(() => router.navigate('/chat'))} />
             <SettingsButton />
           </>
         }
       />
 
       <FlatList
-        data={tasks}
+        data={before}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View>
-            <SectionTitle>Running agents</SectionTitle>
-            {fleetError ? <ErrorBanner error={fleetError} onRetry={() => void loadFleet()} /> : null}
+            {asking.length > 0 ? <SectionTitle>Needs you</SectionTitle> : null}
+            {asking.map((task) => (
+              <RunCard key={task.id} task={task} />
+            ))}
+            <SectionTitle>Now</SectionTitle>
+            {fleetError && !sameRefusal ? <ErrorBanner error={fleetError} onRetry={() => void loadFleet()} /> : null}
             {fleetError && fleet && fleet.agents.length > 0 ? (
-              <StatusMessage status="stale" label="Stale." detail="Showing the last fleet the door returned." />
+              <StatusMessage status="stale" label="Stale." detail="This is the last list that Arbora gave." />
             ) : null}
             {fleetLoading ? <LoadingState label="Loading running agents…" /> : null}
             {!fleetLoading && !fleetError && fleet && fleet.agents.length === 0 ? (
-              <EmptyState title="No agents running." hint="Running and waiting agents appear here." />
+              <EmptyState title="No agents running." hint="Give one a task with +, or write in the chat." />
             ) : null}
             {fleet?.agents.map((agent) => (
               <AgentCard
@@ -248,40 +236,14 @@ export default function RunsScreen() {
               />
             ))}
             {controlError ? <ErrorBanner error={controlError} /> : null}
-            {fleet && fleet.model_limits.length > 0 ? (
-              <Card>
-                <Text style={styles.limitsLabel}>Model limits</Text>
-                {fleet.model_limits.map((limit) => (
-                  <Text key={limit.endpoint} style={styles.metaLine}>
-                    {limit.endpoint}: {limit.limit === null ? 'no limit' : `${limit.limit} in flight`}
-                    {typeof limit.in_use === 'number' ? ` · ${limit.in_use} in use` : ''}
-                    {typeof limit.waiting === 'number' ? ` · ${limit.waiting} waiting` : ''}
-                  </Text>
-                ))}
-              </Card>
-            ) : null}
-            <Card>
-              <TextField
-                placeholder="Run an agent task…"
-                accessibilityLabel="Agent task prompt"
-                value={composer}
-                onChangeText={setComposer}
-                multiline
-                maxLength={4000}
-              />
-              <View style={styles.composerRow}>
-                <Hint style={styles.composerHint}>Submitted through agents.run</Hint>
-                <Button label="Send" icon="send" onPress={() => void send()} disabled={composer.trim().length === 0} busy={sending} />
-              </View>
-            </Card>
-            <ErrorBanner error={sendError} />
+            {waiting > 0 ? <Hint style={styles.note}>{waiting === 1 ? 'One agent waits for a model.' : `${waiting} agents wait for a model.`}</Hint> : null}
             {refused && tasks.length > 0 ? (
               <>
                 <ErrorBanner error={error} onRetry={() => void load()} />
-                <StatusMessage status="stale" label="Stale." detail="Showing the last list the door returned." />
+                <StatusMessage status="stale" label="Stale." detail="This is the last list that Arbora gave." />
               </>
             ) : null}
-            {tasks.length > 0 ? <SectionTitle>Recent runs</SectionTitle> : null}
+            {before.length > 0 ? <SectionTitle>Before</SectionTitle> : null}
           </View>
         }
         ListEmptyComponent={
@@ -289,8 +251,8 @@ export default function RunsScreen() {
             <LoadingState label="Loading runs…" />
           ) : refused ? (
             <ErrorBanner error={error} onRetry={() => void load()} />
-          ) : (
-            <EmptyState title="No runs yet." hint="Runs you or your agents start appear here. Pull to refresh." />
+          ) : asking.length > 0 ? undefined : (
+            <EmptyState title="No runs yet." hint="What your agents did is listed here. Pull to read it again." />
           )
         }
         refreshControl={
@@ -306,30 +268,31 @@ export default function RunsScreen() {
             progressBackgroundColor={theme.color.card}
           />
         }
-        renderItem={({ item }) => {
-          const time = timeOf(item.raw);
-          const preview = previewOf(item.raw);
-          return (
-            <Pressable onPress={() => router.push(`/task/${item.id}`)} accessibilityRole="button" accessibilityLabel={`Run ${item.id}, ${item.status}`}>
-              {({ pressed }) => (
-                <Card style={pressed ? styles.pressed : undefined}>
-                  <View style={styles.itemTop}>
-                    <MonoText style={styles.itemId}>{shortId(item.id, 18)}</MonoText>
-                    <StatusPill status={item.status} compact />
-                  </View>
-                  {preview ? (
-                    <Text style={styles.preview} numberOfLines={2}>
-                      {preview}
-                    </Text>
-                  ) : null}
-                  {time ? <Text style={styles.time}>{relTime(time)}</Text> : null}
-                </Card>
-              )}
-            </Pressable>
-          );
-        }}
+        renderItem={({ item }) => <RunCard task={item} />}
       />
     </Screen>
+  );
+}
+
+/** One run of the person, with its words, its state and its time. */
+function RunCard({ task }: { task: TaskLike }) {
+  const styles = useStyles(makeStyles);
+  const time = timeOf(task.raw);
+  const title = titleOf(task.raw);
+  return (
+    <Pressable onPress={() => router.push(`/task/${task.id}`)} accessibilityRole="button" accessibilityLabel={`${title}, ${stateWords(task.status)}`}>
+      {({ pressed }) => (
+        <Card style={pressed ? styles.pressed : undefined}>
+          <View style={styles.itemTop}>
+            <Text style={styles.itemTitle} numberOfLines={2}>
+              {title}
+            </Text>
+            <StatusPill status={task.status} compact />
+          </View>
+          {time ? <Text style={styles.time}>{relTime(time)}</Text> : null}
+        </Card>
+      )}
+    </Pressable>
   );
 }
 
@@ -352,14 +315,13 @@ function AgentCard({
   return (
     <Card>
       <View style={styles.itemTop}>
-        <MonoText style={styles.itemId}>{agent.run_id}</MonoText>
+        <Text style={styles.itemTitle}>{agentWords(agent.agent_id)}</Text>
         <StatusPill status={agent.state} compact />
       </View>
-      {agent.agent_id ? <Text style={styles.metaLine}>Agent {agent.agent_id}</Text> : null}
-      <Text style={styles.metaLine}>Stage: {agent.stage}</Text>
+      {agent.stage && agent.stage !== agent.state ? <Text style={styles.metaLine}>{stateWords(agent.stage)}</Text> : null}
       {agent.waits_for_model ? (
         <Text style={styles.metaLine}>
-          {`Waits for ${agent.waits_for_model.endpoint} at position ${agent.waits_for_model.position} (${agent.waits_for_model.waiting_ms} ms)`}
+          {`Waits for the model ${agent.waits_for_model.endpoint}, place ${agent.waits_for_model.position} in the line`}
         </Text>
       ) : null}
       {agent.paused_by.length > 0 ? <Text style={styles.metaLine}>Paused by {agent.paused_by.join(', ')}</Text> : null}
@@ -368,12 +330,12 @@ function AgentCard({
           {agent.controls.map((control) => {
             if (control === 'pause') {
               return (
-                <Button key={control} label="Pause" icon="pause" onPress={() => onPress('pause')} disabled={busy} />
+                <Button key={control} label="Pause" icon="pause" variant="neutral" onPress={() => onPress('pause')} disabled={busy} />
               );
             }
             if (control === 'resume') {
               return (
-                <Button key={control} label="Resume" icon="play" onPress={() => onPress('resume')} disabled={busy} />
+                <Button key={control} label="Resume" icon="play" variant="neutral" onPress={() => onPress('resume')} disabled={busy} />
               );
             }
             if (control === 'stop') {
@@ -382,7 +344,7 @@ function AgentCard({
                   key={control}
                   label="Stop"
                   icon="square"
-                  variant="destructive"
+                  variant="neutral"
                   onPress={() => onPress('stop')}
                   disabled={busy}
                 />
@@ -398,22 +360,13 @@ function AgentCard({
 
 function makeStyles(t: Theme) {
   return {
-    composerRow: {
-      flexDirection: 'row' as const,
-      alignItems: 'center' as const,
-      justifyContent: 'space-between' as const,
-      gap: t.space[2],
-      flexWrap: 'wrap' as const,
-    },
-    composerHint: { flexShrink: 1 },
     listContent: { paddingTop: t.space[2], paddingBottom: t.space[8] },
     pressed: { backgroundColor: t.color.accent },
     itemTop: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: t.space[2] },
-    itemId: { flexShrink: 1 },
+    itemTitle: { ...t.type('body', 'medium'), color: t.color.cardForeground, flex: 1 },
+    note: { marginHorizontal: t.space[4] + t.space[1], marginVertical: t.space[2] },
     metaLine: { ...t.type('meta'), color: t.color.mutedForeground },
     controlsRow: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: t.space[2], marginTop: t.space[1] },
-    limitsLabel: { ...t.type('ui', 'semibold'), color: t.color.mutedForeground },
-    preview: { ...t.type('body'), color: t.color.cardForeground },
     time: { ...t.type('meta'), color: t.color.mutedForeground },
   };
 }

@@ -39,7 +39,7 @@ describe('task detail', () => {
   test('polls every 5 seconds until the task is terminal', async () => {
     getMock.mockResolvedValue(standIn('agent-result', { value: { status: 'running' } }));
     await render(<TaskScreen />);
-    expect(await screen.findByText('running')).toBeOnTheScreen();
+    expect(await screen.findAllByText('works')).not.toHaveLength(0);
     getMock.mockResolvedValue(
       standIn('agent-result', { value: { status: 'completed', output: 'all done' } }),
     );
@@ -48,7 +48,7 @@ describe('task detail', () => {
     const settled = getMock.mock.calls.length;
     await tick(15_000);
     expect(getMock.mock.calls.length).toBe(settled);
-    expect(screen.queryByText('Cancel task')).toBeNull();
+    expect(screen.queryByText('Stop the run')).toBeNull();
   });
 
   // spec: UNDERSTORY-SURFACES-R003
@@ -57,10 +57,10 @@ describe('task detail', () => {
     getMock.mockResolvedValue(standIn('agent-result', { value: { status: 'running' } }));
     cancelMock.mockResolvedValue({});
     await render(<TaskScreen />);
-    await fireEvent.press(await screen.findByText('Cancel task'));
+    await fireEvent.press(await screen.findByText('Stop the run'));
     expect(cancelMock).not.toHaveBeenCalled();
     await act(async () => {
-      alerts.press('Cancel task');
+      alerts.press('Stop it');
       await jest.advanceTimersByTimeAsync(0);
     });
     expect(cancelMock).toHaveBeenCalledWith('t-1');

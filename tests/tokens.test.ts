@@ -146,4 +146,18 @@ describe('token lifecycle', () => {
     expect((await secureItems()).size).toBe(0);
     await expect(tokens.getFreshAccessToken()).resolves.toBeNull();
   });
+
+  // spec: UNDERSTORY-ACCESS-R003.1
+  test('a session that nothing can renew ends with its token', async () => {
+    const { onAuthLost, saveTokens, getFreshAccessToken, hasSession } = await load();
+    const lost = jest.fn();
+    const off = onAuthLost(lost);
+    await saveTokens({ accessToken: 'at', refreshToken: null, expiresAt: Date.now() + 5_000, scope: null, claims: {} });
+    await expect(getFreshAccessToken()).resolves.toBe('at');
+    await saveTokens({ accessToken: 'at', refreshToken: null, expiresAt: Date.now() - 1, scope: null, claims: {} });
+    await expect(getFreshAccessToken()).resolves.toBeNull();
+    expect(lost).toHaveBeenCalledTimes(1);
+    await expect(hasSession()).resolves.toBe(false);
+    off();
+  });
 });

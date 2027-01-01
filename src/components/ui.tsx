@@ -4,19 +4,22 @@
  */
 import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, createContext, type ReactNode, useContext } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Pressable,
   Text,
   TextInput,
-  View,
-  useWindowDimensions,
   type TextInputProps,
   type TextStyle,
+  useWindowDimensions,
+  View,
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { endSession } from '@/src/lib/auth/tokens';
+import { stateWords } from '@/src/lib/words';
 import { mono, statusTone, toneColors, useStyles, useTheme, type Theme } from '@/src/theme';
 
 export type IconName = ComponentProps<typeof Feather>['name'];
@@ -28,18 +31,25 @@ export function Icon({ name, size = 20, color }: { name: IconName; size?: number
 
 /** A screen's page field, kept clear of side system bars in landscape.
  *  Below the wide breakpoint the content fills the window. At or above it
- *  the content is a centred column no wider than the breakpoint. */
-export function Screen({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+ *  the content is a centred column no wider than the breakpoint, unless
+ *  the screen fills it with parts of its own. The keyboard takes its height
+ *  from the page, and the system bar takes its own, so a field and its button
+ *  always stay in sight. */
+/** True where a bar at the lower edge already keeps clear of the system bar. */
+export const LowerEdgeTaken = createContext(false);
+
+export function Screen({ children, style, fill = false }: { children: ReactNode; style?: ViewStyle; fill?: boolean }) {
   const styles = useStyles(makeStyles);
   const theme = useTheme();
   const { width } = useWindowDimensions();
-  const wide = width >= theme.layout.wide;
+  const wide = !fill && width >= theme.layout.wide;
+  const taken = useContext(LowerEdgeTaken);
   return (
-    <SafeAreaView edges={['left', 'right']} style={[styles.screen, style]}>
-      <View style={wide ? styles.wideColumn : styles.phoneColumn}>
-        {children}
-      </View>
-    </SafeAreaView>
+    <KeyboardAvoidingView behavior="padding" style={[styles.screen, style]}>
+      <SafeAreaView edges={taken ? ['left', 'right'] : ['left', 'right', 'bottom']} style={styles.phoneColumn}>
+        <View style={wide ? styles.wideColumn : styles.phoneColumn}>{children}</View>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -57,7 +67,7 @@ export function StatusPill({ status, compact = false }: { status: string; compac
   return (
     <View style={[styles.pill, { backgroundColor: surface }, compact && styles.pillCompact]}>
       <Text style={[styles.pillText, { color: fg }]} numberOfLines={1}>
-        {status.replace(/_/g, ' ')}
+        {stateWords(status)}
       </Text>
     </View>
   );
@@ -121,10 +131,12 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
       <View accessible accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.refusalBody}>
         <View style={styles.refusalHead}>
           <Icon name={meta.icon} size={18} color={theme.color.destructive} />
+          <Text style={styles.refusalText}>{err.message ?? String(error)}</Text>
+        </View>
+        <View style={styles.refusalHead}>
           <Text style={styles.refusalState}>{meta.label}</Text>
           <Text style={styles.refusalCode}>{err.code ? `${err.code}` : 'Error'}</Text>
         </View>
-        <Text style={styles.refusalText}>{err.message ?? String(error)}</Text>
         {err.requestId ? (
           <Text style={styles.refusalMeta} selectable>
             request_id: {err.requestId}
@@ -132,7 +144,9 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
           </Text>
         ) : null}
       </View>
-      {onRetry ? <Button label="Retry" variant="neutral" icon="refresh-cw" onPress={onRetry} style={styles.refusalRetry} /> : null}
+      {err.code === 'NO_CREDENTIAL' ? (
+        <Button label="Sign in" icon="log-in" onPress={() => void endSession()} style={styles.refusalRetry} />
+      ) : onRetry ? <Button label="Retry" variant="neutral" icon="refresh-cw" onPress={onRetry} style={styles.refusalRetry} /> : null}
     </View>
   );
 }
@@ -172,6 +186,7 @@ export function ScreenHeader({
         </View>
         {right ? <View style={styles.headerRight}>{right}</View> : null}
       </View>
+      <View style={styles.headerLine} />
     </SafeAreaView>
   );
 }
@@ -265,15 +280,14 @@ export function Button({
           backgroundColor: off
             ? c.muted
             : variant === 'primary'
-              ? pressed
-                ? c.buttonPrimaryHover
-                : c.buttonPrimary
+              ? c.primary
               : variant === 'destructive'
                 ? c.destructive
                 : pressed
                   ? c.buttonNeutralActive
                   : c.buttonNeutral,
         },
+        variant === 'primary' && !off && { backgroundImage: theme.gradient.action, opacity: pressed ? 0.85 : 1 },
         style,
       ]}
     >
@@ -401,8 +415,8 @@ function makeStyles(t: Theme) {
       paddingHorizontal: t.space[2],
       paddingVertical: t.space[1],
     },
-    pillCompact: { paddingHorizontal: t.space[1] },
-    pillText: { ...t.type('meta', 'medium'), textTransform: 'capitalize' as const },
+    pillCompact: { paddingHorizontal: t.space[2] },
+    pillText: { ...t.type('meta', 'medium') },
     status: { paddingVertical: t.space[8], paddingHorizontal: t.space[6], alignItems: 'center' as const, gap: t.space[2] },
     statusLabel: { ...t.type('title', 'semibold'), textAlign: 'center' as const },
     statusDetail: { ...t.type('ui'), color: c.mutedForeground, textAlign: 'center' as const },
@@ -418,13 +432,13 @@ function makeStyles(t: Theme) {
       ...t.elevation(1),
     },
     refusalBody: { gap: t.space[2] },
-    refusalHead: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: t.space[2], flexWrap: 'wrap' as const },
-    refusalState: { ...t.type('title', 'semibold'), color: c.destructive },
-    refusalCode: { ...t.type('ui', 'medium'), color: c.foreground },
-    refusalText: { ...t.type('body'), color: c.foreground },
+    refusalHead: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: t.space[2] },
+    refusalState: { ...t.type('meta', 'medium'), color: c.destructive },
+    refusalCode: { ...t.type('meta'), color: c.mutedForeground },
+    refusalText: { ...t.type('body', 'medium'), color: c.foreground, flex: 1 },
     refusalMeta: { ...t.type('meta'), fontFamily: mono, color: c.mutedForeground },
     refusalRetry: { alignSelf: 'flex-start' as const, marginTop: t.space[1] },
-    headerSafe: { backgroundColor: c.glassChrome, borderBottomColor: c.border, borderBottomWidth: 1 },
+    headerSafe: { backgroundColor: c.chrome, },
     header: {
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
@@ -433,6 +447,7 @@ function makeStyles(t: Theme) {
       minHeight: 56,
       gap: t.space[2],
     },
+    headerLine: { height: 2, backgroundImage: t.gradient.line },
     headerBack: { flexDirection: 'row' as const, alignItems: 'center' as const, minHeight: t.target.comfortable, paddingRight: t.space[2] },
     headerBackText: { ...t.type('ui', 'medium'), color: c.foreground },
     headerCenter: { flex: 1, paddingHorizontal: t.space[1] },
@@ -473,7 +488,7 @@ function makeStyles(t: Theme) {
       borderRadius: t.radius.control,
       borderWidth: 1,
       borderColor: c.input,
-      backgroundColor: c.glassControl,
+      backgroundColor: c.field,
     },
     chipSelected: { backgroundColor: c.accent, borderColor: c.ring },
     chipText: { ...t.type('ui'), color: c.mutedForeground },
@@ -481,7 +496,7 @@ function makeStyles(t: Theme) {
     field: {
       ...t.type('body'),
       color: c.foreground,
-      backgroundColor: c.glassControl,
+      backgroundColor: c.field,
       borderColor: c.input,
       borderWidth: 1,
       borderRadius: t.radius.control,

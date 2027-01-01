@@ -11,7 +11,7 @@ import {
   type ApprovalItem,
   type ElevationView,
 } from '@/src/lib/arbora/ops';
-import { cutNotice, duration, relTime, shortId } from '@/src/lib/format';
+import { cutNotice, duration, relTime } from '@/src/lib/format';
 import { notify } from '@/src/lib/notify';
 import { getArboraBase } from '@/src/lib/settings';
 import {
@@ -31,6 +31,8 @@ import {
   StatusPill,
   TextField,
 } from '@/src/components/ui';
+import { ApprovalCallView } from '@/src/components/approval-call';
+import { operationWords } from '@/src/lib/words';
 import { useStyles, useTheme, type Theme } from '@/src/theme';
 
 type Bucket = 'needsYou' | 'mine' | 'active' | 'history';
@@ -73,7 +75,7 @@ function ElevationCard({
       </Text>
       <Text style={styles.scopes}>{scopeLabel(elevation)}</Text>
       <Text style={styles.meta}>
-        {duration(elevation.span_ms)} span · requested {relTime(elevation.requested_at_ms)}
+        For {duration(elevation.span_ms)} · asked {relTime(elevation.requested_at_ms)}
         {bucket === 'active' && elevation.remaining_ms ? ` · ${duration(elevation.remaining_ms)} left` : ''}
       </Text>
       {elevation.justification ? (
@@ -81,7 +83,6 @@ function ElevationCard({
           {elevation.justification}
         </Text>
       ) : null}
-      <MonoText>{shortId(elevation.elevation_id, 24)}</MonoText>
       {bucket === 'needsYou' ? (
         <Row>
           <Button label="Approve" icon="check" onPress={() => onApprove(elevation)} disabled={busy} />
@@ -97,12 +98,30 @@ function ElevationCard({
   );
 }
 
+/** What is asked, in the words of the connector or of arbora. */
+function titleOf(item: ApprovalItem): string {
+  return item.call ? operationWords(`${item.call.target}.${item.call.name}`) : operationWords(item.op);
+}
+
+function askedWords(item: ApprovalItem): string {
+  const who = item.asked_by.agent ? `The agent ${item.asked_by.agent} asks` : `${item.asked_by.id} asks`;
+  return item.expires_at_ms ? `${who} · ends ${relTime(item.expires_at_ms)}` : who;
+}
+
+/** The one page on which a person confirms an own request; no other address is opened. */
+function confirmPage(approvalId: string, error: unknown): string | null {
+  const url = (error as { details?: { console_url?: unknown } }).details?.console_url;
+  return url === `/console/approve/${approvalId}` ? url : null;
+}
+
 function ApprovalCard({
   item,
   reason,
   onReason,
   onDecide,
   onOpenUsers,
+  confirmAt,
+  onConfirm,
   busy,
 }: {
   item: ApprovalItem;
@@ -110,20 +129,19 @@ function ApprovalCard({
   onReason: (approvalId: string, text: string) => void;
   onDecide: (item: ApprovalItem, decision: 'approved' | 'denied') => void;
   onOpenUsers: () => void;
+  /** Arbora's page for an own request, after it asked for a new sign-in. */
+  confirmAt: string | null;
+  onConfirm: (path: string) => void;
   busy: boolean;
 }) {
   const styles = useStyles(makeStyles);
   const gap = item.approver_gap ?? null;
   return (
     <Card>
-      <Row style={styles.cardTop}>
-        <StatusPill status="pending" compact />
-        <StatusPill status={item.gate_class} compact />
-      </Row>
-      <Text style={styles.grantee} numberOfLines={1}>
-        {item.op}
-      </Text>
-      <Text style={styles.meta}>proposed by {item.proposer}</Text>
+      <Text style={styles.asked}>{askedWords(item)}</Text>
+      <Text style={styles.grantee}>{titleOf(item)}</Text>
+      <Text style={styles.justification}>{item.why_asked}</Text>
+      {item.call ? <ApprovalCallView call={item.call} /> : null}
       {gap ? (
         // A request nobody can approve: the served sentence under the
         // request, plain text and never read as markup, no params and no
@@ -134,10 +152,8 @@ function ApprovalCard({
         </>
       ) : (
         <>
-          <Text style={styles.meta}>plan digest</Text>
-          <MonoText selectable>{item.plan_digest}</MonoText>
           <TextField
-            placeholder="Your reason for the decision"
+            placeholder="Why you decide so"
             accessibilityLabel={`Reason for ${item.op}`}
             value={reason}
             onChangeText={(text) => onReason(item.approval_id, text)}
@@ -146,6 +162,9 @@ function ApprovalCard({
             <Button label="Approve" icon="check" onPress={() => onDecide(item, 'approved')} disabled={busy} />
             <Button label="Deny" variant="neutral" onPress={() => onDecide(item, 'denied')} disabled={busy} />
           </Row>
+          {confirmAt ? <Button label="Sign in again and approve" icon="external-link" variant="neutral" onPress={() => onConfirm(confirmAt)} /> : null}
+          <Text style={styles.asked}>Your word counts for exactly this plan:</Text>
+          <MonoText selectable>{item.plan_digest}</MonoText>
         </>
       )}
     </Card>
@@ -159,6 +178,7 @@ export default function ApprovalsScreen() {
   const [error, setError] = useState<unknown>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [confirm, setConfirm] = useState<{ id: string; path: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const appState = useRef(AppState.currentState);
 
@@ -199,7 +219,7 @@ export default function ApprovalsScreen() {
     (elevation: ElevationView) => {
       const digest = elevation.request_digest.slice(0, 16);
       Alert.alert(
-        'Approve elevation',
+        'Give these rights?',
         `Grant ${scopeLabel(elevation)} to ${elevation.grantee} for ${duration(elevation.span_ms)}?\n\nYou are approving the request with digest ${digest}…`,
         [
           { text: 'Cancel', style: 'cancel' },
@@ -210,7 +230,7 @@ export default function ApprovalsScreen() {
               void (async () => {
                 try {
                   await approveElevation(elevation.elevation_id, elevation.request_digest);
-                  await notify('Elevation approved', `${elevation.grantee} · ${scopeLabel(elevation)}`, {
+                  await notify('Rights given', `${elevation.grantee} · ${scopeLabel(elevation)}`, {
                     elevation_id: elevation.elevation_id,
                   });
                   await load(true);
@@ -232,7 +252,7 @@ export default function ApprovalsScreen() {
     (elevation: ElevationView) => {
       const verb = bucketOf(elevation) === 'needsYou' ? 'Decline' : 'Revoke';
       Alert.alert(
-        `${verb} elevation`,
+        `${verb} these rights?`,
         `${verb} ${elevation.grantee}'s request for ${scopeLabel(elevation)}?`,
         [
           { text: 'Cancel', style: 'cancel' },
@@ -265,16 +285,15 @@ export default function ApprovalsScreen() {
 
   // The way to fix a gap: the user management page of the web interface,
   // in the system browser (UNDERSTORY-SURFACES-R040).
-  const openUserManagement = useCallback(() => {
-    void (async () => {
-      try {
-        const base = await getArboraBase();
-        await WebBrowser.openBrowserAsync(`${base}/users`);
-      } catch {
-        // The system browser refused to open; the served notice stays.
-      }
-    })();
+  const openPage = useCallback(async (path: string) => {
+    try {
+      const base = await getArboraBase();
+      await WebBrowser.openBrowserAsync(`${base}${path}`);
+    } catch {
+      // The system browser refused to open; the served notice stays.
+    }
   }, []);
+  const openUserManagement = useCallback(() => void openPage('/users'), [openPage]);
 
   const decide = useCallback(
     (item: ApprovalItem, decision: 'approved' | 'denied') => {
@@ -294,8 +313,11 @@ export default function ApprovalsScreen() {
             delete next[item.approval_id];
             return next;
           });
+          setConfirm(null);
           await load(true);
         } catch (err) {
+          const path = confirmPage(item.approval_id, err);
+          setConfirm(path ? { id: item.approval_id, path } : null);
           setError(err);
         } finally {
           setBusyId(null);
@@ -317,11 +339,11 @@ export default function ApprovalsScreen() {
 
   const theme = useTheme();
   const rows: { title: string; data: (ElevationView | ApprovalItem)[] }[] = [
-    ...(pending.length > 0 ? [{ title: `Approval inbox (${pending.length})`, data: pending }] : []),
-    { title: `Needs you (${needsYou.length})`, data: needsYou },
-    { title: 'Your requests', data: mine },
-    { title: 'Active', data: active },
-    { title: 'History', data: history },
+    ...(pending.length > 0 ? [{ title: `Waits for you (${pending.length})`, data: pending }] : []),
+    { title: `Asks for rights (${needsYou.length})`, data: needsYou },
+    { title: 'You asked for rights', data: mine },
+    { title: 'Rights in force', data: active },
+    { title: 'Before', data: history },
   ];
   const sections = rows.filter((section) => section.data.length > 0);
 
@@ -329,15 +351,16 @@ export default function ApprovalsScreen() {
     <Screen>
       <ScreenHeader
         title="Approvals"
-        subtitle="Time-boxed elevation, governed"
+        subtitle="What waits for your decision"
         right={
           <>
-            <IconButton icon="plus" label="Request elevation" onPress={() => router.push('/elevation/new')} />
+            <IconButton icon="plus" label="Ask for rights" onPress={() => router.push('/elevation/new')} />
             <SettingsButton />
           </>
         }
       />
       <SectionList
+        keyboardShouldPersistTaps="handled"
         sections={sections}
         keyExtractor={(item) => ('approval_id' in item ? item.approval_id : item.elevation_id)}
         renderItem={({ item }) =>
@@ -348,6 +371,8 @@ export default function ApprovalsScreen() {
               onReason={setReason}
               onDecide={decide}
               onOpenUsers={openUserManagement}
+              confirmAt={confirm?.id === item.approval_id ? confirm.path : null}
+              onConfirm={(path) => void openPage(path)}
               busy={busyId === item.approval_id}
             />
           ) : (
@@ -361,7 +386,7 @@ export default function ApprovalsScreen() {
           error && (elevations.length > 0 || pending.length > 0) ? (
             <View>
               <ErrorBanner error={error} onRetry={() => void load()} />
-              <StatusMessage status="stale" label="Stale." detail="Showing the last list the door returned." />
+              <StatusMessage status="stale" label="Stale." detail="This is the last list that Arbora gave." />
             </View>
           ) : undefined
         }
@@ -373,7 +398,7 @@ export default function ApprovalsScreen() {
           ) : (
             <EmptyState
               title="Nothing to decide."
-              hint="Approval items and elevation requests from you or agents appear here as they arrive. Use + to request a time-boxed elevation."
+              hint="When an agent needs a yes, it is listed here. With + you ask for rights for a limited time."
             />
           )
         }
@@ -399,6 +424,7 @@ function makeStyles(t: Theme) {
     cardTop: { justifyContent: 'space-between' as const },
     grantee: { ...t.type('title', 'semibold'), color: t.color.cardForeground },
     scopes: { ...t.type('ui', 'medium'), color: t.color.cardForeground },
+    asked: { ...t.type('meta'), color: t.color.mutedForeground },
     meta: { ...t.type('meta'), color: t.color.mutedForeground },
     justification: { ...t.type('ui'), color: t.color.cardForeground },
     notice: { ...t.type('ui'), color: t.color.cardForeground },

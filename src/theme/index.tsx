@@ -10,11 +10,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
-import { tokens } from './tokens.package';
+import { tokens, type RolePalette } from './tokens.package';
 
 export type Scheme = 'light' | 'dark';
 export type Appearance = 'system' | Scheme;
-export type Palette = { [K in keyof typeof tokens.light]: string };
+export type Palette = { [K in keyof RolePalette]: string };
 
 /** The four weights of the bundled typeface, embedded at build time. */
 export const font = {
@@ -37,6 +37,8 @@ export interface Theme {
   /** Wide-window behaviour in dp: the breakpoint and the column it centres. */
   layout: typeof tokens.layout;
   font: typeof font;
+  /** The gradients of the site: what one presses, the line under a header, the sky of a light page. */
+  gradient: { action: string; line: string; sky: string | undefined };
   /** Elevation 0 (content rests flat) to 3 (dialogs), as a style. */
   elevation: (level: 0 | 1 | 2 | 3) => ViewStyle;
   /** A type role as a text style: size, line height and family. */
@@ -57,6 +59,12 @@ export function makeTheme(scheme: Scheme): Theme {
     ease: tokens.ease,
     layout: tokens.layout,
     font,
+    gradient: {
+      action: `linear-gradient(100deg, ${color.glacierSolid}, ${color.lagoonSolid})`,
+      line: `linear-gradient(90deg, ${[color.glacierSolid, color.lagoonSolid, color.jungleSolid, color.mangoSolid, color.dragonSolid].join(', ')})`,
+      // The night page stays black.
+      sky: scheme === 'light' ? `linear-gradient(160deg, ${color.glacierSoft}, ${color.background} 45%, ${color.mangoSoft})` : undefined,
+    },
     elevation: (level) => (level === 0 ? {} : { boxShadow: tokens.elevation[level] }),
     type: (role, weight = 'regular') => ({
       fontSize: tokens.text[role],
@@ -127,10 +135,10 @@ export function useStyles<T extends Record<string, ViewStyle | TextStyle>>(facto
 
 export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
-const SUCCESS = ['succeeded', 'success', 'completed', 'complete', 'done', 'ok', 'finished', 'approved', 'active', 'granted', 'allowed'];
+const SUCCESS = ['succeeded', 'success', 'completed', 'complete', 'done', 'ok', 'finished', 'approved', 'granted', 'allowed'];
 const DANGER = ['failed', 'failure', 'error', 'rejected', 'denied', 'revoked', 'expired', 'cancelled', 'canceled', 'unauthenticated'];
-const INFO = ['running', 'in_progress', 'inprogress', 'queued', 'pending', 'submitted', 'processing', 'started', 'requested', 'waiting'];
-const WARNING = ['paused', 'blocked', 'elevation_required', 'degraded', 'partial', 'stale'];
+const INFO = ['running', 'in_progress', 'inprogress', 'queued', 'pending', 'submitted', 'processing', 'started', 'requested', 'waiting', 'active', 'working'];
+const WARNING = ['pending_approval', 'input-required', 'open_questions', 'needs_check', 'paused', 'blocked', 'elevation_required', 'degraded', 'partial', 'stale'];
 
 export function statusTone(status: unknown): Tone {
   const s = typeof status === 'string' ? status.toLowerCase() : '';
@@ -148,7 +156,7 @@ export function toneColors(theme: Theme, tone: Tone): { fg: string; surface: str
     case 'success':
       return { fg: c.statusSuccess, surface: c.statusSuccessSurface };
     case 'danger':
-      return { fg: c.destructive, surface: c.statusDangerSurface };
+      return { fg: c.statusDanger, surface: c.statusDangerSurface };
     case 'info':
       return { fg: c.statusInfo, surface: c.statusInfoSurface };
     case 'warning':

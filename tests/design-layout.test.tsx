@@ -8,7 +8,15 @@
 import { render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { type TestInstance } from 'test-renderer';
+import ChatScreen from '@/src/app/(tabs)/chat';
 import { Screen } from '@/src/components/ui';
+import { invoke } from '@/src/lib/arbora/client';
+import { chatRow, standIn } from './helpers/stand-ins';
+
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('@/src/components/push-to-talk', () => ({ PushToTalk: () => null }));
+jest.mock('@/src/lib/arbora/client', () => ({ ...jest.requireActual('@/src/lib/arbora/client'), invoke: jest.fn() }));
+const invokeMock = invoke as jest.MockedFunction<typeof invoke>;
 
 const mockWindow = { width: 360, height: 800 };
 
@@ -78,6 +86,28 @@ describe('design layout', () => {
       maxWidth: COLUMN,
       alignSelf: 'center',
     });
+    await view.unmount();
+  });
+
+  // spec: UNDERSTORY-DESIGN-R010
+  test('shows the conversations beside the open one on a wide window', async () => {
+    invokeMock.mockImplementation(async (op: string) => {
+      if (op === 'chats.list') return standIn('chats-list', { value: { chats: [chatRow({ title: 'Trip' })], next_cursor: null } });
+      throw new Error(op);
+    });
+    mockWindow.width = 820;
+    mockWindow.height = 910;
+    let view = await render(<ChatScreen />);
+    expect(await screen.findByText('Trip')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Conversations')).toBeNull();
+    await view.unmount();
+
+    // Folded: the list is one press away.
+    mockWindow.width = 360;
+    mockWindow.height = 780;
+    view = await render(<ChatScreen />);
+    expect(await screen.findByLabelText('Conversations')).toBeOnTheScreen();
+    expect(screen.queryByText('Trip')).toBeNull();
     await view.unmount();
   });
 });

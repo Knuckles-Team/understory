@@ -25,13 +25,12 @@ import { useStyles, useThemeState, type Appearance, type Theme } from '@/src/the
 const APPEARANCES: { value: Appearance; label: string }[] = [
   { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
+  { value: 'dark', label: 'Night' },
 ];
 
 export default function SettingsScreen() {
   const { email, displayName, signOut } = useAuth();
   const [arboraBase, setArboraBase] = useState('');
-  const [cityUrl, setCityUrl] = useState('');
   const [evidenceUrl, setEvidenceUrl] = useState('');
   const [marketsUrl, setMarketsUrl] = useState('');
   const [testResult, setTestResult] = useState<string | null>(null);
@@ -43,7 +42,6 @@ export default function SettingsScreen() {
     void (async () => {
       const loaded = await loadSettings();
       setArboraBase(loaded.arboraBase);
-      setCityUrl(loaded.cityUrl);
       setEvidenceUrl(loaded.evidenceUrl);
       setMarketsUrl(loaded.marketsUrl);
     })();
@@ -54,7 +52,6 @@ export default function SettingsScreen() {
     try {
       const next = await saveSettings({
         arboraBase: arboraBase.trim(),
-        cityUrl: cityUrl.trim(),
         evidenceUrl: evidenceUrl.trim(),
         marketsUrl: marketsUrl.trim(),
       });
@@ -62,7 +59,7 @@ export default function SettingsScreen() {
     } finally {
       setSaving(false);
     }
-  }, [arboraBase, cityUrl, evidenceUrl, marketsUrl]);
+  }, [arboraBase, evidenceUrl, marketsUrl]);
 
   const test = useCallback(async () => {
     setTesting(true);
@@ -110,7 +107,7 @@ export default function SettingsScreen() {
           <Text style={styles.identityName}>{displayName ?? email ?? 'Signed in'}</Text>
           {email ? <Text style={styles.identityEmail}>{email}</Text> : null}
           <MonoText>identity provider · {originOf(getDeployment().oidcIssuer)}</MonoText>
-          <Button label="Sign out" icon="log-out" variant="destructive" onPress={confirmSignOut} style={styles.signOutBtn} />
+          <Button label="Sign out" icon="log-out" variant="neutral" onPress={confirmSignOut} style={styles.signOutBtn} />
         </Card>
 
         <SectionTitle>Appearance</SectionTitle>
@@ -131,12 +128,12 @@ export default function SettingsScreen() {
               );
             })}
           </View>
-          <Hint>System follows the light or dark setting of the phone.</Hint>
+          <Hint>System follows the phone. Night is true black: on a display like this its pixels are off.</Hint>
         </Card>
 
         <SectionTitle>Connection</SectionTitle>
         <Card>
-          <FieldLabel>Arbora door URL (empty uses the door of this build)</FieldLabel>
+          <FieldLabel>Address of Arbora. Empty means the one of this app.</FieldLabel>
           <TextField
             value={arboraBase}
             onChangeText={setArboraBase}
@@ -155,20 +152,18 @@ export default function SettingsScreen() {
           <ErrorBanner error={testError} />
         </Card>
 
-        <SectionTitle>Hosted surfaces</SectionTitle>
+        <SectionTitle>Pages of the City tab</SectionTitle>
         <Card>
-          <FieldLabel>Arbora City URL</FieldLabel>
-          <TextField value={cityUrl} onChangeText={setCityUrl} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://…" />
-          <FieldLabel>Decision evidence URL</FieldLabel>
+          <FieldLabel>Evidence</FieldLabel>
           <TextField value={evidenceUrl} onChangeText={setEvidenceUrl} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://…" />
-          <FieldLabel>Markets URL</FieldLabel>
+          <FieldLabel>Markets</FieldLabel>
           <TextField value={marketsUrl} onChangeText={setMarketsUrl} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://…" />
         </Card>
 
         <SectionTitle>About</SectionTitle>
         <Card>
           <Text style={styles.aboutTitle}>Understory 0.1.0</Text>
-          <Hint>Every read and effect goes through operations served by Arbora. Effects keep preview, confirm and idempotency.</Hint>
+          <Hint>The app keeps no data of yours besides the sign-in. Everything else stands in Arbora.</Hint>
           {registry.digest ? <MonoText selectable>registry {registry.digest.slice(0, 16)}…</MonoText> : null}
         </Card>
       </ScrollView>
@@ -185,7 +180,7 @@ function makeStyles(t: Theme) {
       justifyContent: 'center' as const,
       paddingHorizontal: t.space[4],
       borderRadius: t.radius.control,
-      backgroundColor: c.buttonPrimary,
+      backgroundColor: c.primary,
     },
     saveText: { ...t.type('ui', 'medium'), color: c.primaryForeground },
     identityName: { ...t.type('title', 'semibold'), color: c.cardForeground },

@@ -1,5 +1,5 @@
 import { Text } from 'react-native';
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import RootLayout from '@/src/app/_layout';
 import TabsLayout from '@/src/app/(tabs)/_layout';
 import { getFreshAccessToken, loadTokens } from '@/src/lib/auth/tokens';
@@ -53,7 +53,7 @@ const routes = {
   '(tabs)/chat': stub('chat screen'),
   '(tabs)/activity': stub('activity screen'),
   '(tabs)/city': stub('city screen'),
-  '(tabs)/code': stub('code screen'),
+  pages: stub('pages screen'),
   'owner-approvers': stub('owner-approvers screen'),
   settings: stub('settings screen'),
   'task/[id]': stub('task screen'),
@@ -61,10 +61,15 @@ const routes = {
   'elevation/new': stub('elevation screen'),
 };
 
+const mockOffer = jest.fn();
+jest.mock('@/src/lib/city/host', () => ({ readCityOffer: () => mockOffer(), cityBundled: () => true }));
+
 const session = { accessToken: 'at', refreshToken: 'rt', expiresAt: Date.now() + 600_000, scope: null, claims: {} };
 
 beforeEach(() => {
   loadTokensMock.mockReset();
+  mockOffer.mockReset();
+  mockOffer.mockResolvedValue('on');
   freshMock.mockReset();
   freshMock.mockResolvedValue('at');
   ownerMock.mockReset();
@@ -86,11 +91,11 @@ describe('session gate', () => {
   });
 
   // spec: UNDERSTORY-ACCESS-R004
-  test('sends a signed-in person from sign-in to the runs tab', async () => {
+  test('sends a signed-in person from sign-in to the chat tab', async () => {
     loadTokensMock.mockResolvedValue(session);
     await renderRouter(routes, { initialUrl: '/sign-in' });
-    expect(await screen.findByText('runs screen')).toBeOnTheScreen();
-    expect(screen).toHavePathname('/runs');
+    expect(await screen.findByText('chat screen')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/chat');
   });
 
   // spec: UNDERSTORY-SURFACES-R030.2
@@ -120,12 +125,23 @@ describe('session gate', () => {
 
 describe('navigation', () => {
   // spec: UNDERSTORY-SURFACES-R001
-  test('offers the six tabs in order', async () => {
+  test('offers the five tabs in order', async () => {
     loadTokensMock.mockResolvedValue(session);
     await renderRouter(routes, { initialUrl: '/runs' });
     await screen.findByText('runs screen');
-    const labels = ['Runs', 'Approvals', 'Chat', 'Activity', 'City', 'Code'];
-    for (const label of labels) expect(screen.getByText(label)).toBeOnTheScreen();
+    const labels = ['Chat', 'Approvals', 'Runs', 'Activity', 'City'];
+    const shown = screen.getAllByText(new RegExp(`^(${labels.join('|')})$`)).map((tab) => tab.props.children);
+    expect(shown).toEqual(labels);
+  });
+
+  // spec: UNDERSTORY-SURFACES-R008.3
+  test('has no place for a city that this arbora does not have', async () => {
+    mockOffer.mockResolvedValue('off');
+    loadTokensMock.mockResolvedValue(session);
+    await renderRouter(routes, { initialUrl: '/runs' });
+    await screen.findByText('runs screen');
+    await waitFor(() => expect(screen.queryByText('City')).toBeNull());
+    expect(screen.getByText('Activity')).toBeOnTheScreen();
   });
 
   // spec: UNDERSTORY-SURFACES-R001

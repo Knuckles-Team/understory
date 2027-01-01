@@ -41,16 +41,17 @@ afterEach(() => {
 describe('activity', () => {
   // spec: UNDERSTORY-SURFACES-R007
   test('records a baseline, then reports a finished task and notifies', async () => {
-    tasksMock.mockResolvedValue([{ id: 'task-1', status: 'running', raw: {} }]);
+    tasksMock.mockResolvedValue([{ id: 'task-1', status: 'running', raw: { agent_id: 'plan-helper' } }]);
     elevationsMock.mockResolvedValue([]);
     await render(<ActivityScreen />);
     await tick(0);
     expect(await screen.findByText('All quiet')).toBeOnTheScreen();
     expect(notifyMock).not.toHaveBeenCalled();
-    tasksMock.mockResolvedValue([{ id: 'task-1', status: 'completed', raw: {} }]);
+    tasksMock.mockResolvedValue([{ id: 'task-1', status: 'completed', raw: { agent_id: 'plan-helper' } }]);
     await tick(30_000);
-    expect(await screen.findByText(/task-1 → completed/)).toBeOnTheScreen();
-    expect(notifyMock).toHaveBeenCalledWith('Task finished', expect.stringContaining('task-1'), { task_id: 'task-1' });
+    expect(await screen.findByText('Plan helper')).toBeOnTheScreen();
+    expect(screen.getByText('Done')).toBeOnTheScreen();
+    expect(notifyMock).toHaveBeenCalledWith('An agent is done', 'Plan helper: done', { task_id: 'task-1' });
   });
 
   // spec: UNDERSTORY-SURFACES-R007

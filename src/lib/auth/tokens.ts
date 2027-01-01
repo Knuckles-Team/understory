@@ -153,6 +153,17 @@ async function refreshTokens(): Promise<StoredTokens> {
   }
 }
 
+/** End a session that no longer works, so that the person signs in again. */
+export async function endSession(): Promise<void> {
+  await clearTokens();
+  emitAuthLost();
+}
+
+/** Whether a session is kept, even one that cannot be renewed right now. */
+export async function hasSession(): Promise<boolean> {
+  return (await loadTokens()) !== null;
+}
+
 /**
  * Return a valid access token, refreshing when close to expiry. `force`
  * ignores the expiry window (used after a 401 from Arbora).
@@ -161,7 +172,12 @@ export async function getFreshAccessToken(force = false): Promise<string | null>
   const current = await loadTokens();
   if (!current) return null;
   if (!force && current.expiresAt - Date.now() > 60_000) return current.accessToken;
-  if (!current.refreshToken && !force) return null;
+  if (!current.refreshToken) {
+    // Nothing can renew it: after its end the person signs in again.
+    if (!force && current.expiresAt > Date.now()) return current.accessToken;
+    await endSession();
+    return null;
+  }
   if (!refreshPromise) {
     refreshPromise = refreshTokens().finally(() => {
       refreshPromise = null;

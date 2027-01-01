@@ -41,107 +41,92 @@ function shadow(value: string): string {
   return value.trim().replace(/rgb\([^)]*\)/g, (c) => colour(c));
 }
 
-/** App role -> package group and token name, for every colour the app uses. */
-//
-// UNDERSTORY-DESIGN-R011: the 0.2.0 refresh. The additive release adds the
-// surf-0..4, line, line-strong and ink-1..3 ramps, and the surface roles
-// wear them: background on surf-0, card and surfaceRaised on surf-1,
-// popover (a raised overlay) and muted on surf-2, the inks on ink-1..3,
-// border on line and ring on line-strong. The roles the release leaves
-// unchanged — primary, secondary, accent, destructive, the status, glass
-// and button tokens — keep their package names. `input` keeps the
-// package's own input token too: the new `line` token is a hairline that
-// fails the 3:1 boundary contrast UNDERSTORY-DESIGN-R002 measures against
-// the card in both schemes, and the contrast pairs stay.
-const ROLES: Record<string, [string, string]> = {
-  background: ['color', 'surf-0'],
-  foreground: ['color', 'ink-1'],
-  card: ['color', 'surf-1'],
-  cardForeground: ['color', 'ink-1'],
-  popover: ['color', 'surf-2'],
-  popoverForeground: ['color', 'ink-1'],
-  primary: ['color', 'primary'],
-  primaryForeground: ['color', 'primary-foreground'],
-  secondary: ['color', 'secondary'],
-  secondaryForeground: ['color', 'secondary-foreground'],
-  muted: ['color', 'surf-2'],
-  mutedForeground: ['color', 'ink-3'],
-  accent: ['color', 'accent'],
-  accentForeground: ['color', 'accent-foreground'],
-  destructive: ['color', 'destructive'],
-  destructiveForeground: ['color', 'destructive-foreground'],
-  border: ['color', 'line'],
-  input: ['color', 'input'],
-  ring: ['color', 'line-strong'],
-  surfaceRaised: ['color', 'surf-1'],
-  textSecondary: ['color', 'ink-2'],
-  glassChrome: ['material', 'glass-chrome'],
-  glassControl: ['material', 'glass-control'],
-  glassLine: ['color', 'glass-line'],
-  glassEdge: ['color', 'glass-edge'],
-  buttonNeutral: ['material', 'button-neutral'],
-  buttonNeutralHover: ['material', 'button-neutral-hover'],
-  buttonNeutralActive: ['material', 'button-neutral-active'],
-  buttonNeutralForeground: ['material', 'button-neutral-foreground'],
-  buttonPrimary: ['material', 'button-primary'],
-  buttonPrimaryHover: ['material', 'button-primary-hover'],
-  statusInfo: ['color', 'status-info'],
-  statusInfoSurface: ['color', 'status-info-surface'],
-  statusWarning: ['color', 'status-warning'],
-  statusWarningSurface: ['color', 'status-warning-surface'],
-  statusSuccess: ['color', 'status-success'],
-  statusSuccessSurface: ['color', 'status-success-surface'],
-  statusDangerSurface: ['color', 'status-danger-surface'],
+/**
+ * App role -> package token, for every colour the app uses (UNDERSTORY-DESIGN-R011).
+ *
+ * The app wears the colours of the ecosystem's site: glacier and lagoon for what one
+ * presses, and glacier, lagoon, jungle, mango, dragon and passion for places and states.
+ * A soft colour is a surface, its ink is the text on it. `input` is `line-strong`, because
+ * the hairline `line` does not reach the contrast of a boundary.
+ */
+const ROLES = {
+  background: 'surf-0',
+  foreground: 'ink-1',
+  card: 'surf-1',
+  cardForeground: 'ink-1',
+  popover: 'surf-2',
+  popoverForeground: 'ink-1',
+  primary: 'lagoon-solid',
+  primaryForeground: 'lagoon-on',
+  secondary: 'lagoon-soft',
+  secondaryForeground: 'lagoon-soft-ink',
+  muted: 'surf-3',
+  mutedForeground: 'ink-3',
+  accent: 'glacier-soft',
+  accentForeground: 'glacier-soft-ink',
+  destructive: 'berry-solid',
+  destructiveForeground: 'berry-on',
+  border: 'line',
+  input: 'line-strong',
+  ring: 'line-strong',
+  surfaceRaised: 'surf-1',
+  textSecondary: 'ink-2',
+  chrome: 'surf-0',
+  field: 'surf-1',
+  buttonNeutral: 'surf-3',
+  buttonNeutralActive: 'surf-4',
+  buttonNeutralForeground: 'ink-1',
+  statusInfo: 'glacier-ink',
+  statusInfoSurface: 'glacier-soft',
+  statusWarning: 'mango-ink',
+  statusWarningSurface: 'mango-soft',
+  statusSuccess: 'jungle-ink',
+  statusSuccessSurface: 'jungle-soft',
+  statusDanger: 'berry-ink',
+  statusDangerSurface: 'berry-soft',
+  glacierSolid: 'glacier-solid',
+  glacierInk: 'glacier-ink',
+  glacierSoft: 'glacier-soft',
+  lagoonSolid: 'lagoon-solid',
+  lagoonInk: 'lagoon-ink',
+  lagoonSoft: 'lagoon-soft',
+  jungleSolid: 'jungle-solid',
+  jungleInk: 'jungle-ink',
+  jungleSoft: 'jungle-soft',
+  mangoSolid: 'mango-solid',
+  mangoInk: 'mango-ink',
+  mangoSoft: 'mango-soft',
+  dragonSolid: 'dragon-solid',
+  dragonInk: 'dragon-ink',
+  dragonSoft: 'dragon-soft',
+  passionSolid: 'passion-solid',
+  passionInk: 'passion-ink',
+  passionSoft: 'passion-soft',
+} as const;
+
+export type RolePalette = Readonly<Record<keyof typeof ROLES, string>>;
+
+/**
+ * The night is black, so that the pixels of the page are off (UNDERSTORY-DESIGN-R012).
+ * Each surface is one step deeper than in the package's dark colours.
+ */
+const BLACK = '#000000';
+const NIGHT: Partial<Record<keyof typeof ROLES, keyof typeof designTokens.color>> = {
+  card: 'surf-0',
+  surfaceRaised: 'surf-0',
+  field: 'surf-0',
+  popover: 'surf-1',
+  muted: 'surf-2',
+  buttonNeutral: 'surf-2',
+  buttonNeutralActive: 'surf-3',
 };
 
-export interface RolePalette {
-  readonly background: string;
-  readonly foreground: string;
-  readonly card: string;
-  readonly cardForeground: string;
-  readonly popover: string;
-  readonly popoverForeground: string;
-  readonly primary: string;
-  readonly primaryForeground: string;
-  readonly secondary: string;
-  readonly secondaryForeground: string;
-  readonly muted: string;
-  readonly mutedForeground: string;
-  readonly accent: string;
-  readonly accentForeground: string;
-  readonly destructive: string;
-  readonly destructiveForeground: string;
-  readonly border: string;
-  readonly input: string;
-  readonly ring: string;
-  readonly surfaceRaised: string;
-  readonly textSecondary: string;
-  readonly glassChrome: string;
-  readonly glassControl: string;
-  readonly glassLine: string;
-  readonly glassEdge: string;
-  readonly buttonNeutral: string;
-  readonly buttonNeutralHover: string;
-  readonly buttonNeutralActive: string;
-  readonly buttonNeutralForeground: string;
-  readonly buttonPrimary: string;
-  readonly buttonPrimaryHover: string;
-  readonly statusInfo: string;
-  readonly statusInfoSurface: string;
-  readonly statusWarning: string;
-  readonly statusWarningSurface: string;
-  readonly statusSuccess: string;
-  readonly statusSuccessSurface: string;
-  readonly statusDangerSurface: string;
-}
-
 function palette(scheme: 'light' | 'dark'): RolePalette {
-  const out = {} as Record<string, string>;
-  for (const [role, [group, name]] of Object.entries(ROLES)) {
-    const token = groups[group][name];
-    out[role] = colour(scheme === 'dark' ? (token.dark ?? token.light) : token.light);
-  }
-  return out as unknown as RolePalette;
+  const night = scheme === 'dark';
+  const read = (name: string) => colour((night ? groups.color[name].dark : undefined) ?? groups.color[name].light);
+  const named = Object.entries(ROLES).map(([role, name]) => [role, read((night && NIGHT[role as keyof typeof ROLES]) || name)]);
+  const all = Object.fromEntries(named) as Record<keyof typeof ROLES, string>;
+  return night ? { ...all, background: BLACK, chrome: BLACK } : all;
 }
 
 function scale(entries: Record<string, [string, string]>, convert: (value: string) => number): Record<string, number> {

@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-import { getFreshAccessToken } from '../auth/tokens';
+import { getFreshAccessToken, hasSession } from '../auth/tokens';
 import { getArboraBase } from '../settings';
 
 /**
@@ -89,6 +89,10 @@ export async function invoke<T = unknown>(
   if (!OP_ID.test(op)) throw new ArboraError('BAD_OP_ID', 0, false, {}, `Invalid operation id: ${op}`);
   let token = await getFreshAccessToken();
   if (!token) {
+    // A session that could not be renewed is not a missing one.
+    if (await hasSession()) {
+      throw new ArboraError('IDENTITY_UNREACHABLE', 0, true, {}, 'The sign-in service does not answer. Try again in a moment.');
+    }
     throw new ArboraError('NO_CREDENTIAL', 0, false, {}, 'Not signed in to Arbora. Sign in first.');
   }
 

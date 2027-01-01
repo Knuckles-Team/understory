@@ -1,0 +1,591 @@
+{
+ "chats.list": {
+  "value": {
+   "chats": [
+    {
+     "id": "late-orders",
+     "title": "Late orders",
+     "updated_at": "@-4",
+     "turns": 2,
+     "open": false,
+     "doors": [
+      "arbora-native-mcp",
+      "arbora-terminal",
+      "agent-webui"
+     ]
+    },
+    {
+     "id": "week",
+     "title": "Plan for the week",
+     "updated_at": "@-50",
+     "turns": 6,
+     "open": false,
+     "doors": [
+      "agent-webui"
+     ]
+    },
+    {
+     "id": "catalogue",
+     "title": "Spring catalogue",
+     "updated_at": "@-130",
+     "turns": 11,
+     "open": true,
+     "doors": [
+      "arbora-desktop",
+      "agent-webui"
+     ]
+    },
+    {
+     "id": "coast",
+     "title": "Trip to the coast",
+     "updated_at": "@-1500",
+     "turns": 4,
+     "open": false,
+     "doors": [
+      "telegram"
+     ]
+    },
+    {
+     "id": "seeds",
+     "title": "Which seeds to order again",
+     "updated_at": "@-2900",
+     "turns": 3,
+     "open": false,
+     "doors": [
+      "arbora-terminal"
+     ]
+    },
+    {
+     "id": "photos",
+     "title": "Sort the summer photos",
+     "updated_at": "@-7300",
+     "turns": 8,
+     "open": false,
+     "doors": [
+      "arbora-native-mcp"
+     ]
+    }
+   ],
+   "next_cursor": null
+  }
+ },
+ "chats.get": {
+  "value": {
+   "chat": {
+    "id": "late-orders",
+    "title": "Late orders",
+    "updated_at": "@-4",
+    "turns": 2,
+    "open": false,
+    "doors": [
+     "arbora-native-mcp",
+     "arbora-terminal",
+     "agent-webui"
+    ],
+    "messages": [
+     {
+      "task_id": "run-1",
+      "asked": "Which orders are late, and why?",
+      "asked_at": "@-9",
+      "agent": null,
+      "state": "done",
+      "answer": "**Two orders are late.** Both wait for the same seed trays.\n\n- Order 1042: due yesterday\n- Order 1047: due today\n\nThe trays arrive on **Thursday**. I can write to both customers and name the new day. Nothing is sent before you say yes.",
+      "message": null
+     },
+     {
+      "task_id": "run-2",
+      "asked": "Yes, and add a small discount for next time.",
+      "asked_at": "@-4",
+      "agent": null,
+      "state": "done",
+      "answer": "Both messages are written, with the new day and ten percent off the next order.\n\nThey wait for your yes under Approvals.",
+      "message": null
+     }
+    ],
+    "left_out": 0
+   }
+  }
+ },
+ "chats.get:week": {
+  "value": {
+   "chat": {
+    "id": "week",
+    "title": "Plan for the week",
+    "updated_at": "@-50",
+    "turns": 6,
+    "open": false,
+    "doors": [
+     "agent-webui"
+    ],
+    "messages": [
+     {
+      "task_id": "run-1",
+      "asked": "Which orders are late, and why?",
+      "asked_at": "@-9",
+      "agent": null,
+      "state": "done",
+      "answer": "**Two orders are late.** Both wait for the same seed trays.\n\n- Order 1042: due yesterday\n- Order 1047: due today\n\nThe trays arrive on **Thursday**. I can write to both customers and name the new day. Nothing is sent before you say yes.",
+      "message": null
+     }
+    ],
+    "left_out": 0
+   }
+  }
+ },
+ "agents.run": {
+  "value": {
+   "id": "run-2",
+   "contextId": "late-orders"
+  }
+ },
+ "capacity.agents.running": {
+  "schema_version": "1",
+  "count": 2,
+  "agents": [
+   {
+    "run_id": "r1",
+    "task_id": "r1",
+    "agent_id": "spring_catalogue",
+    "state": "running",
+    "stage": "running",
+    "controls": [
+     "pause",
+     "stop"
+    ],
+    "waits_for_model": null,
+    "paused_by": []
+   },
+   {
+    "run_id": "r2",
+    "task_id": "r2",
+    "agent_id": "price_watch",
+    "state": "paused",
+    "stage": "paused",
+    "controls": [
+     "resume",
+     "stop"
+    ],
+    "waits_for_model": null,
+    "paused_by": []
+   }
+  ],
+  "model_limits": []
+ },
+ "agents.tasks.list": {
+  "value": {
+   "items": [
+    {
+     "task_id": "t1",
+     "agent_id": "shop_assistant",
+     "state": "pending_approval",
+     "updated_at_ms": "@ms-4",
+     "message": null,
+     "title": "Write to the customers of two late orders"
+    },
+    {
+     "task_id": "t2",
+     "agent_id": "research",
+     "state": "done",
+     "updated_at_ms": "@ms-34",
+     "message": null,
+     "title": "Compare the prices of seed trays"
+    },
+    {
+     "task_id": "t3",
+     "agent_id": "household",
+     "state": "done",
+     "updated_at_ms": "@ms-170",
+     "message": null,
+     "title": "Plan five meals and the shopping"
+    },
+    {
+     "task_id": "t4",
+     "agent_id": "photo_sorter",
+     "state": "failed",
+     "updated_at_ms": "@ms-900",
+     "message": null,
+     "title": "Sort the summer photos"
+    }
+   ],
+   "next_cursor": null
+  }
+ },
+ "agents.tasks.get": {
+  "value": {
+   "task_id": "t1",
+   "agent_id": "shop_assistant",
+   "state": "pending_approval",
+   "updated_at_ms": "@ms-4",
+   "message": "Two messages wait for your yes."
+  }
+ },
+ "approvals.list": {
+  "items": [
+   {
+    "approval_id": "a1",
+    "state": "pending",
+    "op": "fleet.call",
+    "plan_digest": "3f5a9c7e2b8d1406",
+    "proposer": "shop assistant",
+    "gate_class": "write",
+    "approver_roles": [],
+    "expires_at_ms": "@ms55",
+    "asked_at_ms": "@ms-5",
+    "asked_by": {
+     "id": "robin",
+     "kind": "agent",
+     "over": "agent run",
+     "agent": "shop assistant"
+    },
+    "why_asked": "A message to a customer needs your yes.",
+    "approvers_needed": 1,
+    "above_every_bypass": false,
+    "call": {
+     "kind": "connector_tool",
+     "target": "mail",
+     "name": "send_message",
+     "arguments": {
+      "to": "Kim Example, Alex Example",
+      "subject": "Your order arrives on Friday",
+      "text": "Hello! Your seed trays arrive on Thursday and go out to you on Friday. The next order is ten percent cheaper."
+     },
+     "always_open": [
+      "to"
+     ],
+     "payment": null,
+     "note": null
+    }
+   },
+   {
+    "approval_id": "a2",
+    "state": "pending",
+    "op": "fleet.call",
+    "plan_digest": "3f5a9c7e2b8d1406",
+    "proposer": "household",
+    "gate_class": "write",
+    "approver_roles": [],
+    "expires_at_ms": "@ms55",
+    "asked_at_ms": "@ms-5",
+    "asked_by": {
+     "id": "robin",
+     "kind": "agent",
+     "over": "agent run",
+     "agent": "household"
+    },
+    "why_asked": "This changes your calendar.",
+    "approvers_needed": 1,
+    "above_every_bypass": false,
+    "call": {
+     "kind": "connector_tool",
+     "target": "calendar",
+     "name": "create_events",
+     "arguments": {
+      "week": "5 to 11 April",
+      "meals": 5
+     },
+     "always_open": [],
+     "payment": null,
+     "note": null
+    }
+   }
+  ],
+  "next_cursor": null
+ },
+ "access.elevation.list": {
+  "elevations": []
+ },
+ "governed.kinds.pending": {
+  "action_id": "",
+  "kinds": [],
+  "notice": ""
+ },
+ "identity.self.sessions.list": {
+  "value": {
+   "sessions": []
+  }
+ },
+ "identity.owner_approvers.get": {
+  "state": "answered",
+  "question": "",
+  "groups": [],
+  "list_digest": ""
+ },
+ "fleet.city.rules": {},
+ "fleet.catalog.list": {
+  "items": [],
+  "servers": [
+   {
+    "server": "mail-connector",
+    "surfaces": {
+     "tools": {
+      "count": 12,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "calendar-connector",
+    "surfaces": {
+     "tools": {
+      "count": 9,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "shop-connector",
+    "surfaces": {
+     "tools": {
+      "count": 24,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "warehouse-connector",
+    "surfaces": {
+     "tools": {
+      "count": 18,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "bank-connector",
+    "surfaces": {
+     "tools": {
+      "count": 11,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "notes-connector",
+    "surfaces": {
+     "tools": {
+      "count": 15,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "photos-connector",
+    "surfaces": {
+     "tools": {
+      "count": 10,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "music-connector",
+    "surfaces": {
+     "tools": {
+      "count": 8,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "recipes-connector",
+    "surfaces": {
+     "tools": {
+      "count": 13,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "weather-connector",
+    "surfaces": {
+     "tools": {
+      "count": 4,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "maps-connector",
+    "surfaces": {
+     "tools": {
+      "count": 7,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "code-connector",
+    "surfaces": {
+     "tools": {
+      "count": 31,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "builds-connector",
+    "surfaces": {
+     "tools": {
+      "count": 16,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "tickets-connector",
+    "surfaces": {
+     "tools": {
+      "count": 20,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "wiki-connector",
+    "surfaces": {
+     "tools": {
+      "count": 12,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "backups-connector",
+    "surfaces": {
+     "tools": {
+      "count": 6,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "monitoring-connector",
+    "surfaces": {
+     "tools": {
+      "count": 17,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "databases-connector",
+    "surfaces": {
+     "tools": {
+      "count": 22,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "lights-connector",
+    "surfaces": {
+     "tools": {
+      "count": 9,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "printers-connector",
+    "surfaces": {
+     "tools": {
+      "count": 5,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "contacts-connector",
+    "surfaces": {
+     "tools": {
+      "count": 8,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "forms-connector",
+    "surfaces": {
+     "tools": {
+      "count": 6,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "news-connector",
+    "surfaces": {
+     "tools": {
+      "count": 5,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   },
+   {
+    "server": "library-connector",
+    "surfaces": {
+     "tools": {
+      "count": 14,
+      "status": "served"
+     }
+    },
+    "surface_gap": [],
+    "pack_status": "served"
+   }
+  ],
+  "next_cursor": null
+ },
+ "fleet.city.edit_layer.get": {
+  "value": {
+   "version": 0,
+   "edits": [],
+   "actor": null
+  }
+ }
+}

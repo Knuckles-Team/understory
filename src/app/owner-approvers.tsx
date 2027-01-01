@@ -53,7 +53,7 @@ export default function OwnerApproversScreen() {
       } else {
         // The state is the producer's: the question is not open here.
         setOffer(null);
-        router.replace('/runs');
+        router.replace('/chat');
       }
     } catch (err) {
       setOffer(null);
@@ -86,7 +86,7 @@ export default function OwnerApproversScreen() {
             setEnded(false);
           } else {
             // The question is no longer open: the state is the producer's.
-            router.replace('/runs');
+            router.replace('/chat');
           }
         } catch (reloadErr) {
           setError(reloadErr);
@@ -98,7 +98,7 @@ export default function OwnerApproversScreen() {
         // reauth for the same digest — the list on the screen did not change.
         try {
           await chooseOwnerApprovers({ choice, listDigest });
-          router.replace('/runs');
+          router.replace('/chat');
         } catch (retryErr) {
           setError(retryErr);
         }
@@ -120,7 +120,7 @@ export default function OwnerApproversScreen() {
       try {
         await chooseOwnerApprovers({ choice, listDigest: offer.list_digest });
         // One confirmed answer for exactly the list the owner saw.
-        router.replace('/runs');
+        router.replace('/chat');
       } catch (err) {
         await handleRefusal(err, choice, offer.list_digest);
       } finally {
@@ -133,7 +133,7 @@ export default function OwnerApproversScreen() {
   const close = useCallback(() => {
     // Closing the question sends nothing; it comes back at the next
     // sign-in until it is answered.
-    router.replace('/runs');
+    router.replace('/chat');
   }, []);
 
   return (

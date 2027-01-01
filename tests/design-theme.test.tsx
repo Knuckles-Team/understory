@@ -20,6 +20,23 @@ const TEXT_PAIRS: [keyof Palette, keyof Palette][] = [
   ['statusWarning', 'card'],
   ['statusSuccess', 'card'],
   ['accentForeground', 'accent'],
+  ['secondaryForeground', 'secondary'],
+  ['buttonNeutralForeground', 'buttonNeutral'],
+  ['buttonNeutralForeground', 'buttonNeutralActive'],
+  ['mutedForeground', 'muted'],
+  ['mutedForeground', 'chrome'],
+  // The text of a main button stands on both ends of its gradient.
+  ['primaryForeground', 'glacierSolid'],
+  ['statusInfo', 'statusInfoSurface'],
+  ['statusWarning', 'statusWarningSurface'],
+  ['statusSuccess', 'statusSuccessSurface'],
+  ['statusDanger', 'statusDangerSurface'],
+  ['glacierInk', 'glacierSoft'],
+  ['mangoInk', 'mangoSoft'],
+  ['jungleInk', 'jungleSoft'],
+  ['dragonInk', 'dragonSoft'],
+  ['passionInk', 'passionSoft'],
+  ['dragonInk', 'card'],
 ];
 const BOUNDARY_PAIRS: [keyof Palette, keyof Palette][] = [
   ['input', 'card'],
@@ -50,10 +67,9 @@ describe('design theme', () => {
     const light = makeTheme('light');
     const dark = makeTheme('dark');
     // The role values are the package's own values, per theme.
-    expect(light.color.primary).toBe(designTokens.color.primary.light);
-    expect(dark.color.primary).toBe(designTokens.color.primary.dark);
+    expect(light.color.primary).toBe(designTokens.color['lagoon-solid'].light);
+    expect(dark.color.primary).toBe(designTokens.color['lagoon-solid'].dark);
     expect(light.color.background).toBe(designTokens.color['surf-0'].light);
-    expect(dark.color.background).toBe(designTokens.color['surf-0'].dark);
     // The scales are the package's strings converted: rem to dp at 16 per
     // rem, milliseconds to numbers, easings to arrays, shadow colours to
     // React Native colours.
@@ -81,53 +97,26 @@ describe('design theme', () => {
   });
 
   // spec: UNDERSTORY-DESIGN-R011
-  test('wears the 0.2.0 ramps: the surface roles read surf, ink and line', () => {
-    const light = makeTheme('light');
-    const dark = makeTheme('dark');
-    // The additive 0.2.0 ramps carry the surface roles, per scheme.
-    expect(light.color.background).toBe(designTokens.color['surf-0'].light);
-    expect(dark.color.background).toBe(designTokens.color['surf-0'].dark);
-    expect(light.color.foreground).toBe(designTokens.color['ink-1'].light);
-    expect(dark.color.foreground).toBe(designTokens.color['ink-1'].dark);
-    expect(light.color.card).toBe(designTokens.color['surf-1'].light);
-    expect(dark.color.card).toBe(designTokens.color['surf-1'].dark);
-    expect(light.color.cardForeground).toBe(designTokens.color['ink-1'].light);
-    expect(dark.color.cardForeground).toBe(designTokens.color['ink-1'].dark);
-    expect(light.color.popover).toBe(designTokens.color['surf-2'].light);
-    expect(dark.color.popover).toBe(designTokens.color['surf-2'].dark);
-    expect(light.color.popoverForeground).toBe(designTokens.color['ink-1'].light);
-    expect(light.color.muted).toBe(designTokens.color['surf-2'].light);
-    expect(light.color.mutedForeground).toBe(designTokens.color['ink-3'].light);
-    expect(dark.color.mutedForeground).toBe(designTokens.color['ink-3'].dark);
-    expect(light.color.border).toBe(designTokens.color.line.light);
-    expect(dark.color.border).toBe(designTokens.color.line.dark);
-    expect(light.color.ring).toBe(designTokens.color['line-strong'].light);
-    expect(dark.color.ring).toBe(designTokens.color['line-strong'].dark);
-    expect(light.color.surfaceRaised).toBe(designTokens.color['surf-1'].light);
-    expect(light.color.textSecondary).toBe(designTokens.color['ink-2'].light);
-    expect(dark.color.textSecondary).toBe(designTokens.color['ink-2'].dark);
-    // `input` keeps the package's own input token: `line` is a hairline
-    // and fails the 3:1 boundary contrast the contrast test measures.
-    expect(light.color.input).toBe(designTokens.color.input.light);
-    expect(dark.color.input).toBe(designTokens.color.input.dark);
-    // The roles 0.2.0 leaves unchanged keep their package names. The
-    // glass and button tokens carry the rgb(r g b / n%) form, which the
-    // theme converts to React Native colours.
-    const asRN = (value: string) => {
-      const m = value.trim().match(/^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*(\d+(?:\.\d+)?)%\s*\)$/);
-      return m ? `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${Number(m[4]) / 100})` : value;
-    };
-    // The row enumerates primary among the roles that keep their names.
-    expect(light.color.primary).toBe(designTokens.color.primary.light);
-    expect(dark.color.primary).toBe(designTokens.color.primary.dark);
-    expect(light.color.secondary).toBe(designTokens.color.secondary.light);
-    expect(light.color.accent).toBe(designTokens.color.accent.light);
-    expect(light.color.destructive).toBe(designTokens.color.destructive.light);
-    expect(light.color.statusInfo).toBe(designTokens.color['status-info'].light);
-    expect(light.color.statusDangerSurface).toBe(designTokens.color['status-danger-surface'].light);
-    expect(light.color.glassChrome).toBe(asRN(designTokens.material['glass-chrome'].light));
-    expect(light.color.glassLine).toBe(asRN(designTokens.color['glass-line'].light));
-    expect(light.color.buttonPrimary).toBe(asRN(designTokens.material['button-primary'].light));
+  test('wears the colours of the site in both schemes', () => {
+    const from = { foreground: 'ink-1', primary: 'lagoon-solid', accent: 'glacier-soft', statusWarning: 'mango-ink', dragonInk: 'dragon-ink', border: 'line' } as const;
+    for (const scheme of ['light', 'dark'] as const) {
+      const { color, gradient } = makeTheme(scheme);
+      for (const [role, name] of Object.entries(from)) {
+        expect([scheme, role, color[role as keyof typeof from]]).toEqual([scheme, role, designTokens.color[name][scheme]]);
+      }
+      expect(gradient.action).toContain(designTokens.color['glacier-solid'][scheme]);
+      expect(gradient.action).toContain(designTokens.color['lagoon-solid'][scheme]);
+    }
+  });
+
+  // spec: UNDERSTORY-DESIGN-R012
+  test('the night page is black and the light page is not', () => {
+    const night = makeTheme('dark');
+    expect([night.color.background, night.color.chrome, night.gradient.sky]).toEqual(['#000000', '#000000', undefined]);
+    // A card still stands off the page, by its surface and by its line.
+    expect(night.color.card).toBe(designTokens.color['surf-0'].dark);
+    expect(contrast(night.color.border, night.color.background)).toBeGreaterThan(2);
+    expect(makeTheme('light').color.background).toBe(designTokens.color['surf-0'].light);
   });
 
   // spec: UNDERSTORY-DESIGN-R003

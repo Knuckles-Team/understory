@@ -25,68 +25,354 @@
         "above_every_bypass"
       ],
       "properties": {
-        "approval_id": { "type": "string", "minLength": 1 },
+        "approval_id": {
+          "type": "string",
+          "minLength": 1
+        },
         "state": {
           "type": "string",
-          "enum": ["pending", "approved", "denied", "expired", "not_verifiable", "auto_approved"]
+          "enum": [
+            "pending",
+            "approved",
+            "denied",
+            "expired",
+            "not_verifiable",
+            "auto_approved"
+          ]
         },
-        "op": { "type": ["string", "null"] },
-        "action_class": { "type": ["string", "null"] },
-        "plan_digest": { "type": ["string", "null"] },
-        "proposer": { "type": ["string", "null"] },
-        "asked_over": { "type": ["string", "null"] },
-        "gate_class": { "type": ["string", "null"] },
-        "gate_source": { "type": ["string", "null"] },
-        "money": { "type": "boolean" },
-        "approver_roles": { "type": "array", "items": { "type": "string" } },
-        "expires_at_ms": { "type": ["integer", "null"] },
-        "asked_at_ms": { "type": ["integer", "null"] },
-        "asked_by": {
-          "type": "object",
-          "required": ["id", "kind", "over"],
-          "properties": {
-            "id": { "type": "string" },
-            "kind": { "type": "string" },
-            "over": { "type": "string" },
-            "run_item": { "type": ["string", "null"] },
-            "agent": { "type": ["string", "null"] },
-            "step": { "type": ["string", "null"] },
-            "above_run": { "type": ["string", "null"] }
+        "op": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action_class": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plan_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proposer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "asked_over": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gate_class": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gate_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "money": {
+          "type": "boolean"
+        },
+        "approver_roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
           }
         },
-        "why_asked": { "type": "string" },
-        "approvers_needed": { "type": "integer", "minimum": 1 },
-        "above_every_bypass": { "type": "boolean" },
-        "approver_gap": {
-          "type": ["object", "null"],
-          "required": ["needed", "possible", "groups", "notice"],
+        "expires_at_ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "asked_at_ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "asked_by": {
+          "type": "object",
+          "required": [
+            "id",
+            "kind",
+            "over"
+          ],
           "properties": {
-            "needed": { "type": "integer" },
-            "possible": { "type": "integer" },
-            "groups": { "type": "array", "items": { "type": "string" } },
-            "notice": { "type": "string" }
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "over": {
+              "type": "string"
+            },
+            "run_item": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "agent": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "step": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "above_run": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "why_asked": {
+          "type": "string"
+        },
+        "approvers_needed": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "above_every_bypass": {
+          "type": "boolean"
+        },
+        "approver_gap": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "needed",
+            "possible",
+            "groups",
+            "notice"
+          ],
+          "properties": {
+            "needed": {
+              "type": "integer"
+            },
+            "possible": {
+              "type": "integer"
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notice": {
+              "type": "string"
+            }
+          }
+        },
+        "call": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "kind",
+            "target",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "operation",
+                "connector_tool",
+                "action",
+                "process_step"
+              ]
+            },
+            "target": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "arguments": {
+              "type": "object"
+            },
+            "always_open": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "payment": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [
+                "amount",
+                "currency",
+                "recipient",
+                "paid_from",
+                "no_number",
+                "not_read",
+                "not_assigned"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "argument"
+                    ],
+                    "properties": {
+                      "argument": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "currency": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "argument"
+                    ],
+                    "properties": {
+                      "argument": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "recipient": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "argument"
+                    ],
+                    "properties": {
+                      "argument": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "paid_from": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "argument"
+                    ],
+                    "properties": {
+                      "argument": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "no_number": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_read": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_assigned": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         }
       }
     },
     "approvals-list": {
       "type": "object",
-      "required": ["items"],
+      "required": [
+        "items"
+      ],
       "properties": {
-        "items": { "type": "array", "items": { "$ref": "approvals-item" } },
-        "next_cursor": { "type": ["string", "null"] },
-        "auto_approved": { "type": ["array", "null"] },
-        "auto_approved_note": { "type": ["string", "null"] },
-        "not_readable": { "type": "integer", "minimum": 0 }
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "approvals-item"
+          }
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "auto_approved": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "auto_approved_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "not_readable": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "approvals-decide": {
       "type": "object",
-      "required": ["item", "changed"],
+      "required": [
+        "item",
+        "changed"
+      ],
       "properties": {
-        "item": { "type": "object" },
-        "changed": { "type": "boolean" },
-        "single_operator_reauth": { "type": "boolean" }
+        "item": {
+          "type": "object"
+        },
+        "changed": {
+          "type": "boolean"
+        },
+        "single_operator_reauth": {
+          "type": "boolean"
+        }
       }
     }
   }

@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "understory",
-    "backgroundColor": "#121c17",
+    "backgroundColor": "#000000",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "io.github.knucklesteam.understory"
@@ -15,7 +15,7 @@
     "android": {
       "package": "io.github.knucklesteam.understory",
       "adaptiveIcon": {
-        "backgroundColor": "#121c17",
+        "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

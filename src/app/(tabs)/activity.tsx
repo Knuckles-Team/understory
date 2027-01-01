@@ -3,11 +3,12 @@ import { AppState, FlatList, Pressable, Text } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import * as Crypto from 'expo-crypto';
-import { listElevations, listTasks } from '@/src/lib/arbora/ops';
+import { listElevations, listTasks, type TaskLike } from '@/src/lib/arbora/ops';
 import { isTerminalStatus } from '@/src/lib/config';
-import { relTime, shortId } from '@/src/lib/format';
+import { relTime } from '@/src/lib/format';
 import { ensureNotificationPermissions, notify } from '@/src/lib/notify';
-import { Card, EmptyState, ErrorBanner, Hint, LoadingState, Screen, ScreenHeader, SettingsButton } from '@/src/components/ui';
+import { Card, EmptyState, ErrorBanner, LoadingState, Screen, ScreenHeader, SettingsButton } from '@/src/components/ui';
+import { operationWords, stateWords } from '@/src/lib/words';
 import { useStyles, type Theme } from '@/src/theme';
 
 const SEEN_KEY = 'understory.activity.seen.v1';
@@ -29,6 +30,15 @@ interface SeenState {
 }
 
 const EMPTY_SEEN: SeenState = { tasks: {}, elevations: {} };
+
+const FAILED = new Set(['failed', 'error', 'cancelled', 'canceled', 'rejected']);
+const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
+
+/** What a run is called in the feed: its agent, or the assistant. */
+function aboutTask(task: TaskLike): string {
+  const agent = task.raw['agent_id'];
+  return typeof agent === 'string' && agent ? operationWords(agent) : 'Assistant';
+}
 
 export default function ActivityScreen() {
   const [feed, setFeed] = useState<FeedItem[]>([]);
@@ -64,33 +74,25 @@ export default function ActivityScreen() {
             events.push({
               id: Crypto.randomUUID(),
               kind: 'task',
-              title: `New task ${shortId(task.id, 12)}`,
-              body: `Status: ${task.status}`,
+              title: aboutTask(task),
+              body: 'Begins',
               ts: Date.now(),
               targetId: task.id,
             });
           }
         } else if (previous !== task.status) {
-          const tone = isTerminalStatus(task.status)
-            ? task.status.toLowerCase().includes('fail') ||
-              ['error', 'cancelled', 'canceled', 'rejected'].includes(task.status.toLowerCase())
-              ? '⚠️'
-              : '✅'
-            : '🛰️';
           events.push({
             id: Crypto.randomUUID(),
             kind: 'task',
-            title: `${tone} Task ${shortId(task.id, 12)} → ${task.status}`,
-            body: `Was: ${previous}`,
+            title: aboutTask(task),
+            body: capital(stateWords(task.status)),
             ts: Date.now(),
             targetId: task.id,
           });
           if (isTerminalStatus(task.status)) {
             void notify(
-              isTerminalStatus(task.status) && task.status.toLowerCase() !== 'failed'
-                ? 'Task finished'
-                : 'Task needs attention',
-              `Task ${shortId(task.id, 16)} reached status "${task.status}".`,
+              FAILED.has(task.status.toLowerCase()) ? 'An agent stopped' : 'An agent is done',
+              `${aboutTask(task)}: ${stateWords(task.status)}`,
               { task_id: task.id },
             );
           }
@@ -106,13 +108,13 @@ export default function ActivityScreen() {
             events.push({
               id: Crypto.randomUUID(),
               kind: 'elevation',
-              title: '🛡️ Elevation requested — needs you',
+              title: 'Somebody asks for rights',
               body: `${elevation.grantee} · ${elevation.scopes.map((s) => `${s.graph}:${s.action}`).join(', ')}`,
               ts: Date.now(),
               targetId: elevation.elevation_id,
             });
             void notify(
-              'Elevation needs your approval',
+              'Somebody asks for rights',
               `${elevation.grantee} requests ${elevation.scopes.map((s) => s.graph).join(', ')}`,
               { elevation_id: elevation.elevation_id },
             );
@@ -121,8 +123,8 @@ export default function ActivityScreen() {
           events.push({
             id: Crypto.randomUUID(),
             kind: 'elevation',
-            title: `🛡️ Elevation ${elevation.status}`,
-            body: `${elevation.grantee} · ${shortId(elevation.elevation_id, 12)}`,
+            title: `Rights: ${stateWords(elevation.status)}`,
+            body: elevation.grantee,
             ts: Date.now(),
             targetId: elevation.elevation_id,
           });
@@ -172,16 +174,13 @@ export default function ActivityScreen() {
 
   return (
     <Screen>
-      <ScreenHeader title="Activity" subtitle="Runs and approvals, watched while the app is open" right={<SettingsButton />} />
+      <ScreenHeader title="Activity" subtitle="What changed while the app was open" right={<SettingsButton />} />
       <FlatList
         data={feed}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <>
-            <Hint style={styles.note}>
-              While Understory is open it watches runs and elevation requests and posts a local notification on each change.
-            </Hint>
             {error && feed.length > 0 ? <ErrorBanner error={error} onRetry={() => void poll()} /> : null}
           </>
         }
@@ -191,7 +190,7 @@ export default function ActivityScreen() {
           ) : error ? (
             <ErrorBanner error={error} onRetry={() => void poll()} />
           ) : (
-            <EmptyState title="All quiet" hint="Task and elevation changes collect here as they happen." />
+            <EmptyState title="All quiet" hint="When an agent is done or needs you, it is listed here." />
           )
         }
         renderItem={({ item }) => (
@@ -213,7 +212,6 @@ export default function ActivityScreen() {
 function makeStyles(t: Theme) {
   return {
     listContent: { paddingTop: t.space[2], paddingBottom: t.space[8] },
-    note: { marginHorizontal: t.space[4] + t.space[1], marginVertical: t.space[2] },
     pressed: { backgroundColor: t.color.accent },
     itemTitle: { ...t.type('ui', 'semibold'), color: t.color.cardForeground },
     itemBody: { ...t.type('ui'), color: t.color.cardForeground },

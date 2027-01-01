@@ -208,7 +208,7 @@ export function PushToTalk({ onWords, disabled = false, lang = 'en-US' }: PushTo
         <Icon
           name={listening ? 'radio' : 'mic'}
           size={20}
-          color={listening ? theme.color.accent : theme.color.mutedForeground}
+          color={listening ? theme.color.dragonInk : theme.color.mutedForeground}
         />
         <Text style={[styles.label, listening && styles.labelListening]}>
           {listening ? 'Listening… release to send' : phase === 'sending' ? 'Sending…' : 'Hold to speak'}
@@ -236,8 +236,8 @@ function makeStyles(t: Theme) {
       borderColor: t.color.border,
       backgroundColor: t.color.card,
     },
-    listening: { borderColor: t.color.accent, borderWidth: 2 },
+    listening: { borderColor: t.color.dragonInk, borderWidth: 2 },
     label: { ...t.type('ui', 'medium'), color: t.color.foreground },
-    labelListening: { color: t.color.accent },
+    labelListening: { color: t.color.dragonInk },
   };
 }

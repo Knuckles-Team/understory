@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { requestElevation, type ElevationScope } from '@/src/lib/arbora/ops';
 import { duration } from '@/src/lib/format';
@@ -102,7 +102,7 @@ export default function NewElevation() {
   return (
     <Screen>
       <ScreenHeader title="Request elevation" onBack={() => router.back()} />
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <SectionTitle>Scopes</SectionTitle>
           {scopes.map((scope, index) => (
@@ -169,7 +169,7 @@ export default function NewElevation() {
           <ErrorBanner error={error} />
           <Button label="Request elevation" onPress={() => void submit()} busy={submitting} style={styles.wideBtn} />
         </ScrollView>
-      </KeyboardAvoidingView>
+      </View>
     </Screen>
   );
 }

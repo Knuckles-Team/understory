@@ -14,4 +14,5 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T010 [US1] UNDERSTORY-DESIGN-R008 Import overstory's token package and delete the generator.
 - [x] T011 [US4] UNDERSTORY-DESIGN-R009 Keep spacing out of the screens and components.
 - [x] T012 [US4] UNDERSTORY-DESIGN-R010 Answer to the window width at phone, 4:3 and widescreen.
-- [x] T013 [US1] UNDERSTORY-DESIGN-R011 Wear the 0.2.0 design language: the surf, ink and line ramps carry the surface roles; contrast pairs stay.
+- [x] T013 [US1] UNDERSTORY-DESIGN-R011 Wear the vivid colours of the ecosystem's site.
+- [x] T014 [US1] UNDERSTORY-DESIGN-R012 Give the night a true black page.

@@ -1,182 +1,79 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 import { router } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
-import { WebView } from 'react-native-webview';
-import { originOf } from '@/src/lib/auth/discovery';
-import {
-  notePendingPlanetLink,
-  notePlanetLinkRefusal,
-  parsePlanetLink,
-  planetRoutePath,
-} from '@/src/lib/planet/link';
-import { checkSurfaceUrl, getArboraBase, loadSettings, saveSettings, type Settings } from '@/src/lib/settings';
-import { Button, Card, ErrorBanner, Hint, IconButton, Screen, ScreenHeader, SettingsButton, TextField, Tile } from '@/src/components/ui';
+import { CityView, type CityViewHandle, type StopReason } from '@/modules/city-view';
+import { EmptyState, IconButton, Screen, ScreenHeader, SettingsButton } from '@/src/components/ui';
+import { HOST_SCRIPT, answerCity, type Confirm } from '@/src/lib/city/host';
+import { shouldStartLoad } from '@/src/lib/planet/page';
+import { operationWords } from '@/src/lib/words';
 import { useStyles, type Theme } from '@/src/theme';
 
-type Slot = 'cityUrl' | 'evidenceUrl' | 'marketsUrl';
+/** A change in the city that arbora holds back is the person's to confirm. */
+const confirm: Confirm = (op, params) =>
+  new Promise((resolve) => {
+    const values = Object.entries(params)
+      .map(([name, value]) => `${name}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
+      .join('\n');
+    Alert.alert(
+      operationWords(op),
+      values.slice(0, 600),
+      [
+        { text: 'No', style: 'cancel', onPress: () => resolve(false) },
+        { text: 'Do it', onPress: () => resolve(true) },
+      ],
+      { onDismiss: () => resolve(false) },
+    );
+  });
 
-const SLOTS: { slot: Slot; label: string; hint: string }[] = [
-  { slot: 'cityUrl', label: 'City', hint: 'The Arbora City page: the ecosystem as a living city.' },
-  { slot: 'evidenceUrl', label: 'Evidence', hint: 'The decision evidence page: premises, derivations and certificates.' },
-  { slot: 'marketsUrl', label: 'Markets', hint: 'The markets page: assets, charts and strategies, read only.' },
-];
+const STOPPED: Record<StopReason, { title: string; hint: string }> = {
+  old: { title: 'The city needs a newer web view', hint: 'Update "Android System WebView" in the Play Store.' },
+  memory: { title: 'The phone needed the memory and closed the city', hint: 'Press the arrow above to open it again.' },
+};
 
-/** A planet link claims the planet host and nothing else. */
-const PLANET_URL = /^understory:\/\/planet(?=[/?]|$)/i;
-const PLANET_SCHEME = /^understory:\/\//i;
-
-/**
- * The City page hands a planet link to the app (UNDERSTORY-SURFACES-R030.7):
- * the page's button opens `understory://planet?…` and the app opens its own
- * planet screen for exactly those three values, through the same seam the
- * system's door uses. The link never loads in the page, and the app shows
- * and logs no part of a refused link. Any other link of the scheme never
- * loads in the page either; a page origin loads as usual.
- */
-function shouldStartLoad(url: string): boolean {
-  if (!PLANET_SCHEME.test(url)) return true;
-  if (!PLANET_URL.test(url)) return false;
-  const parsed = parsePlanetLink(url);
-  if (!parsed.ok) {
-    notePlanetLinkRefusal();
-    router.push('/');
-    return false;
-  }
-  notePendingPlanetLink(parsed.link);
-  router.push(planetRoutePath(parsed.link));
-  return false;
-}
-
+/** The bundled city, with arbora as its only door (UNDERSTORY-SURFACES-R008.2). */
 export default function CityScreen() {
-  const [settings, setSettings] = useState<Settings | null>(null);
-  const [slot, setSlot] = useState<Slot>('cityUrl');
-  const [draftUrl, setDraftUrl] = useState('');
-  const [error, setError] = useState<unknown>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-  const [doorOrigin, setDoorOrigin] = useState('');
-
-  useEffect(() => {
-    void (async () => {
-      const loaded = await loadSettings();
-      setSettings(loaded);
-      setDraftUrl(loaded.cityUrl);
-      setDoorOrigin(originOf(await getArboraBase()));
-    })();
-  }, []);
-
-  const chooseSlot = useCallback(
-    (next: Slot) => {
-      setSlot(next);
-      if (settings) setDraftUrl(settings[next]);
-      setError(null);
-    },
-    [settings],
-  );
-
-  const persistUrl = useCallback(async () => {
-    if (!settings) return;
-    try {
-      // A surface outside the door's origin is refused and never loaded.
-      const checked = await checkSurfaceUrl(draftUrl);
-      const next = await saveSettings({ [slot]: checked });
-      setSettings(next);
-      setReloadKey((k) => k + 1);
-      setError(null);
-    } catch (err) {
-      setError(err);
-    }
-  }, [settings, slot, draftUrl]);
-
-  const activeUrl = settings ? settings[slot] : '';
-
   const styles = useStyles(makeStyles);
-
-  if (!settings) return null;
-
-  const hostOf = (url: string) => {
-    try {
-      return new URL(url).host;
-    } catch {
-      return url;
-    }
+  const view = useRef<CityViewHandle>(null);
+  const [turn, setTurn] = useState(0);
+  const [stopped, setStopped] = useState<StopReason | null>(null);
+  const again = () => {
+    setStopped(null);
+    setTurn((last) => last + 1);
   };
-
+  const onAsked = useCallback(async (message: string) => {
+    const answer = await answerCity(message, confirm);
+    if (answer) await view.current?.answer(answer);
+  }, []);
   return (
-    <Screen>
+    <Screen fill>
       <ScreenHeader
-        title="Surfaces"
-        subtitle="Web pages hosted by the ecosystem"
+        title="City"
+        subtitle="What you run, as a living city"
         right={
           <>
-            {activeUrl ? <IconButton icon="refresh-cw" label="Reload surface" onPress={() => setReloadKey((k) => k + 1)} /> : null}
+            <IconButton icon="refresh-cw" label="Build the city again" onPress={again} />
+            <IconButton icon="layout" label="Evidence and markets" onPress={() => router.push('/pages')} />
             <SettingsButton />
           </>
         }
       />
-      <View style={styles.tiles}>
-        {SLOTS.map((item) => (
-          <View key={item.slot} style={styles.tileCell}>
-            <Tile
-              title={item.label}
-              state={settings[item.slot] ? hostOf(settings[item.slot]) : 'Not set'}
-              selected={slot === item.slot}
-              onPress={() => chooseSlot(item.slot)}
-            />
-          </View>
-        ))}
-      </View>
-
-      {activeUrl ? (
-        <View style={styles.webwrap}>
-          <WebView
-            key={`${slot}-${reloadKey}`}
-            source={{ uri: activeUrl }}
-            style={styles.webview}
-            javaScriptEnabled
-            domStorageEnabled
-            allowsInlineMediaPlayback
-            originWhitelist={doorOrigin ? [doorOrigin, 'understory://*'] : ['http://*', 'https://*', 'understory://*']}
-            onShouldStartLoadWithRequest={({ url }) => shouldStartLoad(url)}
-          />
-        </View>
+      {stopped ? (
+        <EmptyState title={STOPPED[stopped].title} hint={STOPPED[stopped].hint} />
       ) : (
-        <ScrollView contentContainerStyle={styles.setupContent}>
-          <Card>
-            <Text style={styles.setupTitle}>Point this surface at a hosted page</Text>
-            <Hint>{SLOTS.find((s) => s.slot === slot)?.hint}</Hint>
-            <TextField
-              placeholder="https://…"
-              accessibilityLabel="Surface URL"
-              value={draftUrl}
-              onChangeText={setDraftUrl}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-            />
-            <Button label="Save & open" onPress={() => void persistUrl()} disabled={draftUrl.trim().length === 0} />
-            <Hint>These are the same web pages the browser and desktop apps host.</Hint>
-          </Card>
-          <ErrorBanner error={error} />
-        </ScrollView>
+        <CityView
+          key={turn}
+          ref={view}
+          style={styles.page}
+          hostScript={HOST_SCRIPT}
+          onAsked={({ nativeEvent }) => void onAsked(nativeEvent.message)}
+          onLink={({ nativeEvent }) => void shouldStartLoad(nativeEvent.url)}
+          onStopped={({ nativeEvent }) => setStopped(nativeEvent.reason)}
+        />
       )}
     </Screen>
   );
 }
 
 function makeStyles(t: Theme) {
-  return {
-    tiles: { flexDirection: 'row' as const, gap: t.space[2], paddingHorizontal: t.space[4], paddingTop: t.space[3] },
-    tileCell: { flex: 1 },
-    webwrap: {
-      flex: 1,
-      margin: t.space[4],
-      borderRadius: t.radius.surface,
-      borderColor: t.color.border,
-      borderWidth: 1,
-      overflow: 'hidden' as const,
-    },
-    webview: { flex: 1, backgroundColor: t.color.background },
-    setupContent: { paddingVertical: t.space[2] },
-    setupTitle: { ...t.type('title', 'semibold'), color: t.color.cardForeground },
-  };
+  return { page: { flex: 1, backgroundColor: t.color.background } };
 }

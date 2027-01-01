@@ -71,7 +71,7 @@ A person opens the app on a phone, a 4:3 tablet or a wide screen. The content st
 - **FR-007**: The app consumes overstory's published token package. Rows: `UNDERSTORY-DESIGN-R008`.
 - **FR-008**: Spacing must come from the token scale. Rows: `UNDERSTORY-DESIGN-R009`.
 - **FR-009**: The layout must respond to the window's width. Rows: `UNDERSTORY-DESIGN-R010`.
-- **FR-010**: The theme must wear the additive 0.2.0 release: the surf, ink and line ramps carry the surface roles, and the roles the release leaves unchanged keep their names. Rows: `UNDERSTORY-DESIGN-R011`.
+- **FR-010**: The app must wear the vivid colours of the ecosystem's site, and its night must be true black. Rows: `UNDERSTORY-DESIGN-R011`, `UNDERSTORY-DESIGN-R012`.
 
 ## Success Criteria
 
@@ -80,7 +80,7 @@ A person opens the app on a phone, a 4:3 tablet or a wide screen. The content st
 - **SC-003**: No file under `src/` outside `src/theme/` holds a colour literal. Rows: `UNDERSTORY-DESIGN-R006`.
 - **SC-004**: No file under `src/app/` or `src/components/` holds a raw padding, margin or gap value. Rows: `UNDERSTORY-DESIGN-R009`.
 - **SC-005**: Content fills the window below 40rem and forms a centred column of at most 40rem above it. Rows: `UNDERSTORY-DESIGN-R010`.
-- **SC-006**: Every remapped role equals its 0.2.0 token in both schemes, and the contrast targets of SC-002 still hold after the remap. Rows: `UNDERSTORY-DESIGN-R011`, `UNDERSTORY-DESIGN-R002`.
+- **SC-006**: Every role equals its token, the night page is #000000, and the contrast targets of SC-002 hold in both schemes. Rows: `UNDERSTORY-DESIGN-R011`, `UNDERSTORY-DESIGN-R012`, `UNDERSTORY-DESIGN-R002`.
 
 ## Assumptions
 
@@ -108,4 +108,4 @@ Owned: `src/theme/`, `src/components/ui.tsx` and the look of every route. Consum
 | FR-007 | `UNDERSTORY-DESIGN-R008` | plan.md Cross-repo seams. | T-010 | |
 | FR-008 | `UNDERSTORY-DESIGN-R009` | plan.md Phase 1. | T-012 | |
 | FR-009 | `UNDERSTORY-DESIGN-R010` | plan.md Phase 1. | T-013 | |
-| FR-010 | `UNDERSTORY-DESIGN-R011` | plan.md Cross-repo seams. | T-014 | |
+| FR-010 | `UNDERSTORY-DESIGN-R011`, `UNDERSTORY-DESIGN-R012` | plan.md Cross-repo seams. | T-014 | |

@@ -17,7 +17,8 @@ Governing spec: [spec.md](spec.md).
 | T-011 | UNDERSTORY-DESIGN-R007 | Component | the tab label at large system text. | one line; it shrinks to fit instead of truncating. | `tests/design-ui.test.tsx` |
 | T-012 | UNDERSTORY-DESIGN-R009 | Source scan | every file under `src/app/` and `src/components/`. | no raw padding, margin or gap value. | `tests/design-tokens.test.js` |
 | T-013 | UNDERSTORY-DESIGN-R010 | Component | the window at 360x800, 1024x768 and 2560x1440. | the phone fills; the two wide sizes centre a column of 640. | `tests/design-layout.test.tsx` |
-| T-014 | UNDERSTORY-DESIGN-R011 | Unit | the published 0.2.0 package. | the surface roles read the surf, ink and line ramps per scheme; the unchanged roles keep their names; `input` keeps its own token. | `tests/design-theme.test.tsx` |
+| T-014 | UNDERSTORY-DESIGN-R011 | Unit | the published package. | each role and gradient reads its token per scheme. | `tests/design-theme.test.tsx` |
+| T-015 | UNDERSTORY-DESIGN-R012 | Unit | the dark and the light theme. | the night page, header and navigation are #000000; the light page is not. | `tests/design-theme.test.tsx` |
 
 ## Negative and boundary cases
 
@@ -39,7 +40,8 @@ The rows above cover an unknown stored appearance, denied and errored refusals, 
 | UNDERSTORY-DESIGN-R008 | UNDERSTORY-DESIGN-R008 | UNDERSTORY-DESIGN-R008 | n/a: build time. | n/a: build time. | n/a: build time. | n/a: no wait. | n/a: no access. | UNDERSTORY-DESIGN-R008 |
 | UNDERSTORY-DESIGN-R009 | n/a: source scan. | n/a: source scan. | n/a: source scan. | n/a: source scan. | n/a: source scan. | n/a: no wait. | n/a: no access. | n/a: no stored state. |
 | UNDERSTORY-DESIGN-R010 | n/a: fixed scales. | UNDERSTORY-DESIGN-R010 | n/a: render only. | n/a: render only. | n/a: render only. | n/a: no wait. | n/a: no access. | n/a: no stored state. |
-| UNDERSTORY-DESIGN-R011 | n/a: fixed values. | UNDERSTORY-DESIGN-R011 | n/a: build time. | n/a: build time. | n/a: build time. | n/a: no wait. | n/a: no access. | UNDERSTORY-DESIGN-R011: the pin moves to 0.2.0; the release is additive, so a rollback is the 0.1.0 pin. |
+| UNDERSTORY-DESIGN-R011 | n/a: fixed values. | UNDERSTORY-DESIGN-R011 | n/a: build time. | n/a: build time. | n/a: build time. | n/a: no wait. | n/a: no access. | n/a: the lockfile pins the package. |
+| UNDERSTORY-DESIGN-R012 | UNDERSTORY-DESIGN-R003 (an unknown stored choice reads as system) | n/a: no dependency at run time. | n/a: one choice. | n/a: render only. | n/a: render only. | n/a: no wait. | n/a: no access. | n/a: the stored words stay. |
 
 ## Quality and release proof
 

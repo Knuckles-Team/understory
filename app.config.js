@@ -32,12 +32,17 @@ function tlsFromEnv(source) {
   return { caFile: env(source, 'UNDERSTORY_TLS_CA_FILE'), domains: env(source, 'UNDERSTORY_TLS_DOMAINS') };
 }
 
+/** Whether this build carries the city (UNDERSTORY-SURFACES-R008.1). */
+function cityFromEnv(source) {
+  return env(source, 'UNDERSTORY_CITY') === 'on';
+}
+
 /** The resolved app config for one environment. */
 function buildConfig(config, source) {
   return {
     ...config,
-    extra: { ...(config.extra ?? {}), understory: deploymentFromEnv(source) },
-    plugins: [...(config.plugins ?? []), ['./plugins/with-tls-trust', tlsFromEnv(source)]],
+    extra: { ...(config.extra ?? {}), understory: deploymentFromEnv(source), city: cityFromEnv(source) },
+    plugins: [...(config.plugins ?? []), ['./plugins/with-tls-trust', tlsFromEnv(source)], ...(cityFromEnv(source) ? ['./plugins/with-city'] : [])],
   };
 }
 

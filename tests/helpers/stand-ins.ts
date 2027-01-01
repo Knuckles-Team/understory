@@ -406,6 +406,35 @@ export function planetEntry(overrides: Record<string, unknown> = {}): Record<str
   };
 }
 
+export function chatRow(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id: 'a2a-context-1',
+    title: 'Late orders',
+    updated_at: '2026-12-30T10:00:00Z',
+    turns: 1,
+    open: false,
+    doors: ['arbora-terminal'],
+    ...overrides,
+  };
+}
+
+export function chatTurn(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    task_id: 'work-item:1',
+    asked: 'Which orders are late?',
+    asked_at: '2026-12-30T10:00:00Z',
+    agent: null,
+    state: 'done',
+    answer: 'Two orders are late.',
+    message: null,
+    ...overrides,
+  };
+}
+
+export function chatHistory(messages: Record<string, unknown>[], overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return { value: { chat: { ...chatRow({ turns: messages.length }), messages, left_out: 0, ...overrides } } };
+}
+
 /** One registry entry: the canonical stand-in of one pinned schema. */
 export interface RegistryEntry {
   schema: string;
@@ -418,6 +447,11 @@ export const ANSWER_STAND_INS: RegistryEntry[] = [
     value: { ok: true, result: { n: 1 }, meta: { registry_digest: 'd-1', api_version: 'v1' } },
   },
   { schema: 'agent-result', value: { value: { tasks: [{ task_id: 't-1', status: 'running' }] } } },
+  { schema: 'chat-row', value: chatRow() },
+  { schema: 'chat-turn', value: chatTurn() },
+  { schema: 'chat', value: (chatHistory([chatTurn()]).value as { chat: unknown }).chat },
+  { schema: 'chats-list', value: { value: { chats: [chatRow()], next_cursor: null } } },
+  { schema: 'chats-get', value: chatHistory([chatTurn()]) },
   { schema: 'elevation-view', value: elevationView() },
   { schema: 'elevation-page', value: { elevations: [elevationView()] } },
   { schema: 'elevation-write', value: elevationWrite() },

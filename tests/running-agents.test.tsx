@@ -89,11 +89,11 @@ describe('running agents', () => {
     const alerts = captureAlerts();
     await render(<RunsScreen />);
     // Every running and waiting agent exactly once.
-    for (const runId of ['run-1', 'run-2', 'run-3']) {
-      expect(screen.getAllByText(runId)).toHaveLength(1);
+    for (const agent of ['Agent a', 'Agent b', 'Agent c']) {
+      expect(screen.getAllByText(agent)).toHaveLength(1);
     }
     // The waiting agent shows what it waits for, as served.
-    expect(screen.getByText(/Waits for gpt-test at position 2/)).toBeOnTheScreen();
+    expect(screen.getByText(/Waits for the model gpt-test, place 2/)).toBeOnTheScreen();
     // Pause: one served call for one run.
     await fireEvent.press(screen.getByText('Pause'));
     await act(async () => {
@@ -120,8 +120,7 @@ describe('running agents', () => {
     await act(async () => {
       await jest.advanceTimersByTimeAsync(0);
     });
-    expect(alerts.lastMessage()).toContain('agent-c');
-    expect(alerts.lastMessage()).toContain('run-3');
+    expect(alerts.lastMessage()).toContain('Agent c');
     expect(countCalls('agents.tasks.cancel')).toBe(0);
     alerts.press('Stop');
     await act(async () => {

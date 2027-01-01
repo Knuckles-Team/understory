@@ -1,7 +1,9 @@
 import { ArboraError, getLastRegistryInfo, invoke } from '@/src/lib/arbora/client';
 import { getFreshAccessToken } from '@/src/lib/auth/tokens';
 
-jest.mock('@/src/lib/auth/tokens', () => ({ getFreshAccessToken: jest.fn() }));
+let mockKept = false;
+
+jest.mock('@/src/lib/auth/tokens', () => ({ getFreshAccessToken: jest.fn(), hasSession: jest.fn(async () => mockKept) }));
 
 const freshToken = getFreshAccessToken as jest.MockedFunction<typeof getFreshAccessToken>;
 
@@ -74,6 +76,15 @@ describe('served-operation request', () => {
 });
 
 describe('served-operation envelope', () => {
+  // spec: UNDERSTORY-DOOR-R002
+  test('a kept session that cannot be renewed now is not a missing sign-in', async () => {
+    freshToken.mockResolvedValue(null);
+    mockKept = true;
+    await expect(invoke('agents.tasks.list')).rejects.toMatchObject({ code: 'IDENTITY_UNREACHABLE', retryable: true });
+    mockKept = false;
+    await expect(invoke('agents.tasks.list')).rejects.toMatchObject({ code: 'NO_CREDENTIAL' });
+  });
+
   // spec: UNDERSTORY-DOOR-R001.2
   test('turns a refusal envelope into a typed error with the request id', async () => {
     installFetch([

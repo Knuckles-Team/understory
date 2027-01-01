@@ -102,7 +102,7 @@ describe('owner approvers', () => {
       list_digest: digest,
     });
     // The question is answered and does not come back.
-    expect(replaceMock).toHaveBeenCalledWith('/runs');
+    expect(replaceMock).toHaveBeenCalledWith('/chat');
   });
 
   // spec: UNDERSTORY-SURFACES-R041
@@ -120,7 +120,7 @@ describe('owner approvers', () => {
     });
     const ops = invokeMock.mock.calls.map(([op]) => op);
     expect(ops).not.toContain('approvals.reauth');
-    expect(replaceMock).toHaveBeenCalledWith('/runs');
+    expect(replaceMock).toHaveBeenCalledWith('/chat');
   });
 
   // spec: UNDERSTORY-SURFACES-R041
@@ -176,7 +176,7 @@ describe('owner approvers', () => {
       choice: 'accept',
       list_digest: servedGet()['list_digest'],
     });
-    expect(replaceMock).toHaveBeenCalledWith('/runs');
+    expect(replaceMock).toHaveBeenCalledWith('/chat');
   });
 
   // spec: UNDERSTORY-SURFACES-R041
@@ -210,6 +210,6 @@ describe('owner approvers', () => {
     });
     const ops = invokeMock.mock.calls.map(([op]) => op);
     expect(ops).toEqual(['identity.owner_approvers.get']);
-    expect(replaceMock).toHaveBeenCalledWith('/runs');
+    expect(replaceMock).toHaveBeenCalledWith('/chat');
   });
 });

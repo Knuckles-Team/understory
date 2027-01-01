@@ -7,15 +7,13 @@ const KEY = 'understory.settings.v1';
 export interface Settings {
   /** Override of the door URL; empty means the URL this build was configured with. */
   arboraBase: string;
-  /** Optional hosted surfaces loaded in the City tab's WebView. */
-  cityUrl: string;
+  /** Optional pages of this arbora that the app shows in a web view. */
   evidenceUrl: string;
   marketsUrl: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   arboraBase: '',
-  cityUrl: '',
   evidenceUrl: '',
   marketsUrl: '',
 };

@@ -68,7 +68,7 @@ export default function SignIn() {
       setPhase('signingIn');
       try {
         await signIn(result.code, pkce.verifier);
-        // The session gate redirects to /runs once signed in.
+        // The session gate redirects to /chat once signed in.
       } catch (error) {
         setPhase('error');
         setErrorMsg((error as Error).message);
@@ -99,7 +99,7 @@ export default function SignIn() {
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.safe}>
       <View style={styles.header}>
         <Text style={styles.title}>Sign in to Arbora</Text>
-        <Text style={styles.subtitle}>Your organization sign-in · one door to the ecosystem</Text>
+        <Text style={styles.subtitle}>With the account of your organization</Text>
         {phase === 'loading' && authUrl ? (
           <View style={styles.progressTrack}>
             <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
@@ -155,7 +155,7 @@ export default function SignIn() {
           <View style={styles.center}>
             <Card style={styles.errorCard}>
               <View accessibilityRole="alert">
-                <Text style={styles.errorTitle}>Error. Sign-in failed</Text>
+                <Text style={styles.errorTitle}>The sign-in did not work</Text>
                 <Text style={styles.errorText}>{errorMsg}</Text>
               </View>
               <Button
@@ -178,8 +178,7 @@ export default function SignIn() {
 
       <View style={styles.footer}>
         <Hint style={styles.footerText}>
-          Your credentials stay with your identity provider. Understory receives a short-lived token, keeps it in secure
-          storage and presents it to Arbora.
+          Your password stays with your organization. The app never sees it.
         </Hint>
       </View>
     </SafeAreaView>
@@ -195,7 +194,7 @@ function makeStyles(t: Theme) {
       paddingTop: t.space[3],
       paddingBottom: t.space[2],
       gap: t.space[1],
-      backgroundColor: c.glassChrome,
+      backgroundColor: c.chrome,
       borderBottomColor: c.border,
       borderBottomWidth: 1,
     },

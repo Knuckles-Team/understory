@@ -1,60 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { loadTokens } from '@/src/lib/auth/tokens';
-import { logCall } from '@/src/lib/log';
-import { ArboraError, invoke as callServedOp, type InvokeOptions } from './client';
-
-/**
- * One served call through the door: the app log keeps its operation, its
- * code and its duration (UNDERSTORY-SURFACES-R030.7), and nothing else —
- * never a world, a place or an edit. The served call keeps the arity the
- * wrapper received; the log is the only thing the call gains.
- */
-async function invoke<T = unknown>(
-  op: string,
-  params?: Record<string, unknown>,
-  options?: InvokeOptions,
-): Promise<T> {
-  const started = Date.now();
-  try {
-    const answer =
-      params === undefined
-        ? await callServedOp<T>(op)
-        : options === undefined
-          ? await callServedOp<T>(op, params)
-          : await callServedOp<T>(op, params, options);
-    logCall(op, 'OK', Date.now() - started);
-    return answer;
-  } catch (error) {
-    logCall(op, error instanceof ArboraError ? error.code : 'ERROR', Date.now() - started);
-    throw error;
-  }
-}
-
-/**
- * One gated write through the door's autonomy gate (UNDERSTORY-DOOR-R003):
- * a first submit answers 428 CONFIRMATION_REQUIRED with a plan_ref
- * (resubmit_with_plan_ref). The person's act is the confirmation, so the
- * same request goes again under the same idempotency key with the
- * Arbora-Plan-Ref header. An uncalibrated instance confirms every gated
- * write; a calibrated one never reaches the second submit.
- */
-async function invokeConfirmed(
-  op: string,
-  params: Record<string, unknown>,
-  idempotencyKey: string,
-): Promise<unknown> {
-  try {
-    return await invoke(op, params, { idempotencyKey });
-  } catch (error) {
-    if (error instanceof ArboraError && error.code === 'CONFIRMATION_REQUIRED') {
-      const planRef = error.details['plan_ref'];
-      if (typeof planRef === 'string' && planRef.length > 0) {
-        return await invoke(op, params, { idempotencyKey, planRef });
-      }
-    }
-    throw error;
-  }
-}
+import { invoke, invokeConfirmed } from './call';
+import { ArboraError } from './client';
 
 /**
  * Typed wrappers for the served operations Understory uses, with defensive
@@ -145,12 +92,42 @@ export async function revokeElevation(elevationId: string): Promise<unknown> {
 
 // ---------------------------------------------------------------- approvals
 
+export interface PaymentValue {
+  argument: string;
+  value: unknown;
+}
+
+/** What a request names as a payment (ARBORA-OPS-R918.12.4). */
+export interface Payment {
+  amount: PaymentValue[];
+  currency: PaymentValue[];
+  recipient: PaymentValue[];
+  paid_from: PaymentValue[];
+  no_number: string[];
+  not_read: string[];
+  not_assigned: string[];
+}
+
+/** Exactly what runs after the approval, with secret values masked. */
+export interface ApprovalCall {
+  kind: string;
+  target: string;
+  name: string;
+  arguments?: Record<string, unknown>;
+  always_open?: string[];
+  payment?: Payment | null;
+  note?: string | null;
+}
+
 export interface ApprovalItem {
   approval_id: string;
   state: string;
   op: string;
   plan_digest: string;
   proposer: string;
+  call?: ApprovalCall | null;
+  asked_by: { id: string; kind: string; over: string; agent?: string | null };
+  why_asked: string;
   gate_class: string;
   approver_roles: string[];
   expires_at_ms: number | null;
@@ -597,9 +574,10 @@ export async function cancelTask(taskId: string): Promise<unknown> {
   return invokeConfirmed('agents.tasks.cancel', { task_id: taskId }, Crypto.randomUUID());
 }
 
-/** Build the A2A-style message object agents.run expects. */
-export function agentMessage(text: string): Record<string, unknown> {
+/** The message that agents.run expects; a context goes on with that conversation. */
+export function agentMessage(text: string, contextId: string | null = null): Record<string, unknown> {
   return {
+    ...(contextId ? { contextId } : {}),
     kind: 'message',
     role: 'user',
     messageId: `msg-${Crypto.randomUUID()}`,
@@ -627,7 +605,7 @@ export async function pingArbora(): Promise<unknown> {
 
 // ------------------------------------------------------- output extraction
 
-/** Best-effort human text out of an opaque agent result. */
+/** The words of an agent's answer; empty when it has none. */
 export function extractOutput(value: unknown): string {
   const seen = new Set<unknown>();
   const walk = (v: unknown, depth: number): string | null => {
@@ -659,7 +637,7 @@ export function extractOutput(value: unknown): string {
     }
     return walk(record['value'], depth + 1);
   };
-  return walk(value, 0) ?? JSON.stringify(value, null, 2);
+  return walk(value, 0) ?? '';
 }
 
 /** Best-effort task id out of an agents.run response. */
@@ -832,4 +810,20 @@ export async function readPlanetSnapshots(
     next_cursor: typeof nextCursor === 'string' ? nextCursor : null,
     world_revision: planetCount(answer, 'world_revision', op),
   };
+}
+
+/**
+ * Say something in a conversation, or begin a new one with null. Arbora
+ * answers at once with the run and names the conversation that it stands in.
+ */
+export async function say(text: string, chatId: string | null): Promise<{ chatId: string; taskId: string }> {
+  const params = { message: agentMessage(text, chatId), blocking: false };
+  const answer = (await invokeConfirmed('agents.run', params, Crypto.randomUUID())) as {
+    value?: { id?: unknown; contextId?: unknown };
+  } | null;
+  const { id, contextId } = answer?.value ?? {};
+  if (typeof id !== 'string' || typeof contextId !== 'string') {
+    throw new ArboraError('ANSWER_UNREADABLE', 0, true, {}, 'The answer of Arbora could not be read.');
+  }
+  return { chatId: contextId, taskId: id };
 }

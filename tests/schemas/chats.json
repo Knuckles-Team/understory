@@ -1,0 +1,175 @@
+{
+  "x-provenance": {
+    "pinned-at": "arbora 0.1.12",
+    "sources": [
+      "arbora/api/ops/chats.py (ChatRow, ChatTurn, Chat, ChatsListResult, ChatResult)"
+    ],
+    "note": "One list of conversations for one person, whichever front door they used (ARBORA-OPS-R909)."
+  },
+  "schemas": {
+    "chat-row": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "updated_at",
+        "turns",
+        "open",
+        "doors"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "turns": {
+          "type": "integer"
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "doors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "chat-turn": {
+      "type": "object",
+      "required": [
+        "task_id",
+        "asked",
+        "asked_at",
+        "agent",
+        "state",
+        "answer",
+        "message"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asked": {
+          "type": "string"
+        },
+        "asked_at": {
+          "type": "string"
+        },
+        "agent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "chat": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "updated_at",
+        "turns",
+        "open",
+        "doors",
+        "messages",
+        "left_out"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "turns": {
+          "type": "integer"
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "doors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "chat-turn"
+          }
+        },
+        "left_out": {
+          "type": "integer"
+        }
+      }
+    },
+    "chats-list": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "object",
+          "required": [
+            "chats"
+          ],
+          "properties": {
+            "chats": {
+              "type": "array",
+              "items": {
+                "$ref": "chat-row"
+              }
+            }
+          }
+        }
+      }
+    },
+    "chats-get": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "object",
+          "required": [
+            "chat"
+          ],
+          "properties": {
+            "chat": {
+              "$ref": "chat"
+            }
+          }
+        }
+      }
+    }
+  }
+}

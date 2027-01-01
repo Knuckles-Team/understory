@@ -29,7 +29,7 @@ A person signs in with their organization's identity provider. The app never see
 **Acceptance Scenarios**:
 
 1. **Given** a signed-out person, **When** the app opens, **Then** the sign-in screen loads the provider's login page.
-2. **Given** a callback with the matching state, **When** the app exchanges the code, **Then** the runs tab opens.
+2. **Given** a callback with the matching state, **When** the app exchanges the code, **Then** the chat opens.
 3. **Given** a callback with a foreign state, **When** it arrives, **Then** the app shows `STATE_MISMATCH` and offers a retry.
 
 ### User Story 3 - Stay signed in (Priority: P2)

@@ -2,14 +2,14 @@
 
 Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
 
-- [x] T001 [US1] UNDERSTORY-SURFACES-R001 Add the Code tab to the tab list and rename the bound test to `offers the six tabs in order` with the label Code.
+- [x] T001 [US1] UNDERSTORY-SURFACES-R001 Open on the chat and offer the five tabs, bound to `offers the five tabs in order`.
 - [x] T002 [US1] UNDERSTORY-SURFACES-R002 Prove the runs list, its poll, a started run and a refusal.
 - [x] T003 [US1] UNDERSTORY-SURFACES-R003 Prove the task poll and the confirmed cancel.
 - [x] T004 [US2] UNDERSTORY-SURFACES-R004 Prove approval with the shown digest and the confirmed revoke.
 - [x] T005 [US2] UNDERSTORY-SURFACES-R005 Prove the elevation form checks and the digest receipt.
-- [x] T006 [US3] UNDERSTORY-SURFACES-R006 Prove the chat send, poll and confirmed clear.
+- [x] T006 [US3] UNDERSTORY-SURFACES-R006 Hold the conversation that arbora keeps.
 - [x] T007 [US3] UNDERSTORY-SURFACES-R007 Surface Activity refusals and prove the baseline and notification.
-- [x] T008 [US4] UNDERSTORY-SURFACES-R008 Prove the saved surface URL.
+- [x] T008 [US4] UNDERSTORY-SURFACES-R008 Open the saved evidence and markets pages.
 - [x] T009 [US4] UNDERSTORY-SURFACES-R009 Prove the identity, the connection test, the door override and sign-out.
 - [x] T010 [US4] UNDERSTORY-SURFACES-R010 Refuse surface URLs off the door origin and block off-origin navigation.
 - [x] T011 [US2] UNDERSTORY-SURFACES-R011 Add the approvals queue with `approvals.list` and `approvals.decide`.
@@ -68,6 +68,12 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `pytest tests/answer-stand-ins.test.ts::every stand-in fits its schema -q`.
 - [x] T043 [US1] UNDERSTORY-SURFACES-R022 Show the running agents.
+- [x] T049 [US3] UNDERSTORY-SURFACES-R006.1 List the conversations of every front door.
+- [x] T050 [US2] UNDERSTORY-SURFACES-R011.1 Show what runs, who asks and why.
+- [x] T051 [US1] UNDERSTORY-SURFACES-R044 Photograph the real app for the README and the documentation.
+- [x] T052 [US4] UNDERSTORY-SURFACES-R008.1 Put the page and the checked kit of the city into the app.
+- [x] T053 [US4] UNDERSTORY-SURFACES-R008.2 Be the host of the city page.
+- [x] T054 [US4] UNDERSTORY-SURFACES-R008.3 Show the City tab where arbora has a city.
   - Files: `src/lib/arbora/ops.ts`, new: `tests/running-agents.test.tsx`.
   - Outcome: The test must show three agents, use each control once, and show an empty fleet, a refusal and a gateway that does not answer.
   - Refusal triggers: n/a: the row states no refusal.

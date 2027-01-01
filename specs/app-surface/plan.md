@@ -111,7 +111,7 @@ Store rules. The app downloads and runs no code that changes features. A thin cl
 
 `UNDERSTORY-SURFACES-R010` and its `SURFACE_ORIGIN_REFUSED` rule stay as they are for the three hosted surfaces. The bundled editor follows `UNDERSTORY-SURFACES-R020.1`.
 
-`UNDERSTORY-SURFACES-R001` changes from five tabs to six, with Code last.
+`UNDERSTORY-SURFACES-R001` gets its tab for the editor back when the editor exists.
 
 Open decisions:
 

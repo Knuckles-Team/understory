@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>The Arbora mobile app: runs, approvals, chat and activity.</strong><br>
+  <strong>The Arbora mobile app: chat, approvals, runs and activity.</strong><br>
   <sub>Android now. iOS next. Every read and effect goes through the one door.</sub>
 </p>
 
@@ -22,6 +22,20 @@
 <!-- video:start -->
 <!-- video:end -->
 
+## Pictures
+
+The real app on a real phone, with made-up data.
+
+| Chat | Approvals | Runs | Conversations |
+|---|---|---|---|
+| ![A conversation with an agent](docs/assets/screenshots/chat.png) | ![A message that waits for a yes](docs/assets/screenshots/approvals.png) | ![What the agents do](docs/assets/screenshots/runs.png) | ![The conversations of every front door](docs/assets/screenshots/conversations.png) |
+
+On the inner display of a folding phone the conversations stand beside the open one:
+
+![The chat on a wide display](docs/assets/screenshots/wide-chat.png)
+
+[All pictures](docs/screenshots.md)
+
 ## Overview
 
 Understory is the phone surface of the Arbora ecosystem. It sits beside the
@@ -35,21 +49,24 @@ operations that Arbora serves.
 | Sign-in on the device and secure token storage | Facts, records and decisions (Medulla) |
 | Local notifications while the app runs | The city engine (Arbora City) |
 
-Understory holds no data of its own beyond the session, the chat thread and
-the activity baseline on the device. It computes no decision.
+Understory holds no data of its own beyond the session, which conversation is
+open and the activity baseline on the device. It computes no decision.
 
 ## Key capabilities
 
 - **Sign-in** with the authorization-code flow and PKCE (S256), endpoints from OIDC discovery, tokens in the platform secure store.
-- **Runs**: the owned agent tasks, a prompt that starts a run, task detail with output and confirmed cancellation.
-- **Approvals**: elevation requests with the request digest shown before approval; a person revokes their own requests and active grants.
-- **Chat**: a thread with the ecosystem through `agents.run`, kept on the device.
+- **Chat**: one list of conversations for every front door. What begins in the browser, the terminal or on the desktop goes on here, and the other way round.
+- **Approvals**: what runs, who asks and why, with every value and every fact of a payment. Requests for rights stand there too.
+- **Runs**: what needs the person, what works now and what was done. An agent can pause, resume and stop.
 - **Activity**: task and elevation changes while the app runs, with local notifications.
-- **Hosted surfaces**: the city, decision evidence and markets pages in a web view.
+- **City**: what you run as a living city, in the app itself. It is being rebuilt; builds leave it out unless `UNDERSTORY_CITY=on` is set.
+- **Hosted pages**: decision evidence and markets in a web view.
+- **Two layouts**: one page at a time on a phone; navigation at the side and two panes on a wide display.
 - **Honest errors**: every refusal shows its code, message and request id, with a retry.
 
 ## Documentation
 
+- [Pictures](docs/screenshots.md): every screen, and how to take the pictures again.
 - [Specifications](specs/README.md): the requirements, plans, tasks and bound tests of this repository.
 - [Constitution](.specify/memory/constitution.md): the rules this repository adds to the organization constitution.
 - [Ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md): which repository owns what.
@@ -59,16 +76,22 @@ the activity baseline on the device. It computes no decision.
 ```
 src/
   app/                 expo-router routes
-    (tabs)/            runs · approvals · chat · activity · city
+    (tabs)/            chat · approvals · runs · activity · city
+    chats.tsx          the conversations of every front door
     task/[id].tsx      task detail
     elevation/new.tsx  elevation request
     sign-in.tsx        authorization code + PKCE in a web view
-    settings.tsx       identity, door override, hosted surfaces
+    settings.tsx       identity, door override
+    pages.tsx          decision evidence and markets
   lib/
     arbora/            served-operation client and typed operations
+    city/              the host of the bundled city page
     auth/              PKCE, OIDC discovery, tokens, session provider
     config.ts          the deployment of this build
+modules/
+  city-view/           shows the bundled city under an address of the app
 plugins/
+  with-city.js         puts the city and its checked kit into the app
   with-tls-trust.js    build-time trust for a private certificate authority
 app.config.js          reads the deployment settings at build time
 ```
@@ -142,15 +165,6 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 The `android/` and `ios/` folders are generated. Never edit them by hand;
 change `app.json`, `app.config.js` or a config plugin and generate again.
-
-## Status
-
-The screens that read graph-backed operations need a fixed Arbora release.
-These are runs, approvals, activity and chat results. Arbora tracks the
-event-loop defect that blocks them. Until it is deployed, those
-screens show the door's `INTERNAL` refusal with its request id. Sign-in, TLS,
-navigation and the error states work. See
-[specs/app-surface/research.md](specs/app-surface/research.md).
 
 ## Contributing
 

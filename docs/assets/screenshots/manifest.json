@@ -1,0 +1,19 @@
+{
+  "data": "made up",
+  "pictures": {
+    "approvals": "95a9a521fdbab962023c53267177b84cd2a95966cfeda43f64c98cf56070e122",
+    "chat": "92e60b5530e5e90b3f0799323d1a80847aa8debcfc74e6ef02bbc61276e7cf84",
+    "conversations": "efe64620afbfdf6d076d4e0cd3e07e75003c8684c43600da0f8897576c6f2dd8",
+    "light-approvals": "50aec3b8893b5ab15304d8b52939dc991306376d3fbf34e6dfb3dc4eb89560de",
+    "light-chat": "eb4a07bca53052c94e4f46db6acff8d75478d80f5c46d224ae606629f6489222",
+    "light-runs": "5d5746e7fc50e3ea7583268e0d4c55503079f96cb1274b5ac1cf9e04c83117b0",
+    "light-start": "59f3eb5535f72c6bb49bb6afa2278cd347e2557d9dc0d5d179236f5f92f7b1ba",
+    "runs": "4a1236c23e89e85fbbee3900b02d6b3e74f0de50fe1530cf614f5063b7c881bb",
+    "settings": "f719f91bb1b705bc836a2f4bc8bd517e2851c669405c514204234621cf62bb2d",
+    "start": "54b2ae17180ecd93a76474a7aece9a4978dd4ad864d6e17182b2cad27abe51ff",
+    "wide-approvals": "d09a07e2ba680ade31e990916ab65b3d9d2eee1e5f4ec5cb1a0e71c528333307",
+    "wide-chat": "b6771474e014fddea2fa92ea432b97a693359f40417009ad21808b54c696414f",
+    "wide-light-chat": "3a8bb252743327ef9d483c5dbca0591cd2f225efb7ed083480f24568579536b1",
+    "wide-runs": "ab563ebf91e718f4e25354659d095100d3d843e7126574d27342ac5003c02a1c"
+  }
+}
