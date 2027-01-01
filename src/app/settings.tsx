@@ -36,6 +36,7 @@ const PAGES: [string, IconName, Href][] = [
   ['What arbora remembers', 'bookmark', '/memories'],
   ['Schedules', 'calendar', '/schedules'],
   ['Usage', 'bar-chart-2', '/usage'],
+  ['Models', 'cpu', '/models'],
 ];
 
 export default function SettingsScreen() {

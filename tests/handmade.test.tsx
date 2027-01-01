@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert, Clipboard, type AlertButton } from 'react-native';
 import MemoriesScreen from '@/src/app/memories';
+import ModelsScreen from '@/src/app/models';
 import SchedulesScreen from '@/src/app/schedules';
 import StopAgentsScreen from '@/src/app/stop-agents';
 import TelegramScreen from '@/src/app/telegram';
@@ -73,5 +74,13 @@ describe('handmade pages', () => {
     expect(await screen.findByText(/1200/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('30 days'));
     expect(sent('usage.read')).toHaveLength(2);
+  });
+
+  // spec: UNDERSTORY-SURFACES-R051
+  test('the models are shown with the default', async () => {
+    serve({ 'models.list': { value: { models: [{ id: 'm-a', display_name: 'Model A', default: true }], next_cursor: null } } });
+    await render(<ModelsScreen />);
+    expect(await screen.findByText('Model A')).toBeOnTheScreen();
+    expect(screen.getByText(/used by default/)).toBeOnTheScreen();
   });
 });
