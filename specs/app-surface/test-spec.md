@@ -79,6 +79,7 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 | `UNDERSTORY-SURFACES-R043.1` | UNDERSTORY-SURFACES-R043.1 (a broken address shows what is wrong with it, planned) | UNDERSTORY-SURFACES-R043.1 (without arbora the app says so, planned) | n/a: a read | n/a: nothing is written | n/a: a read | n/a: no limit of its own | UNDERSTORY-SURFACES-R043.1 (a foreign thing shows as not found, and an address does no action, planned) | n/a: nothing is kept |
 | `UNDERSTORY-SURFACES-R054` | UNDERSTORY-SURFACES-R054 (without the operation no notice shows, planned) | UNDERSTORY-SURFACES-R054 (without the operation no notice shows, planned) | n/a: one act at a time. | UNDERSTORY-SURFACES-R054 (without the operation no notice shows, planned) | n/a: nothing is repeated by itself. | n/a: the shared client owns the time limit. | UNDERSTORY-SURFACES-R054 (without the operation no notice shows, planned) | n/a: nothing is stored. |
 | `UNDERSTORY-SURFACES-R045` | UNDERSTORY-SURFACES-R045 (a held change is not sent again without a yes) | UNDERSTORY-SURFACES-R045 (a held change is not sent again without a yes) | n/a: one act at a time. | UNDERSTORY-SURFACES-R045 (a held change is not sent again without a yes) | n/a: nothing is repeated by itself. | n/a: the shared client owns the time limit. | UNDERSTORY-SURFACES-R045 (a held change is not sent again without a yes) | n/a: nothing is stored. |
+| `UNDERSTORY-SURFACES-R046` | UNDERSTORY-SURFACES-R046 (a refusal of arbora is shown in the words of the door) | UNDERSTORY-SURFACES-R046 (a refusal of arbora is shown in the words of the door) | n/a: one act at a time. | UNDERSTORY-SURFACES-R046 (a refusal of arbora is shown in the words of the door) | n/a: nothing is repeated by itself. | n/a: the shared client owns the time limit. | UNDERSTORY-SURFACES-R046 (a refusal of arbora is shown in the words of the door) | n/a: nothing is stored. |
 
 ## Quality and release proof
 
@@ -123,3 +124,4 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 - `UNDERSTORY-SURFACES-R043.1`: L2 `tests/door-address.test.ts::each kind of address opens or names a door` (planned).
 - `UNDERSTORY-SURFACES-R054`: L2 `tests/sign-in-notices.test.tsx::new kinds of action are named and lead to the request` (planned).
 - `UNDERSTORY-SURFACES-R045`: L2 `tests/everything.test.tsx::a held change is sent again only after the yes, with the same key`.
+- `UNDERSTORY-SURFACES-R046`: L2 `tests/handmade.test.tsx::a code for Telegram is shown and copied`.
