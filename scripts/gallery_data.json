@@ -216,7 +216,8 @@
    "agent_id": "shop_assistant",
    "state": "pending_approval",
    "updated_at_ms": "@ms-4",
-   "message": "Two messages wait for your yes."
+   "message": "Two messages wait for your yes.",
+   "run_id": "run-1"
   }
  },
  "approvals.list": {
@@ -575,6 +576,352 @@
    "version": 0,
    "edits": [],
    "actor": null
+  }
+ },
+ "openapi": {
+  "paths": {
+   "/api/v1/ops/bookmarks.add": {
+    "post": {
+     "summary": "Keep a bookmark",
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "url": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string",
+           "maxLength": 120
+          }
+         },
+         "required": [
+          "url"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/v1/ops/events.list": {
+    "post": {
+     "summary": "List recent events",
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "limit": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 100,
+           "default": 20
+          }
+         },
+         "required": []
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/v1/ops/incidents.list": {
+    "post": {
+     "summary": "List open incidents",
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {},
+         "required": []
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/v1/ops/query.nl": {
+    "post": {
+     "summary": "Ask a question of the graph",
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "question": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "question"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/v1/ops/retrieval.search": {
+    "post": {
+     "summary": "Search what arbora knows",
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/v1/ops/workflows.list": {
+    "post": {
+     "summary": "List the workflows",
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {},
+         "required": []
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/v1/ops/workflows.run": {
+    "post": {
+     "summary": "Start a workflow",
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "dry_run": {
+           "type": "boolean",
+           "default": false
+          }
+         },
+         "required": [
+          "name"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/v1/ops/schedules.create": {
+    "post": {
+     "summary": "Create a schedule",
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "task_kind": {
+           "type": "string"
+          },
+          "spec": {
+           "type": "object"
+          }
+         },
+         "required": [
+          "name",
+          "task_kind",
+          "spec"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/v1/ops/memories.list": {
+    "post": {
+     "summary": "List what is remembered about you",
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {},
+         "required": []
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "events.list": {
+  "value": {
+   "events": [
+    {
+     "title": "Backup finished",
+     "at": "@-30"
+    },
+    {
+     "title": "New order received",
+     "at": "@-12"
+    }
+   ],
+   "next_cursor": null
+  }
+ },
+ "messaging.links.list": {
+  "links": [
+   {
+    "link_id": "l-1",
+    "platform": "Telegram",
+    "account": "@robin_example",
+    "account_id": "1",
+    "linked_at_ms": "@ms-4000"
+   }
+  ]
+ },
+ "messaging.links.code": {
+  "code": "K7QF-2M9D",
+  "ends_at_ms": "@ms10",
+  "write": "/link K7QF-2M9D"
+ },
+ "agents.autonomy.state": {
+  "value": {
+   "own": {
+    "stopped": false
+   },
+   "all": {
+    "stopped": false
+   }
+  }
+ },
+ "memories.list": {
+  "value": {
+   "memories": [
+    {
+     "memory_id": "m-1",
+     "text": "Prefers short answers.",
+     "time": "@-900"
+    },
+    {
+     "memory_id": "m-2",
+     "text": "The weekly report is due on Friday.",
+     "time": "@-200"
+    }
+   ],
+   "next_cursor": null,
+   "enabled": true,
+   "about": "Arbora keeps these to answer you better."
+  }
+ },
+ "schedule.tasks.read": {
+  "value": {
+   "entries": [
+    {
+     "name": "morning-summary",
+     "at_ms": "@ms600"
+    },
+    {
+     "name": "weekly-report",
+     "at_ms": "@ms3000"
+    }
+   ],
+   "logs": []
+  }
+ },
+ "usage.read": {
+  "value": {
+   "groups": [
+    {
+     "model": "example-large",
+     "tokens": 182400,
+     "runs": 41
+    },
+    {
+     "model": "example-small",
+     "tokens": 52310,
+     "runs": 117
+    }
+   ]
+  }
+ },
+ "models.list": {
+  "value": {
+   "models": [
+    {
+     "id": "example-large",
+     "display_name": "Example Large",
+     "provider": "example",
+     "default": true,
+     "price": null,
+     "reasoning": {
+      "form": "levels",
+      "values": [
+       "low",
+       "high"
+      ],
+      "default": "low"
+     }
+    },
+    {
+     "id": "example-small",
+     "display_name": "Example Small",
+     "provider": "example",
+     "default": false,
+     "price": null
+    }
+   ],
+   "next_cursor": null
+  }
+ },
+ "runs.calls": {
+  "run_id": "run-1",
+  "calls": [
+   {
+    "server": "mail-connector",
+    "tool": "search",
+    "outcome": "ok"
+   },
+   {
+    "server": "calendar-connector",
+    "tool": "create_event",
+    "outcome": "failed",
+    "error_code": "UNAVAILABLE"
+   }
+  ],
+  "has_more": false
+ },
+ "runs.current_plan": {
+  "value": {
+   "steps": [
+    "Read the new mail",
+    "Put the meeting in the calendar"
+   ]
   }
  }
 }

@@ -71,6 +71,9 @@ class Arbora(BaseHTTPRequestHandler):
             state, back = json.dumps(asked["state"][0]), json.dumps(asked["redirect_uri"][0])
             go = f"location.href={back}+'?code=made-up&state='+encodeURIComponent({state})"
             self.answer(200, "text/html", f"<body style='background:#111c18'><script>setTimeout(()=>{{{go}}},800)</script>")
+        elif url.path == "/api/v1/openapi.json":
+            answers = json.loads(DATA.read_text(encoding="utf-8"))
+            self.answer(200, "application/json", json.dumps(answers["openapi"]))
         else:
             self.answer(404, "text/plain", "")
 
