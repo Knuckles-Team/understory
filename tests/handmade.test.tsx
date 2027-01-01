@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert, Clipboard } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, Clipboard, type AlertButton } from 'react-native';
+import StopAgentsScreen from '@/src/app/stop-agents';
 import TelegramScreen from '@/src/app/telegram';
 import { invoke } from '@/src/lib/arbora/client';
 
@@ -9,6 +10,13 @@ const invokeMock = invoke as jest.MockedFunction<typeof invoke>;
 
 const serve = (answers: Record<string, unknown>) =>
   invokeMock.mockImplementation(async (op: string) => (answers[op] ?? {}) as never);
+const sent = (op: string) => invokeMock.mock.calls.filter(([one]) => one === op).map(([, params]) => params);
+
+/** Press the button of the last question that carries these words. */
+async function answer(words: string) {
+  const buttons = (jest.mocked(Alert.alert).mock.calls.at(-1)?.[2] ?? []) as AlertButton[];
+  await act(async () => buttons.find((b) => b.text === words)?.onPress?.());
+}
 
 beforeEach(() => {
   invokeMock.mockReset();
@@ -24,5 +32,15 @@ describe('handmade pages', () => {
     await fireEvent.press(await screen.findByText('Get a code'));
     await fireEvent.press(await screen.findByText('Copy'));
     expect(copy).toHaveBeenCalledWith('/link ABC123');
+  });
+
+  // spec: UNDERSTORY-SURFACES-R047
+  test('all agents stop only after the yes', async () => {
+    serve({ 'agents.autonomy.state': { value: { own: { stopped: false }, all: { stopped: false } } } });
+    await render(<StopAgentsScreen />);
+    await fireEvent.press(await screen.findByText('Stop all my agents'));
+    expect(sent('agents.autonomy.stop')).toEqual([]);
+    await answer('Stop all');
+    expect(sent('agents.autonomy.stop')).toEqual([{ scope: 'own' }]);
   });
 });

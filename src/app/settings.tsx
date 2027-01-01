@@ -32,6 +32,7 @@ const APPEARANCES: { value: Appearance; label: string }[] = [
 const PAGES: [string, IconName, Href][] = [
   ['Everything arbora can do', 'grid', '/everything'],
   ['Link Telegram', 'send', '/telegram'],
+  ['Stop all my agents', 'x-octagon', '/stop-agents'],
 ];
 
 export default function SettingsScreen() {
