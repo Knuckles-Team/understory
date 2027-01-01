@@ -1,7 +1,7 @@
 # Design tokens seam
 
 Provider: overstory OVERSTORY-DESIGN-R002
-Consumer: understory UNDERSTORY-DESIGN-R008
+Consumer: understory UNDERSTORY-DESIGN-R008, UNDERSTORY-DESIGN-R011
 
 ## Wire shape
 

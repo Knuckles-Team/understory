@@ -1,7 +1,7 @@
 # Seam: one list of conversations at every front door
 
 Provider: arbora ARBORA-OPS-R909
-Consumer: understory UNDERSTORY-SURFACES-R006.1
+Consumer: understory UNDERSTORY-SURFACES-R006, UNDERSTORY-SURFACES-R006.1
 
 ## Wire shape
 

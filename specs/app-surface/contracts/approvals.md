@@ -1,7 +1,7 @@
 # Approvals seam
 
-Provider: arbora ARBORA-OPS-R918.3
-Consumer: understory UNDERSTORY-SURFACES-R011
+Provider: arbora ARBORA-OPS-R918.3, ARBORA-OPS-R918.12.4
+Consumer: understory UNDERSTORY-SURFACES-R011, UNDERSTORY-SURFACES-R011.1
 
 `approvals.list` and `approvals.get` are served under ARBORA-OPS-R918.1.
 
