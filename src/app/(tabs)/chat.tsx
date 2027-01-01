@@ -6,6 +6,7 @@ import { say } from '@/src/lib/arbora/ops';
 import { onOpenChat, openChat, readOpenChat } from '@/src/lib/chat/open';
 import { doorWords, stateWords, waitsForPerson } from '@/src/lib/words';
 import { Button, ErrorBanner, Icon, IconButton, LoadingState, Screen, ScreenHeader, SettingsButton, TextField } from '@/src/components/ui';
+import { attachmentPart, pickAttachment, type Attachment } from '@/src/lib/arbora/attach';
 import { Appear, Working } from '@/src/components/motion';
 import { ConversationList } from '@/src/components/conversation-list';
 import { PushToTalk } from '@/src/components/push-to-talk';
@@ -92,11 +93,13 @@ function useConversation() {
 
   /** Send the words. Refused words come back to the person. */
   const send = useCallback(
-    async (text: string): Promise<boolean> => {
+    async (text: string, file?: Attachment | null): Promise<boolean> => {
       setSaid({ text, taskId: null });
       setError(null);
       try {
-        const begun = await say(text, current.current);
+        const begun = file
+          ? await say(text, current.current, [await attachmentPart(file)])
+          : await say(text, current.current);
         setSaid({ text, taskId: begun.taskId });
         current.current = begun.chatId;
         setChatId(begun.chatId);
@@ -204,23 +207,34 @@ function Beginning({ onPick }: { onPick: (text: string) => void }) {
   );
 }
 
-function Composer({ busy, onSend }: { busy: boolean; onSend: (text: string) => Promise<boolean> }) {
+function Composer({ busy, onSend }: { busy: boolean; onSend: (text: string, file?: Attachment | null) => Promise<boolean> }) {
   const styles = useStyles(makeStyles);
   const theme = useTheme();
   const [input, setInput] = useState('');
+  const [file, setFile] = useState<Attachment | null>(null);
   const text = input.trim();
+  const attach = async () => {
+    // A picker that is closed or refuses leaves the message as it was.
+    setFile(await pickAttachment().catch(() => null));
+  };
   const off = busy || text.length === 0;
   const send = async () => {
     if (off) return;
     setInput('');
-    if (!(await onSend(text))) setInput((typed) => typed || text);
+    setFile(null);
+    if (!(await onSend(text, file))) {
+      setInput((typed) => typed || text);
+      setFile(file);
+    }
   };
   const speak = async (words: string) => {
     await onSend(words);
   };
   return (
     <View style={styles.composer}>
+      {file ? <Button label={`Remove ${file.name}`} icon="x" variant="neutral" onPress={() => setFile(null)} /> : null}
       <View style={styles.composerRow}>
+        <IconButton icon="paperclip" label="Attach a photo or file" onPress={() => void attach()} />
         <TextField
           style={styles.input}
           placeholder="Message"

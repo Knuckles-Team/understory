@@ -108,6 +108,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T070 [US1] UNDERSTORY-SURFACES-R050 See the usage of the own agents. Size: M, 1 PR, 3 hours.
 - [x] T071 [US1] UNDERSTORY-SURFACES-R051 See the models of arbora. Size: M, 1 PR, 3 hours.
 - [x] T072 [US1] UNDERSTORY-SURFACES-R052 A run shows its tool calls and its plan. Size: M, 1 PR, 3 hours.
+- [x] T073 [US1] UNDERSTORY-SURFACES-R053 Send a photo or a file to an agent. Size: M, 1 PR, 3 hours.
   - Files: new: `tests/door-address.test.ts`.
   - Outcome: The same thing must be open on the phone.
   - Refusal triggers: n/a: the row states no refusal.

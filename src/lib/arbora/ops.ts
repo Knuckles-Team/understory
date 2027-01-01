@@ -379,13 +379,17 @@ export async function cancelTask(taskId: string): Promise<unknown> {
 }
 
 /** The message that agents.run expects; a context goes on with that conversation. */
-export function agentMessage(text: string, contextId: string | null = null): Record<string, unknown> {
+export function agentMessage(
+  text: string,
+  contextId: string | null = null,
+  attached: Record<string, unknown>[] = [],
+): Record<string, unknown> {
   return {
     ...(contextId ? { contextId } : {}),
     kind: 'message',
     role: 'user',
     messageId: `msg-${Crypto.randomUUID()}`,
-    parts: [{ kind: 'text', text }],
+    parts: [{ kind: 'text', text }, ...attached],
   };
 }
 
@@ -455,8 +459,12 @@ export function extractTaskId(value: unknown): string {
  * Say something in a conversation, or begin a new one with null. Arbora
  * answers at once with the run and names the conversation that it stands in.
  */
-export async function say(text: string, chatId: string | null): Promise<{ chatId: string; taskId: string }> {
-  const params = { message: agentMessage(text, chatId), blocking: false };
+export async function say(
+  text: string,
+  chatId: string | null,
+  attached: Record<string, unknown>[] = [],
+): Promise<{ chatId: string; taskId: string }> {
+  const params = { message: agentMessage(text, chatId, attached), blocking: false };
   const answer = (await invokeConfirmed('agents.run', params, Crypto.randomUUID())) as {
     value?: { id?: unknown; contextId?: unknown };
   } | null;

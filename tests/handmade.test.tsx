@@ -7,6 +7,7 @@ import StopAgentsScreen from '@/src/app/stop-agents';
 import TelegramScreen from '@/src/app/telegram';
 import UsageScreen from '@/src/app/usage';
 import { RunDetails } from '@/src/components/run-details';
+import { attachmentPart } from '@/src/lib/arbora/attach';
 import { invoke } from '@/src/lib/arbora/client';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
@@ -91,5 +92,15 @@ describe('handmade pages', () => {
     await render(<RunDetails runId="r-1" />);
     expect(await screen.findByText('mail-connector: send')).toBeOnTheScreen();
     expect(screen.getByText('failed')).toBeOnTheScreen();
+  });
+
+  // spec: UNDERSTORY-SURFACES-R053
+  test('a picture is uploaded and named, another kind is refused', async () => {
+    serve({ 'a2a.media.upload': { value: { digest: 'sha256:ab' } } });
+    await expect(attachmentPart({ name: 'a.png', mimeType: 'image/png', base64: 'AAAA' })).resolves.toEqual({
+      kind: 'file',
+      file: { mimeType: 'image/png', uri: 'media:sha256:ab' },
+    });
+    await expect(attachmentPart({ name: 'a.zip', mimeType: 'application/zip', base64: 'AAAA' })).rejects.toMatchObject({ code: 'FILE_TYPE' });
   });
 });
