@@ -169,7 +169,7 @@ const PAGES: [RegExp, string][] = [
   [/^messaging\.links\./, '/telegram'],
   [/^agents\.autonomy\./, '/stop-agents'],
   [/^memories\.(list|correct|delete|keep|switch)$/, '/memories'],
-  [/^schedules\./, '/schedules'],
+  [/^schedules\.(pause|resume|delete|runs)$/, '/schedules'],
   [/^usage\.read$/, '/usage'],
   [/^models\.list$/, '/models'],
   [/^approvals\.(list|decide)$/, '/approvals'],

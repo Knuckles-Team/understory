@@ -34,6 +34,7 @@ const PAGES: [string, IconName, Href][] = [
   ['Link Telegram', 'send', '/telegram'],
   ['Stop all my agents', 'x-octagon', '/stop-agents'],
   ['What arbora remembers', 'bookmark', '/memories'],
+  ['Schedules', 'calendar', '/schedules'],
 ];
 
 export default function SettingsScreen() {

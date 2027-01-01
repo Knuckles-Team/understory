@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert, Clipboard, type AlertButton } from 'react-native';
 import MemoriesScreen from '@/src/app/memories';
+import SchedulesScreen from '@/src/app/schedules';
 import StopAgentsScreen from '@/src/app/stop-agents';
 import TelegramScreen from '@/src/app/telegram';
 import { invoke } from '@/src/lib/arbora/client';
@@ -53,5 +54,14 @@ describe('handmade pages', () => {
     await fireEvent.press(screen.getByText('Delete'));
     await answer('Delete');
     expect(sent('memories.delete')).toEqual([{ memory_id: 'm-1' }]);
+  });
+
+  // spec: UNDERSTORY-SURFACES-R049
+  test('a schedule of the calendar is chosen and paused', async () => {
+    serve({ 'schedule.tasks.read': { value: { entries: [{ name: 'morning-mail' }], logs: [] } } });
+    await render(<SchedulesScreen />);
+    await fireEvent.press(await screen.findByText('Choose'));
+    await fireEvent.press(screen.getByText('Pause'));
+    expect(sent('schedules.pause')).toEqual([{ name: 'morning-mail' }]);
   });
 });
