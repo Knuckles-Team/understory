@@ -839,21 +839,6 @@
    "about": "Arbora keeps these to answer you better."
   }
  },
- "schedule.tasks.read": {
-  "value": {
-   "entries": [
-    {
-     "name": "morning-summary",
-     "at_ms": "@ms600"
-    },
-    {
-     "name": "weekly-report",
-     "at_ms": "@ms3000"
-    }
-   ],
-   "logs": []
-  }
- },
  "usage.read": {
   "value": {
    "groups": [
@@ -918,10 +903,50 @@
  },
  "runs.current_plan": {
   "value": {
-   "steps": [
-    "Read the new mail",
-    "Put the meeting in the calendar"
-   ]
+   "availability": "available",
+   "snapshot": {
+    "run_id": "run-1",
+    "revision": 1,
+    "observed_at": "@-1",
+    "expires_at": "@10",
+    "items": [
+     {
+      "text": "Read the new mail",
+      "status": "done"
+     },
+     {
+      "text": "Put the meeting in the calendar",
+      "status": "in_progress"
+     }
+    ]
+   }
+  }
+ },
+ "evolution.schedules.list": {
+  "value": {
+   "items": [
+    {
+     "id": "morning-summary",
+     "name": "morning-summary",
+     "agent_id": "shop_assistant",
+     "state": "active",
+     "expression": "{\"cron\":{\"hour\":\"7\",\"minute\":\"30\"}}",
+     "next_run_ms": null,
+     "budget_seconds": null,
+     "budget_tokens": null
+    },
+    {
+     "id": "weekly-report",
+     "name": "weekly-report",
+     "agent_id": "shop_assistant",
+     "state": "paused",
+     "expression": "{\"interval\":{\"every_ms\":604800000,\"start_ms\":0}}",
+     "next_run_ms": null,
+     "budget_seconds": null,
+     "budget_tokens": null
+    }
+   ],
+   "next_cursor": null
   }
  }
 }

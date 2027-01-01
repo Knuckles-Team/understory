@@ -7,6 +7,13 @@ import { isRecord, unwrap } from '@/src/lib/arbora/held';
 import { operationWords } from '@/src/lib/words';
 import { useStyles, type Theme } from '@/src/theme';
 
+interface Step {
+  text: string;
+  status: string;
+}
+
+const STEPS: Record<string, string> = { pending: 'to do', in_progress: 'at work', done: 'done' };
+
 interface Call {
   name?: string;
   op?: string;
@@ -26,14 +33,18 @@ export function RunDetails({ runId }: { runId: string }) {
   const readPlan = useCallback(async () => unwrap(await invoke('runs.current_plan', { run_id: runId })), [runId]);
   const calls = useRead(readCalls);
   const plan = useRead(readPlan);
-  const planned = isRecord(plan.data) && Object.keys(plan.data).length > 0;
+  // The plan of a run that is at work: its steps in the order of the agent.
+  const snapshot = isRecord(plan.data) ? plan.data['snapshot'] : null;
+  const steps = isRecord(snapshot) && Array.isArray(snapshot['items']) ? (snapshot['items'] as Step[]) : [];
   return (
     <>
-      {planned ? (
+      {steps.length > 0 ? (
         <>
           <SectionTitle>Plan</SectionTitle>
           <Card>
-            <Text style={styles.text} selectable>{JSON.stringify(plan.data, null, 2)}</Text>
+            {steps.map((step, index) => (
+              <Text key={index} style={styles.text} selectable>{`${index + 1}. ${step.text} (${STEPS[step.status] ?? step.status})`}</Text>
+            ))}
           </Card>
         </>
       ) : null}

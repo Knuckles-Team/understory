@@ -140,7 +140,7 @@ export function Answer({ value }: { value: unknown }) {
 }
 
 /** One operation from arbora's description: its fields, its run and its answer. */
-export function OperationRunner({ operation }: { operation: Operation }) {
+export function OperationRunner({ operation, onDone }: { operation: Operation; onDone?: () => void }) {
   const styles = useStyles(makeStyles);
   const [values, setValues] = useState<Values>({});
   const [optional, setOptional] = useState(false);
@@ -164,6 +164,7 @@ export function OperationRunner({ operation }: { operation: Operation }) {
     // A typed secret is not kept.
     setValues((old) => Object.fromEntries(Object.entries(old).filter(([key]) => !operation.fields.some((f) => f.secret && f.name === key))));
     void noteRecent(operation.id);
+    onDone?.();
   };
 
   const act = async (work: () => Promise<void>) => {

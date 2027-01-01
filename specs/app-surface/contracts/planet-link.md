@@ -12,7 +12,7 @@ Consumer: arbora-city CITY-PERF-R019.7
 - `at`: decimal degrees and metres in game space. Latitude -90 to 90, longitude -180 to 180, height -100000 to 10000000.
 - No other parameter. The link never holds a token, a name or the address of a door.
 
-The install page is the published form of `docs/open-planet.md` (new). It takes no parameter. The host of the browser game supplies its address.
+The install page is open (`UNDERSTORY-SURFACES-R030.3`). It takes no parameter. The host of the browser game supplies its address.
 
 ## Refusal codes
 
@@ -20,8 +20,8 @@ The install page is the published form of `docs/open-planet.md` (new). It takes 
 
 ## Authoritative types
 
-- Provider: `src/lib/planet/link.ts` (new).
+- Provider: the link reader of the app, open (`UNDERSTORY-SURFACES-R030.1`).
 
 ## Test vectors
 
-- `tests/planet-link.test.ts` (planned)
+- Open with the provider.

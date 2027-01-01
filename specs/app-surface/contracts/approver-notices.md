@@ -33,6 +33,5 @@ Consumer: understory UNDERSTORY-SURFACES-R042
 
 ## Test vectors
 
-- `tests/sign-in-notices.test.tsx::served notices show after sign-in and link to the request`
+- `tests/sign-in-notices.test.tsx::the served recovery notice shows after sign-in`
 - `tests/approvals.test.tsx::a request nobody can approve shows the served notice`
-- `tests/owner-approvers.test.tsx::the owner is asked once and only the answer is sent`

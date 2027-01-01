@@ -170,6 +170,7 @@ const PAGES: [RegExp, string][] = [
   [/^agents\.autonomy\./, '/stop-agents'],
   [/^memories\.(list|correct|delete|keep|switch)$/, '/memories'],
   [/^schedules\.(pause|resume|delete|runs)$/, '/schedules'],
+  [/^evolution\.schedules\.list$/, '/schedules'],
   [/^usage\.read$/, '/usage'],
   [/^models\.list$/, '/models'],
   [/^approvals\.(list|decide)$/, '/approvals'],

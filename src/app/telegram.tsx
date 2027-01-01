@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
+import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { Alert, Clipboard, Text } from 'react-native';
+import { Alert, Text } from 'react-native';
 import { Page, useRead } from '@/src/components/page';
 import { Button, Card, ErrorBanner, Hint, LoadingState, MonoText, SectionTitle } from '@/src/components/ui';
 import { invoke, invokeConfirmed } from '@/src/lib/arbora/call';
@@ -70,10 +71,7 @@ export default function TelegramScreen() {
                 label={copied ? 'Copied' : 'Copy'}
                 icon="copy"
                 variant="neutral"
-                onPress={() => {
-                  Clipboard.setString(line);
-                  setCopied(true);
-                }}
+                onPress={() => void act(async () => setCopied(await Clipboard.setStringAsync(line)))}
               />
             </>
           ) : null}

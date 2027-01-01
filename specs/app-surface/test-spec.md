@@ -136,7 +136,7 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 - `UNDERSTORY-SURFACES-R046`: L2 `tests/handmade.test.tsx::a code for Telegram is shown and copied`.
 - `UNDERSTORY-SURFACES-R047`: L2 `tests/handmade.test.tsx::all agents stop only after the yes`.
 - `UNDERSTORY-SURFACES-R048`: L2 `tests/handmade.test.tsx::a memory is shown and deleted after the yes`.
-- `UNDERSTORY-SURFACES-R049`: L2 `tests/handmade.test.tsx::a schedule of the calendar is chosen and paused`.
+- `UNDERSTORY-SURFACES-R049`: L2 `tests/handmade.test.tsx::each schedule is a card with its timing in words and its own buttons`.
 - `UNDERSTORY-SURFACES-R050`: L2 `tests/handmade.test.tsx::usage is read for the chosen span`.
 - `UNDERSTORY-SURFACES-R051`: L2 `tests/handmade.test.tsx::the models are shown with the default`.
 - `UNDERSTORY-SURFACES-R052`: L2 `tests/handmade.test.tsx::a run shows its tool calls and how they ended`.

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert, Clipboard, type AlertButton } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { Alert, type AlertButton } from 'react-native';
 import MemoriesScreen from '@/src/app/memories';
 import ModelsScreen from '@/src/app/models';
 import SchedulesScreen from '@/src/app/schedules';
@@ -10,6 +11,7 @@ import { RunDetails } from '@/src/components/run-details';
 import { attachmentPart } from '@/src/lib/arbora/attach';
 import { invoke } from '@/src/lib/arbora/client';
 
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 jest.mock('@/src/lib/arbora/client', () => ({ ...jest.requireActual('@/src/lib/arbora/client'), invoke: jest.fn() }));
 const invokeMock = invoke as jest.MockedFunction<typeof invoke>;
@@ -32,12 +34,12 @@ beforeEach(() => {
 describe('handmade pages', () => {
   // spec: UNDERSTORY-SURFACES-R046
   test('a code for Telegram is shown and copied', async () => {
-    const copy = jest.spyOn(Clipboard, 'setString').mockImplementation(() => {});
     serve({ 'messaging.links.list': { links: [] }, 'messaging.links.code': { code: 'ABC123', ends_at_ms: Date.now() + 60_000, write: '/link ABC123' } });
     await render(<TelegramScreen />);
     await fireEvent.press(await screen.findByText('Get a code'));
     await fireEvent.press(await screen.findByText('Copy'));
-    expect(copy).toHaveBeenCalledWith('/link ABC123');
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('/link ABC123');
+    expect(await screen.findByText('Copied')).toBeOnTheScreen();
   });
 
   // spec: UNDERSTORY-SURFACES-R047
@@ -61,12 +63,26 @@ describe('handmade pages', () => {
   });
 
   // spec: UNDERSTORY-SURFACES-R049
-  test('a schedule of the calendar is chosen and paused', async () => {
-    serve({ 'schedule.tasks.read': { value: { entries: [{ name: 'morning-mail' }], logs: [] } } });
+  test('each schedule is a card with its timing in words and its own buttons', async () => {
+    const item = (name: string, state: string, expression: string) => ({
+      id: name, name, agent_id: 'a-1', state, expression, next_run_ms: null, budget_seconds: null, budget_tokens: null,
+    });
+    serve({
+      'evolution.schedules.list': {
+        value: { items: [item('morning-mail', 'active', '{"cron":{"hour":"7","minute":"30"}}'), item('tidy', 'paused', '{"interval":{"every_ms":7200000,"start_ms":0}}')], next_cursor: null },
+      },
+    });
     await render(<SchedulesScreen />);
-    await fireEvent.press(await screen.findByText('Choose'));
+    expect(await screen.findByText('At 07:30 UTC')).toBeOnTheScreen();
+    expect(screen.getByText('Every 2 hours')).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('Pause'));
+    await fireEvent.press(await screen.findByText('Resume'));
     expect(sent('schedules.pause')).toEqual([{ name: 'morning-mail' }]);
+    expect(sent('schedules.resume')).toEqual([{ name: 'tidy' }]);
+    await fireEvent.press(screen.getAllByText('Delete')[0]!);
+    expect(sent('schedules.delete')).toEqual([]);
+    await answer('Delete it');
+    expect(sent('schedules.delete')).toEqual([{ name: 'morning-mail' }]);
   });
 
   // spec: UNDERSTORY-SURFACES-R050
@@ -88,10 +104,14 @@ describe('handmade pages', () => {
 
   // spec: UNDERSTORY-SURFACES-R052
   test('a run shows its tool calls and how they ended', async () => {
-    serve({ 'runs.calls': { run_id: 'r-1', calls: [{ server: 'mail-connector', tool: 'send', outcome: 'failed' }], has_more: false } });
+    serve({
+      'runs.calls': { run_id: 'r-1', calls: [{ server: 'mail-connector', tool: 'send', outcome: 'failed' }], has_more: false },
+      'runs.current_plan': { value: { availability: 'available', snapshot: { items: [{ text: 'Write the mail', status: 'in_progress' }] } } },
+    });
     await render(<RunDetails runId="r-1" />);
     expect(await screen.findByText('mail-connector: send')).toBeOnTheScreen();
     expect(screen.getByText('failed')).toBeOnTheScreen();
+    expect(await screen.findByText('1. Write the mail (at work)')).toBeOnTheScreen();
   });
 
   // spec: UNDERSTORY-SURFACES-R053

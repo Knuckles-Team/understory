@@ -1,40 +1,77 @@
 import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
 import { Alert, Text } from 'react-native';
-import { router } from 'expo-router';
-import { Answer } from '@/src/components/operation';
+import { Answer, OperationRunner } from '@/src/components/operation';
 import { Page, useRead } from '@/src/components/page';
-import { Button, Card, ErrorBanner, FieldLabel, Hint, LoadingState, Row, SectionTitle, TextField } from '@/src/components/ui';
+import { Button, Card, ErrorBanner, Hint, LoadingState, Row } from '@/src/components/ui';
+import { loadCatalog, type Operation } from '@/src/lib/arbora/catalog';
 import { invoke, invokeConfirmed } from '@/src/lib/arbora/call';
-import { isRecord, unwrap, type Row as Entry } from '@/src/lib/arbora/held';
+import { cursorOf, isRecord, rowsOf } from '@/src/lib/arbora/held';
 import { useStyles, type Theme } from '@/src/theme';
 
-const DAY = 86_400_000;
+interface Schedule {
+  id: string;
+  name: string;
+  state: string;
+  expression: string | null;
+  next_run_ms: number | null;
+}
 
-/** The calendar of the coming two weeks and the past runs' log. */
-const readCalendar = async () => {
-  const now = Date.now();
-  const value = unwrap(
-    await invoke('schedule.tasks.read', { from: new Date(now - DAY).toISOString(), to: new Date(now + 14 * DAY).toISOString() }),
-  );
-  const record = (isRecord(value) ? value : {}) as { entries?: Entry[] };
-  return record.entries ?? [];
+/** Every page of the list, ordered by name as arbora orders it. */
+const readSchedules = async () => {
+  const all: Schedule[] = [];
+  let cursor: string | null = null;
+  do {
+    const answer: unknown = await invoke('evolution.schedules.list', cursor ? { cursor, limit: 100 } : { limit: 100 });
+    all.push(...(rowsOf(answer) as unknown as Schedule[]));
+    cursor = cursorOf(answer);
+  } while (cursor && all.length < 500);
+  return all;
 };
 
-const nameOf = (entry: Entry) => String(entry['name'] ?? entry['schedule_id'] ?? entry['schedule'] ?? '');
+const span = (ms: number) => {
+  const units: [number, string][] = [[86_400_000, 'day'], [3_600_000, 'hour'], [60_000, 'minute'], [1000, 'second']];
+  const [size, word] = units.find(([unit]) => ms % unit === 0) ?? [1000, 'second'];
+  const count = Math.round(ms / size);
+  return count === 1 ? word : `${count} ${word}s`;
+};
 
-/** Schedules: see what comes, pause, resume, delete, past runs (UNDERSTORY-SURFACES-R049). */
+const when = (ms: number) => new Date(ms).toLocaleString();
+
+/** The stored timing in words; a timing without words stays as arbora wrote it. */
+export function timingWords(expression: string | null): string {
+  let spec: unknown;
+  try {
+    spec = JSON.parse(expression ?? 'null');
+  } catch {
+    return expression ?? '';
+  }
+  if (!isRecord(spec)) return 'No timing is named';
+  const { interval, cron, one_shot: once } = spec;
+  if (isRecord(interval) && typeof interval['every_ms'] === 'number') return `Every ${span(interval['every_ms'])}`;
+  if (isRecord(once) && typeof once['at_ms'] === 'number') return `Once, ${when(once['at_ms'])}`;
+  if (isRecord(cron)) {
+    const { minute = '*', hour = '*', ...rest } = cron as Record<string, string>;
+    const other = Object.entries(rest).filter(([, value]) => value !== '*');
+    const days = other.map(([key, value]) => `, ${key.replace(/_/g, ' ')} ${value}`).join('');
+    if (/^\d+$/.test(hour) && /^\d+$/.test(minute)) return `At ${hour.padStart(2, '0')}:${minute.padStart(2, '0')} UTC${days}`;
+    return `At minute ${minute}, hour ${hour} (UTC)${days}`;
+  }
+  return expression ?? '';
+}
+
+const STATES: Record<string, string> = { active: 'Active', paused: 'Paused', awaiting_owner: 'Waits for you to enable it' };
+
+/** One card for each schedule with its own buttons (UNDERSTORY-SURFACES-R049). */
 export default function SchedulesScreen() {
   const styles = useStyles(makeStyles);
-  const { data, error, loading, reload } = useRead(readCalendar);
-  const [name, setName] = useState('');
-  const [runs, setRuns] = useState<unknown>(null);
-  const [said, setSaid] = useState('');
+  const { data, error, loading, reload } = useRead(readSchedules);
+  const [runs, setRuns] = useState<{ name: string; value: unknown } | null>(null);
+  const [form, setForm] = useState<Operation | null>(null);
   const [refusal, setRefusal] = useState<unknown>(null);
 
   const act = async (work: () => Promise<void>) => {
     setRefusal(null);
-    setSaid('');
     try {
       await work();
     } catch (err) {
@@ -42,50 +79,54 @@ export default function SchedulesScreen() {
     }
   };
 
-  const write = (op: string, done: string) =>
+  const write = (op: string, name: string) =>
     act(async () => {
-      await invokeConfirmed(op, { name: name.trim() }, Crypto.randomUUID());
-      setSaid(done);
+      await invokeConfirmed(op, { name }, Crypto.randomUUID());
       await reload();
     });
 
-  const remove = () =>
-    Alert.alert('Delete this schedule', `${name.trim()} does not run again.`, [
+  const remove = (name: string) =>
+    Alert.alert('Delete this schedule', `${name} does not run again.`, [
       { text: 'Keep it', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => void write('schedules.delete', 'Deleted.') },
+      { text: 'Delete it', style: 'destructive', onPress: () => void write('schedules.delete', name) },
     ]);
 
-  const off = !name.trim();
-  const names = [...new Set((data ?? []).map(nameOf).filter(Boolean))];
+  const create = () =>
+    act(async () => {
+      const found = (await loadCatalog()).find((one) => one.id === 'schedules.create');
+      if (!found) throw new Error('You may not make schedules.');
+      setForm(found);
+    });
 
   return (
     <Page
       title="Schedules"
       aside={
-        <Card>
-          <FieldLabel>Name of the schedule</FieldLabel>
-          <TextField accessibilityLabel="Name of the schedule" value={name} onChangeText={setName} autoCapitalize="none" autoCorrect={false} />
-          <Row style={styles.wrap}>
-            <Button label="Pause" variant="neutral" disabled={off} onPress={() => void write('schedules.pause', 'Paused.')} />
-            <Button label="Resume" variant="neutral" disabled={off} onPress={() => void write('schedules.resume', 'Resumed.')} />
-            <Button label="Past runs" variant="neutral" disabled={off} onPress={() => void act(async () => setRuns(await invoke('schedules.runs', { name: name.trim() })))} />
-            <Button label="Delete" variant="destructive" disabled={off} onPress={remove} />
-          </Row>
-          {said ? <Hint>{said}</Hint> : null}
-          <Button label="New schedule" icon="plus" onPress={() => router.push('/everything/schedules.create')} />
-          <Button label="Change a schedule" variant="neutral" onPress={() => router.push('/everything/schedules.update')} />
-        </Card>
+        <>
+          {form ? <Button label="Close the form" variant="neutral" onPress={() => setForm(null)} /> : <Button label="New schedule" icon="plus" onPress={() => void create()} />}
+          {form ? <OperationRunner operation={form} onDone={() => void reload()} /> : null}
+        </>
       }
     >
       <ErrorBanner error={refusal ?? error} onRetry={() => void reload()} />
-      {runs ? <Answer value={runs} /> : null}
-      <SectionTitle>Coming and recent</SectionTitle>
       {loading ? <LoadingState /> : null}
-      {data && names.length === 0 ? <Hint>Nothing is scheduled in the next two weeks.</Hint> : null}
-      {names.map((one) => (
-        <Card key={one}>
-          <Text style={styles.text}>{one}</Text>
-          <Button label="Choose" variant="neutral" onPress={() => setName(one)} />
+      {data?.length === 0 ? <Hint>Nothing is scheduled.</Hint> : null}
+      {data?.map((one) => (
+        <Card key={one.id}>
+          <Text style={styles.text}>{one.name}</Text>
+          <Hint>{timingWords(one.expression)}</Hint>
+          <Hint>{`Next run: ${one.next_run_ms ? when(one.next_run_ms) : 'not named by arbora'}`}</Hint>
+          <Hint>{STATES[one.state] ?? one.state}</Hint>
+          <Row style={styles.wrap}>
+            {one.state === 'active' ? (
+              <Button label="Pause" variant="neutral" onPress={() => void write('schedules.pause', one.name)} />
+            ) : (
+              <Button label={one.state === 'paused' ? 'Resume' : 'Enable'} variant="neutral" onPress={() => void write('schedules.resume', one.name)} />
+            )}
+            <Button label="Past runs" variant="neutral" onPress={() => void act(async () => setRuns({ name: one.name, value: await invoke('schedules.runs', { name: one.name }) }))} />
+            <Button label="Delete" variant="destructive" onPress={() => remove(one.name)} />
+          </Row>
+          {runs?.name === one.name ? <Answer value={runs.value} /> : null}
         </Card>
       ))}
     </Page>
@@ -93,5 +134,5 @@ export default function SchedulesScreen() {
 }
 
 function makeStyles(t: Theme) {
-  return { text: { ...t.type('ui'), color: t.color.cardForeground }, wrap: { flexWrap: 'wrap' as const } };
+  return { text: { ...t.type('title', 'semibold'), color: t.color.cardForeground }, wrap: { flexWrap: 'wrap' as const } };
 }

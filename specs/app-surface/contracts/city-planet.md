@@ -31,4 +31,4 @@ All three go through the operation envelope in `../../arbora-door/contracts/serv
 
 ## Test vectors
 
-- `tests/planet-reader.test.ts` (planned)
+- Open with the consumer.

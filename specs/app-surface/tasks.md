@@ -14,13 +14,13 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T010 [US4] UNDERSTORY-SURFACES-R010 Refuse surface URLs off the door origin and block off-origin navigation.
 - [x] T011 [US2] UNDERSTORY-SURFACES-R011 Add the approvals queue with `approvals.list` and `approvals.decide`.
 - [ ] T038 [US5] UNDERSTORY-SURFACES-R030 Prove the rollup through its child rows. Size: S, 1 PR, 1 hour.
-- [x] T030 [US5] UNDERSTORY-SURFACES-R030.1 A planet link opens one world at one place. Size: S, 1 PR, 3 hours.
-- [x] T031 [US5] UNDERSTORY-SURFACES-R030.2 Sign-in comes first and then the link goes on. Size: S, 1 PR, 2 hours.
-- [x] T032 [US5] UNDERSTORY-SURFACES-R030.3 A public page explains how to install the app. Size: S, 1 PR, 1 hour.
-- [x] T033 [US5] UNDERSTORY-SURFACES-R030.4 The app reads the planet through the door. Size: M, 1 PR, 5 hours.
+- [ ] T030 [US5] UNDERSTORY-SURFACES-R030.1 A planet link opens one world at one place. Size: S, 1 PR, 3 hours.
+- [ ] T031 [US5] UNDERSTORY-SURFACES-R030.2 Sign-in comes first and then the link goes on. Size: S, 1 PR, 2 hours.
+- [ ] T032 [US5] UNDERSTORY-SURFACES-R030.3 A public page explains how to install the app. Size: S, 1 PR, 1 hour.
+- [ ] T033 [US5] UNDERSTORY-SURFACES-R030.4 The app reads the planet through the door. Size: M, 1 PR, 5 hours.
 - [x] T034 [US5] UNDERSTORY-SURFACES-R030.5 The phone draws the planet with its own renderer. The row is retired; the city release ships no planet kernel. Size: L, 3 PRs, 24 hours.
-- [x] T035 [US5] UNDERSTORY-SURFACES-R030.6 The planet screen states what it knows. Size: M, 1 PR, 4 hours.
-- [x] T036 [US5] UNDERSTORY-SURFACES-R030.7 Wiring: the route, the link and the native view are in the app. Size: S, 1 PR, 2 hours.
+- [ ] T035 [US5] UNDERSTORY-SURFACES-R030.6 The planet screen states what it knows. Size: M, 1 PR, 4 hours.
+- [ ] T036 [US5] UNDERSTORY-SURFACES-R030.7 Wiring: the route, the link and the native view are in the app. Size: S, 1 PR, 2 hours.
 - [x] T037 [US5] UNDERSTORY-SURFACES-R030.8 Hot-path proof: a planet opens from a link on a phone. The row is retired; the city release ships no planet kernel. Size: M, 1 PR, 5 hours.
 - [x] T012 [US2] UNDERSTORY-SURFACES-R040 The approvals list says when nobody can approve a request, and how to fix it.
   - Files: `src/lib/arbora/ops.ts`, `src/app/(tabs)/approvals.tsx`, `tests/approvals.test.tsx`.
@@ -32,7 +32,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Security: the client decides nothing: the producer filters the list and removes the params.
   - Out of scope: adding a person to a group (the user management page) and the approval itself.
   - Accept: `npm test -- tests/approvals.test.tsx`.
-- [x] T013 [US4] UNDERSTORY-SURFACES-R041 The only person of a new system is asked once whether they approve every kind themselves.
+- [ ] T013 [US4] UNDERSTORY-SURFACES-R041 The only person of a new system is asked once whether they approve every kind themselves.
   - Files: new: `src/app/owner-approvers.tsx`, `src/app/_layout.tsx`, `src/lib/arbora/ops.ts`, new: `tests/owner-approvers.test.tsx`.
   - Wire: `identity.owner_approvers.get`, `approvals.reauth` and `identity.owner_approvers.choose` with `{choice, list_digest}`. Wire change: no.
   - Refusal triggers: the four codes come from the producer and are shown with its message; the client adds no code.
@@ -78,7 +78,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: The test must show three agents, use each control once, and show an empty fleet, a refusal and a gateway that does not answer.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `pytest tests/running-agents.test.tsx::shows every agent once and controls it by one call -q`.
-- [x] T044 [US1] UNDERSTORY-SURFACES-R023 Show the live sessions.
+- [ ] T044 [US1] UNDERSTORY-SURFACES-R023 Show the live sessions.
   - Files: `src/lib/arbora/ops.ts`, new: `src/app/session/[id].tsx`, new: `tests/session.test.tsx`.
   - Outcome: The test must show two sessions, end one, end all, and show a provider that does not answer.
   - Refusal triggers: n/a: the row states no refusal.

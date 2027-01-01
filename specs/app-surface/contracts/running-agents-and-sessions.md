@@ -23,4 +23,4 @@ The answer models of arbora own the types. The client holds no copy.
 
 ## Test vectors
 
-`tests/running-agents.test.tsx` and `tests/session.test.tsx` (planned).
+`tests/running-agents.test.tsx` (planned); the sessions half is open.
