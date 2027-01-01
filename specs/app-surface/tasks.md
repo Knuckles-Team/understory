@@ -87,3 +87,13 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: The test must show a model of each form, one with unknown controls, a refused value and an answer with two attempts.
   - Refusal triggers: REASONING_VALUE_UNKNOWN, REASONING_VALUE_FORBIDDEN.
   - Accept: `pytest tests/reasoning-picker.test.tsx::offers the values of the model -q`.
+- [ ] T047 [US1] UNDERSTORY-SURFACES-R043 Every enabled connector has its own app on the phone. Size: L, 2 PRs, 12 hours.
+  - Files: new: `tests/connector-app.test.tsx`.
+  - Outcome: The person must be able to read and do there what their rights allow.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/connector-app.test.tsx::a description becomes lists, details and forms`.
+- [ ] T048 [US1] UNDERSTORY-SURFACES-R043.1 The phone opens and gives addresses of the other front doors, with the city among them. Size: M, 1 PR, 6 hours.
+  - Files: new: `tests/door-address.test.ts`.
+  - Outcome: The same thing must be open on the phone.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/door-address.test.ts::each kind of address opens or names a door`.
