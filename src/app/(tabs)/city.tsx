@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { CityView, type CityViewHandle, type StopReason } from '@/modules/city-view';
 import { EmptyState, IconButton, Screen, ScreenHeader, SettingsButton } from '@/src/components/ui';
 import { HOST_SCRIPT, answerCity, type Confirm } from '@/src/lib/city/host';
-import { shouldStartLoad } from '@/src/lib/planet/page';
+import { shouldStartLoad } from '@/src/lib/links';
 import { operationWords } from '@/src/lib/words';
 import { useStyles, type Theme } from '@/src/theme';
 

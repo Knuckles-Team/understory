@@ -77,6 +77,7 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 | `UNDERSTORY-SURFACES-R025` | UNDERSTORY-SURFACES-R025 (an answer that does not fit the schema shows the error state) | UNDERSTORY-SURFACES-R025 (a door that does not answer keeps the last choice and says so) | n/a: one person chooses | UNDERSTORY-SURFACES-R025 (a cut request is repeated with the same key) | UNDERSTORY-SURFACES-R025 (the same choice sends the same wish) | UNDERSTORY-SURFACES-R025 (the list comes in pages) | UNDERSTORY-SURFACES-R025 (a value that the person may not use shows the refusal) | UNDERSTORY-SURFACES-R025 (an unknown form of control offers free choice only) |
 | `UNDERSTORY-SURFACES-R043` | UNDERSTORY-SURFACES-R043 (an unknown kind of field shows as text and can not be sent, planned) | UNDERSTORY-SURFACES-R043 (without a network the last list stays and says how old it is, planned) | UNDERSTORY-SURFACES-R043 (the word of the person stays when both change a field, planned) | UNDERSTORY-SURFACES-R043 (a form stays when sending fails, planned) | UNDERSTORY-SURFACES-R043 (a second tap sends nothing, planned) | n/a: no limit of its own | UNDERSTORY-SURFACES-R043 (nothing of an app stays after the sign-out, planned) | UNDERSTORY-SURFACES-R043 (a newer version of the description names the update, planned) |
 | `UNDERSTORY-SURFACES-R043.1` | UNDERSTORY-SURFACES-R043.1 (a broken address shows what is wrong with it, planned) | UNDERSTORY-SURFACES-R043.1 (without arbora the app says so, planned) | n/a: a read | n/a: nothing is written | n/a: a read | n/a: no limit of its own | UNDERSTORY-SURFACES-R043.1 (a foreign thing shows as not found, and an address does no action, planned) | n/a: nothing is kept |
+| `UNDERSTORY-SURFACES-R054` | UNDERSTORY-SURFACES-R054 (without the operation no notice shows, planned) | UNDERSTORY-SURFACES-R054 (without the operation no notice shows, planned) | n/a: one act at a time. | UNDERSTORY-SURFACES-R054 (without the operation no notice shows, planned) | n/a: nothing is repeated by itself. | n/a: the shared client owns the time limit. | UNDERSTORY-SURFACES-R054 (without the operation no notice shows, planned) | n/a: nothing is stored. |
 
 ## Quality and release proof
 
@@ -92,7 +93,7 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
   - Fixture: a door double that answers `unasked` with three groups, and then the four refusals in turn.
   - Asserts: the question and the three sentences are shown as served with nothing selected. Accept asks for the second factor and sends one call with the shown digest. After `accepted` the question does not come back. Closing it sends no call, and it comes back at the next sign-in.
   - Negative: IDENTITY_OWNER_LIST_CHANGED loads the new list and sends nothing until a new answer. IDENTITY_OWNER_REAUTH_REQUIRED asks for the second factor again. IDENTITY_OWNER_CHOICE_ANSWERED and IDENTITY_OWNER_NOT_SOLE end the question with the served message. A refused read shows no question.
-- `UNDERSTORY-SURFACES-R042`: `tests/sign-in-notices.test.tsx::served notices show after sign-in and link to the request` (planned) proves the Outcome.
+- `UNDERSTORY-SURFACES-R042`: `tests/sign-in-notices.test.tsx::the served recovery notice shows after sign-in` proves the Outcome.
   - Fixture: a door double with both notices, then with neither.
   - Asserts: both sentences show unchanged above the first page. The second links to its request. Closed, it comes back at the next sign-in. The first has no way to close it. With neither served nothing shows.
   - Negative: a refused read shows no notice and the client works as before.
@@ -119,3 +120,4 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 - `UNDERSTORY-SURFACES-R025`: planned L2 `tests/reasoning-picker.test.tsx::offers the values of the model`.
 - `UNDERSTORY-SURFACES-R043`: L2 `tests/connector-app.test.tsx::a description becomes lists, details and forms` (planned).
 - `UNDERSTORY-SURFACES-R043.1`: L2 `tests/door-address.test.ts::each kind of address opens or names a door` (planned).
+- `UNDERSTORY-SURFACES-R054`: L2 `tests/sign-in-notices.test.tsx::new kinds of action are named and lead to the request` (planned).

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { originOf } from '@/src/lib/auth/discovery';
-import { shouldStartLoad } from '@/src/lib/planet/page';
+import { shouldStartLoad } from '@/src/lib/links';
 import { checkSurfaceUrl, getArboraBase, loadSettings, saveSettings, type Settings } from '@/src/lib/settings';
 import { Button, Card, ErrorBanner, Hint, IconButton, Screen, ScreenHeader, TextField, Tile } from '@/src/components/ui';
 import { useStyles, type Theme } from '@/src/theme';

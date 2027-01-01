@@ -294,21 +294,10 @@
  "access.elevation.list": {
   "elevations": []
  },
- "governed.kinds.pending": {
-  "action_id": "",
-  "kinds": [],
-  "notice": ""
- },
  "identity.self.sessions.list": {
   "value": {
    "sessions": []
   }
- },
- "identity.owner_approvers.get": {
-  "state": "answered",
-  "question": "",
-  "groups": [],
-  "list_digest": ""
  },
  "fleet.city.rules": {},
  "fleet.catalog.list": {
