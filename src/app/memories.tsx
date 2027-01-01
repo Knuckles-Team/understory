@@ -60,7 +60,8 @@ export default function MemoriesScreen() {
 
   return (
     <Page
-      title="What arbora remembers"
+      title="Memories"
+      subtitle="What arbora remembers"
       aside={
         <Card>
           {data?.about ? <Hint>{data.about}</Hint> : null}
@@ -93,8 +94,8 @@ export default function MemoriesScreen() {
             <>
               <Text style={styles.text} selectable>{memory.text}</Text>
               <Row>
-                <Button label="Correct" variant="neutral" onPress={() => setEditing(memory)} />
-                <Button label="Delete" variant="destructive" onPress={() => remove(memory)} />
+                <Button label="Correct" variant="neutral" compact onPress={() => setEditing(memory)} />
+                <Button label="Delete" variant="quiet-destructive" compact onPress={() => remove(memory)} />
               </Row>
             </>
           )}

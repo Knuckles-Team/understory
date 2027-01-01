@@ -13,12 +13,12 @@ export function useWide(): boolean {
  * One stacked page: one column on the phone, two on the wide inner display
  * (the children are the cards).
  */
-export function Page({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
+export function Page({ title, subtitle, children, aside }: { title: string; subtitle?: string; children: ReactNode; aside?: ReactNode }) {
   const styles = useStyles(makeStyles);
   const wide = useWide();
   return (
     <Screen>
-      <ScreenHeader title={title} onBack={() => router.back()} />
+      <ScreenHeader title={title} subtitle={subtitle} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={wide ? styles.columns : styles.column}>
           {aside ? <View style={wide ? styles.half : styles.column}>{aside}</View> : null}

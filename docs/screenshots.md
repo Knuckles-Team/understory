@@ -35,6 +35,18 @@ What needs you stands first, then what works now, then what was done.
 
 ![The person, the appearance and the connection](assets/screenshots/settings.png)
 
+## Everything, memories, schedules and usage
+
+Everything arbora can do for you, grouped and searchable.
+
+![The list of everything arbora can do](assets/screenshots/everything.png)
+
+![What arbora remembers, with its own buttons](assets/screenshots/memories.png)
+
+![One card for each schedule](assets/screenshots/schedules.png)
+
+![The tokens and runs of each model](assets/screenshots/usage.png)
+
 ## Night and light
 
 The app follows the phone, or the choice in the settings. Night is true black.

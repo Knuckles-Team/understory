@@ -234,10 +234,10 @@ export function TabLabel({ title, focused }: { title: string; focused: boolean }
   );
 }
 
-export function SectionTitle({ children }: { children: ReactNode }) {
+export function SectionTitle({ children, flush = false }: { children: ReactNode; flush?: boolean }) {
   const styles = useStyles(makeStyles);
   return (
-    <Text style={styles.sectionTitle} accessibilityRole="header">
+    <Text style={[styles.sectionTitle, flush && styles.sectionFlush]} accessibilityRole="header">
       {children}
     </Text>
   );
@@ -248,7 +248,7 @@ export function Row({ children, style }: { children: ReactNode; style?: ViewStyl
   return <View style={[styles.row, style]}>{children}</View>;
 }
 
-export type ButtonVariant = 'primary' | 'neutral' | 'destructive';
+export type ButtonVariant = 'primary' | 'neutral' | 'destructive' | 'quiet-destructive';
 
 /** Every action: primary submit, neutral, or destructive; at least 44 dp tall. */
 export function Button({
@@ -258,6 +258,7 @@ export function Button({
   icon,
   disabled = false,
   busy = false,
+  compact = false,
   style,
 }: {
   label: string;
@@ -266,13 +267,15 @@ export function Button({
   icon?: IconName;
   disabled?: boolean;
   busy?: boolean;
+  /** Less space at the sides, for several buttons in one row. */
+  compact?: boolean;
   style?: ViewStyle;
 }) {
   const theme = useTheme();
   const styles = useStyles(makeStyles);
   const c = theme.color;
   const off = disabled || busy;
-  const fg = off ? c.mutedForeground : variant === 'primary' ? c.primaryForeground : variant === 'destructive' ? c.destructiveForeground : c.buttonNeutralForeground;
+  const fg = off ? c.mutedForeground : variant === 'primary' ? c.primaryForeground : variant === 'destructive' ? c.destructiveForeground : variant === 'quiet-destructive' ? c.destructive : c.buttonNeutralForeground;
   return (
     <Pressable
       onPress={onPress}
@@ -288,10 +291,14 @@ export function Button({
               ? c.primary
               : variant === 'destructive'
                 ? c.destructive
-                : pressed
+                : variant === 'quiet-destructive'
+                  ? 'transparent'
+                  : pressed
                   ? c.buttonNeutralActive
                   : c.buttonNeutral,
         },
+        variant === 'quiet-destructive' && { borderWidth: 1, borderColor: c.destructive, opacity: pressed ? 0.7 : 1 },
+        compact && styles.buttonCompact,
         variant === 'primary' && !off && { backgroundImage: theme.gradient.action, opacity: pressed ? 0.85 : 1 },
         style,
       ]}
@@ -474,6 +481,7 @@ function makeStyles(t: Theme) {
       marginTop: t.space[4],
       marginBottom: t.space[1],
     },
+    sectionFlush: { marginHorizontal: t.space[2] },
     row: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: t.space[2], flexWrap: 'wrap' as const },
     button: {
       flexDirection: 'row' as const,
@@ -485,6 +493,7 @@ function makeStyles(t: Theme) {
       justifyContent: 'center' as const,
       gap: t.space[2],
     },
+    buttonCompact: { paddingHorizontal: t.space[2] },
     buttonText: { ...t.type('ui', 'medium'), textAlign: 'center' as const, flexShrink: 1 },
     chip: {
       minHeight: t.target.comfortable,

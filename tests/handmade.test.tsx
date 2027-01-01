@@ -87,9 +87,10 @@ describe('handmade pages', () => {
 
   // spec: UNDERSTORY-SURFACES-R050
   test('usage is read for the chosen span', async () => {
-    serve({ 'usage.read': { value: { tokens: 1200 } } });
+    serve({ 'usage.read': { value: { groups: [{ model: 'm-a', tokens: 182400, runs: 1 }] } } });
     await render(<UsageScreen />);
-    expect(await screen.findByText(/1200/)).toBeOnTheScreen();
+    expect(await screen.findByText('182,400 tokens')).toBeOnTheScreen();
+    expect(screen.getByText('1 run')).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('30 days'));
     expect(sent('usage.read')).toHaveLength(2);
   });

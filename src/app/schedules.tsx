@@ -115,16 +115,16 @@ export default function SchedulesScreen() {
         <Card key={one.id}>
           <Text style={styles.text}>{one.name}</Text>
           <Hint>{timingWords(one.expression)}</Hint>
-          <Hint>{`Next run: ${one.next_run_ms ? when(one.next_run_ms) : 'not named by arbora'}`}</Hint>
+          {one.next_run_ms ? <Hint>{`Next run: ${when(one.next_run_ms)}`}</Hint> : null}
           <Hint>{STATES[one.state] ?? one.state}</Hint>
-          <Row style={styles.wrap}>
+          <Row style={styles.oneRow}>
             {one.state === 'active' ? (
-              <Button label="Pause" variant="neutral" onPress={() => void write('schedules.pause', one.name)} />
+              <Button label="Pause" compact style={styles.action} variant="neutral" onPress={() => void write('schedules.pause', one.name)} />
             ) : (
-              <Button label={one.state === 'paused' ? 'Resume' : 'Enable'} variant="neutral" onPress={() => void write('schedules.resume', one.name)} />
+              <Button label={one.state === 'paused' ? 'Resume' : 'Enable'} compact style={styles.action} variant="neutral" onPress={() => void write('schedules.resume', one.name)} />
             )}
-            <Button label="Past runs" variant="neutral" onPress={() => void act(async () => setRuns({ name: one.name, value: await invoke('schedules.runs', { name: one.name }) }))} />
-            <Button label="Delete" variant="destructive" onPress={() => remove(one.name)} />
+            <Button label="Past runs" compact style={styles.action} variant="neutral" onPress={() => void act(async () => setRuns({ name: one.name, value: await invoke('schedules.runs', { name: one.name }) }))} />
+            <Button label="Delete" compact style={styles.action} variant="quiet-destructive" onPress={() => remove(one.name)} />
           </Row>
           {runs?.name === one.name ? <Answer value={runs.value} /> : null}
         </Card>
@@ -134,5 +134,5 @@ export default function SchedulesScreen() {
 }
 
 function makeStyles(t: Theme) {
-  return { text: { ...t.type('title', 'semibold'), color: t.color.cardForeground }, wrap: { flexWrap: 'wrap' as const } };
+  return { text: { ...t.type('title', 'semibold'), color: t.color.cardForeground }, oneRow: { flexWrap: 'nowrap' as const }, action: { flex: 1 } };
 }

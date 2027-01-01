@@ -56,7 +56,7 @@ export default function EverythingScreen() {
 
   return (
     <Screen fill>
-      <ScreenHeader title="Everything arbora can do" subtitle={data ? `${data.length} operations` : undefined} onBack={() => router.back()} />
+      <ScreenHeader title="Everything" subtitle={data ? `${data.length} things arbora can do` : undefined} onBack={() => router.back()} />
       <View style={styles.body}>
         <View style={wide ? styles.side : styles.full}>
           <TextField accessibilityLabel="Search" placeholder="Search" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
@@ -70,7 +70,7 @@ export default function EverythingScreen() {
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) =>
               'head' in item ? (
-                <SectionTitle>{item.head}</SectionTitle>
+                <SectionTitle flush>{item.head}</SectionTitle>
               ) : (
                 <Pressable
                   accessibilityRole="button"
@@ -97,7 +97,7 @@ export default function EverythingScreen() {
 function makeStyles(t: Theme) {
   const c = t.color;
   return {
-    body: { flex: 1, flexDirection: 'row' as const, gap: t.space[3], paddingHorizontal: t.space[3] },
+    body: { flex: 1, flexDirection: 'row' as const, gap: t.space[3], paddingHorizontal: t.space[3], paddingTop: t.space[3] },
     side: { width: 340, gap: t.space[2] },
     full: { flex: 1, gap: t.space[2] },
     detail: { gap: t.space[3], paddingBottom: t.space[8] * 2 },
