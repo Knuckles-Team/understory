@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import ssl
 import subprocess
 import sys
@@ -46,7 +47,7 @@ def moved(value: object, now: float) -> object:
         return [moved(one, now) for one in value]
     if isinstance(value, str) and value.startswith("@ms"):
         return int((now + 60 * float(value[3:])) * 1000)
-    if isinstance(value, str) and value.startswith("@"):
+    if isinstance(value, str) and re.fullmatch(r"@-?\d+", value):
         at = time.gmtime(now + 60 * float(value[1:]))
         return time.strftime("%Y-%m-%dT%H:%M:%SZ", at)
     return value

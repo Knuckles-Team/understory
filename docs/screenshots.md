@@ -47,6 +47,12 @@ Everything arbora can do for you, grouped and searchable.
 
 ![The tokens and runs of each model](assets/screenshots/usage.png)
 
+![Link Telegram with a code](assets/screenshots/telegram.png)
+
+![Stop all your agents](assets/screenshots/stop-agents.png)
+
+![The models of arbora](assets/screenshots/models.png)
+
 ## Night and light
 
 The app follows the phone, or the choice in the settings. Night is true black.
