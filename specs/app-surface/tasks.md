@@ -103,6 +103,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T065 [US1] UNDERSTORY-SURFACES-R045 One page holds everything arbora can do for the person. Size: M, 1 PR, 3 hours.
 - [x] T066 [US1] UNDERSTORY-SURFACES-R046 Link a Telegram account with a code. Size: M, 1 PR, 3 hours.
 - [x] T067 [US1] UNDERSTORY-SURFACES-R047 Stop all own agents and allow them again. Size: M, 1 PR, 3 hours.
+- [x] T068 [US1] UNDERSTORY-SURFACES-R048 See and change what arbora remembers. Size: M, 1 PR, 3 hours.
   - Files: new: `tests/door-address.test.ts`.
   - Outcome: The same thing must be open on the phone.
   - Refusal triggers: n/a: the row states no refusal.

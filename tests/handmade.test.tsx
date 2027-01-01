@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert, Clipboard, type AlertButton } from 'react-native';
+import MemoriesScreen from '@/src/app/memories';
 import StopAgentsScreen from '@/src/app/stop-agents';
 import TelegramScreen from '@/src/app/telegram';
 import { invoke } from '@/src/lib/arbora/client';
@@ -42,5 +43,15 @@ describe('handmade pages', () => {
     expect(sent('agents.autonomy.stop')).toEqual([]);
     await answer('Stop all');
     expect(sent('agents.autonomy.stop')).toEqual([{ scope: 'own' }]);
+  });
+
+  // spec: UNDERSTORY-SURFACES-R048
+  test('a memory is shown and deleted after the yes', async () => {
+    serve({ 'memories.list': { value: { memories: [{ memory_id: 'm-1', text: 'Likes tea.' }], next_cursor: null, enabled: true } } });
+    await render(<MemoriesScreen />);
+    expect(await screen.findByText('Likes tea.')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Delete'));
+    await answer('Delete');
+    expect(sent('memories.delete')).toEqual([{ memory_id: 'm-1' }]);
   });
 });
