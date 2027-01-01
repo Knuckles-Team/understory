@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { RunDetails } from '@/src/components/run-details';
 import { cancelTask, extractOutput, getTask } from '@/src/lib/arbora/ops';
 import { isTerminalStatus } from '@/src/lib/config';
 import { prettyJson, relTime } from '@/src/lib/format';
@@ -117,6 +118,8 @@ export default function TaskDetail() {
         {!isTerminalStatus(status) ? (
           <Button label="Stop the run" icon="x-circle" variant="destructive" onPress={confirmCancel} busy={cancelling} style={styles.cancelBtn} />
         ) : null}
+
+        {typeof inner?.['run_id'] === 'string' ? <RunDetails runId={inner['run_id']} /> : null}
 
         <Pressable onPress={() => setShowRaw((s) => !s)} accessibilityRole="button" accessibilityState={{ expanded: showRaw }} style={styles.rawToggle}>
           <Icon name={showRaw ? 'chevron-down' : 'chevron-right'} size={16} />

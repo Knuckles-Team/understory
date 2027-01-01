@@ -6,6 +6,7 @@ import SchedulesScreen from '@/src/app/schedules';
 import StopAgentsScreen from '@/src/app/stop-agents';
 import TelegramScreen from '@/src/app/telegram';
 import UsageScreen from '@/src/app/usage';
+import { RunDetails } from '@/src/components/run-details';
 import { invoke } from '@/src/lib/arbora/client';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
@@ -82,5 +83,13 @@ describe('handmade pages', () => {
     await render(<ModelsScreen />);
     expect(await screen.findByText('Model A')).toBeOnTheScreen();
     expect(screen.getByText(/used by default/)).toBeOnTheScreen();
+  });
+
+  // spec: UNDERSTORY-SURFACES-R052
+  test('a run shows its tool calls and how they ended', async () => {
+    serve({ 'runs.calls': { run_id: 'r-1', calls: [{ server: 'mail-connector', tool: 'send', outcome: 'failed' }], has_more: false } });
+    await render(<RunDetails runId="r-1" />);
+    expect(await screen.findByText('mail-connector: send')).toBeOnTheScreen();
+    expect(screen.getByText('failed')).toBeOnTheScreen();
   });
 });
