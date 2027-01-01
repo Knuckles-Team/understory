@@ -4,6 +4,7 @@ import MemoriesScreen from '@/src/app/memories';
 import SchedulesScreen from '@/src/app/schedules';
 import StopAgentsScreen from '@/src/app/stop-agents';
 import TelegramScreen from '@/src/app/telegram';
+import UsageScreen from '@/src/app/usage';
 import { invoke } from '@/src/lib/arbora/client';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
@@ -63,5 +64,14 @@ describe('handmade pages', () => {
     await fireEvent.press(await screen.findByText('Choose'));
     await fireEvent.press(screen.getByText('Pause'));
     expect(sent('schedules.pause')).toEqual([{ name: 'morning-mail' }]);
+  });
+
+  // spec: UNDERSTORY-SURFACES-R050
+  test('usage is read for the chosen span', async () => {
+    serve({ 'usage.read': { value: { tokens: 1200 } } });
+    await render(<UsageScreen />);
+    expect(await screen.findByText(/1200/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('30 days'));
+    expect(sent('usage.read')).toHaveLength(2);
   });
 });

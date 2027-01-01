@@ -105,6 +105,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T067 [US1] UNDERSTORY-SURFACES-R047 Stop all own agents and allow them again. Size: M, 1 PR, 3 hours.
 - [x] T068 [US1] UNDERSTORY-SURFACES-R048 See and change what arbora remembers. Size: M, 1 PR, 3 hours.
 - [x] T069 [US1] UNDERSTORY-SURFACES-R049 See and control schedules. Size: M, 1 PR, 3 hours.
+- [x] T070 [US1] UNDERSTORY-SURFACES-R050 See the usage of the own agents. Size: M, 1 PR, 3 hours.
   - Files: new: `tests/door-address.test.ts`.
   - Outcome: The same thing must be open on the phone.
   - Refusal triggers: n/a: the row states no refusal.
