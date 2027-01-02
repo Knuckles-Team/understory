@@ -89,6 +89,9 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 | `UNDERSTORY-SURFACES-R053` | UNDERSTORY-SURFACES-R053 (a refusal of arbora is shown in the words of the door) | UNDERSTORY-SURFACES-R053 (a refusal of arbora is shown in the words of the door) | n/a: one act at a time. | UNDERSTORY-SURFACES-R053 (a refusal of arbora is shown in the words of the door) | n/a: nothing is repeated by itself. | n/a: the shared client owns the time limit. | UNDERSTORY-SURFACES-R053 (a refusal of arbora is shown in the words of the door) | n/a: nothing is stored. |
 | `UNDERSTORY-SURFACES-R055` | UNDERSTORY-SURFACES-R055 (without the parameter no choice is shown, planned) | UNDERSTORY-SURFACES-R055 (without the parameter no choice is shown, planned) | n/a: one act at a time. | UNDERSTORY-SURFACES-R055 (without the parameter no choice is shown, planned) | n/a: nothing is repeated by itself. | n/a: the shared client owns the time limit. | UNDERSTORY-SURFACES-R055 (without the parameter no choice is shown, planned) | n/a: nothing is stored. |
 | `UNDERSTORY-SURFACES-R056` | UNDERSTORY-SURFACES-R056 (without the operation nothing is registered, planned) | UNDERSTORY-SURFACES-R056 (without the operation nothing is registered, planned) | n/a: one act at a time. | UNDERSTORY-SURFACES-R056 (without the operation nothing is registered, planned) | n/a: nothing is repeated by itself. | n/a: the shared client owns the time limit. | UNDERSTORY-SURFACES-R056 (without the operation nothing is registered, planned) | n/a: nothing is stored. |
+| `UNDERSTORY-SURFACES-R076` | UNDERSTORY-SURFACES-R076 (a wrong input refuses, planned) | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | UNDERSTORY-SURFACES-R076 (another person is refused, planned) |
+| `UNDERSTORY-SURFACES-R077` | UNDERSTORY-SURFACES-R077 (a wrong input refuses, planned) | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | UNDERSTORY-SURFACES-R077 (another person is refused, planned) |
+| `UNDERSTORY-SURFACES-R078` | UNDERSTORY-SURFACES-R078 (a wrong input refuses, planned) | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | UNDERSTORY-SURFACES-R078 (another person is refused, planned) |
 
 ## Quality and release proof
 
@@ -143,3 +146,9 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 - `UNDERSTORY-SURFACES-R053`: L2 `tests/handmade.test.tsx::a picture is uploaded and named, another kind is refused`.
 - `UNDERSTORY-SURFACES-R055`: L2 `tests/model-choice.test.tsx::the chosen model goes with the message` (planned).
 - `UNDERSTORY-SURFACES-R056`: L2 `tests/push.test.ts::a phone registers once and shows the notice` (planned).
+
+## App rows
+
+- `UNDERSTORY-SURFACES-R076`: L3 `tests/apps.test.tsx::apps_show_or_name_every_block` (planned).
+- `UNDERSTORY-SURFACES-R077`: L3 `tests/appStates.test.tsx::a_block_tells_its_state_and_data_never_acts` (planned).
+- `UNDERSTORY-SURFACES-R078`: L3 `tests/appSession.test.tsx::an_agent_joins_and_the_person_answers_the_questions` (planned).

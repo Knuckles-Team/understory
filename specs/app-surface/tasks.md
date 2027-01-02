@@ -115,3 +115,6 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: The same thing must be open on the phone.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `tests/door-address.test.ts::each kind of address opens or names a door`.
+- [ ] T077 [US1] UNDERSTORY-SURFACES-R076 Apps are shown and used in the phone. Size: L, 1 PR, 12 hours.
+- [ ] T078 [US1] UNDERSTORY-SURFACES-R077 A block in the phone tells its state and shows data as text. Size: S, 1 PR, 4 hours.
+- [ ] T079 [US1] UNDERSTORY-SURFACES-R078 An agent can join the app that is open in the phone app. Size: S, 1 PR, 4 hours.
