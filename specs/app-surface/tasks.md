@@ -118,3 +118,4 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T077 [US1] UNDERSTORY-SURFACES-R076 Apps are shown and used in the phone. Size: L, 1 PR, 12 hours.
 - [ ] T078 [US1] UNDERSTORY-SURFACES-R077 A block in the phone tells its state and shows data as text. Size: S, 1 PR, 4 hours.
 - [ ] T079 [US1] UNDERSTORY-SURFACES-R078 An agent can join the app that is open in the phone app. Size: S, 1 PR, 4 hours.
+- [ ] T080 [US1] UNDERSTORY-SURFACES-R079 The phone app shows and manages connectors, records use and shows storage room. Size: M, 1 PR, 6 hours.

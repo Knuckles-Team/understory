@@ -92,6 +92,7 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 | `UNDERSTORY-SURFACES-R076` | UNDERSTORY-SURFACES-R076 (a wrong input refuses, planned) | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | UNDERSTORY-SURFACES-R076 (another person is refused, planned) |
 | `UNDERSTORY-SURFACES-R077` | UNDERSTORY-SURFACES-R077 (a wrong input refuses, planned) | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | UNDERSTORY-SURFACES-R077 (another person is refused, planned) |
 | `UNDERSTORY-SURFACES-R078` | UNDERSTORY-SURFACES-R078 (a wrong input refuses, planned) | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | UNDERSTORY-SURFACES-R078 (another person is refused, planned) |
+| `UNDERSTORY-SURFACES-R079` | n/a: not part of this row | UNDERSTORY-SURFACES-R079 (without an operation the app says so) | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | UNDERSTORY-SURFACES-R079 (the app adds no right) | n/a: not part of this row |
 
 ## Quality and release proof
 
@@ -152,3 +153,5 @@ The rows above cover a refused list, a refused Activity read and an invalid elev
 - `UNDERSTORY-SURFACES-R076`: L3 `tests/apps.test.tsx::apps_show_or_name_every_block` (planned).
 - `UNDERSTORY-SURFACES-R077`: L3 `tests/appStates.test.tsx::a_block_tells_its_state_and_data_never_acts` (planned).
 - `UNDERSTORY-SURFACES-R078`: L3 `tests/appSession.test.tsx::an_agent_joins_and_the_person_answers_the_questions` (planned).
+
+- `UNDERSTORY-SURFACES-R079`: `tests/connectors.test.tsx::manages connectors through arbora with approval` (planned).

@@ -91,6 +91,7 @@ A person edits a file, goes offline, reconnects and merges. The person reviews a
 - **FR-006**: Approvals must also decide pending approval items and show what runs. Rows: `UNDERSTORY-SURFACES-R011`, `UNDERSTORY-SURFACES-R011.1`. The pictures of the README come from the real app. Rows: `UNDERSTORY-SURFACES-R044`.
 - **FR-007**: The app must open a shared planet from a link after its own sign-in. It must draw the planet read only from served data. Rows: `UNDERSTORY-SURFACES-R030.1`, `UNDERSTORY-SURFACES-R030.2`, `UNDERSTORY-SURFACES-R030.3`, `UNDERSTORY-SURFACES-R030.4`, `UNDERSTORY-SURFACES-R030.5`, `UNDERSTORY-SURFACES-R030.6`, `UNDERSTORY-SURFACES-R030.7`.
 - **FR-008**: The Code tab must host the bundled editor and keep credentials out of the web view. It must work offline and meet the store rules. Rows: `UNDERSTORY-SURFACES-R020`, `UNDERSTORY-SURFACES-R020.1` to `UNDERSTORY-SURFACES-R020.10`.
+- **FR-009**: The phone app shows and manages connectors, records use and shows storage room. Rows: `UNDERSTORY-SURFACES-R079`.
 
 ## Success Criteria
 
@@ -131,3 +132,4 @@ Owned: the routes, the screens, the local notifications, the Code tab host and i
 | FR-006 | `UNDERSTORY-SURFACES-R011` | contracts/approvals.md. | T-011 | |
 | FR-007 | `UNDERSTORY-SURFACES-R030.1` to `UNDERSTORY-SURFACES-R030.7` | plan.md Shared planet; contracts/city-planet.md. | T-030 to T-036 | |
 | FR-007 | `UNDERSTORY-SURFACES-R020` to `UNDERSTORY-SURFACES-R020.10` | contracts/ide-embed.md. | Row test entries in test-spec.md. | |
+| FR-009 | `UNDERSTORY-SURFACES-R079` | [plan.md](plan.md) | T-080 | [test-spec.md](test-spec.md) |
